@@ -1,82 +1,88 @@
-# BwPostman – Agent Instructions
+# AGENTS.md — BoldtWebservice / BwPostman
 
-Instructions for AI coding agents working on the BwPostman Joomla component.
+> Agent instructions for the BwPostman repository (project root = this folder).  
+> Place this file in the repository root, next to `src/`, `tests/`, `docs/`, `build/`.  
+> Subfolder files (`tests/AGENTS.md`, `build/AGENTS.md`) extend these rules.
 
-## Project layout
+## Priority order (read this first)
 
-- `.idea_works/`  – JetBrains IDEA project files (excluded from Git)
-- `.tx/`          – configuration for Transifex (translation service)
-- `build/`        – build scripts, playbooks and other stuff
-- `cypress/`      - acceptance tests (Cypress)
-- `docs/`         – documentation
-- `node_modules/` – node modules (Cypress and others)
-- `playground/`   – playground for development
-- `src/`          – source files (com_bwpostman: Administrator + Site parts), modules, plugins, api, cli
-- `code/`         – component source (com_bwpostman: Administrator + Site parts)
-- `tests/`        – unit tests (PHPUnit) and acceptance tests for Joomla 5/6
-- `tests4/`       - unit tests (PHPUnit) and acceptance tests for Joomla 4
-- `updateservers/`– update server files
-- `vendor/`       – Composer dependencies
+This is a JOOMLA project. Every piece of code lives inside the Joomla CMS framework.
 
-## Arbeitsweise
+1. **Joomla conformance comes first, always.** Match the surrounding Joomla core:  
+   use the Joomla APIs and patterns (`Joomla\CMS\...`, MVC service layers,  
+   `Factory`, `AbstractApplication`, events, the DI container, language files)  
+   exactly the way the Joomla core uses them — even where generic PHP best  
+   practices would suggest a "cleaner" or more modern solution.
+2. Only then: DRY, PSR-12, and general PHP best practices.
+3. If Joomla's way and a general best practice conflict, follow Joomla and, when  
+   non-obvious, add a short comment explaining why.
 
-- Wenn du etwas nicht weißt oder unsicher bist: Sage es sofort und direkt
-- Wenn du Fragen hast, die für die Lösung relevant sind: Stelle sie klar und präzise
-- Wiederhole keine Lösungsansätze, die bereits als falsch identifiziert wurden
-- Kein Push nach GitHub
+Rules of thumb:
 
-## Target platforms
+- Never reinvent what Joomla ships (routing, user/session access, access checks,  
+  logging, MVC, language, database abstraction). Search the Joomla core first.
+- In existing code, the surrounding file wins: match its patterns, naming, and  
+  idioms before introducing your own.
+- Generic library-style solutions (framework-agnostic classes, standalone  
+  patterns from outside Joomla) require an explicit decision by the maintainer,  
+  not a silent choice by the agent.
 
-Joomla 5 and 6 ONLY (currently supported major versions). Do not add
-compatibility code for Joomla 3/4.
+## Layout
+
+- `src/` – packages: the com\_bwpostman component (Administrator + Site parts), modules, plugins
+- `tests/` – unit and system tests (PHPUnit, Codeception) and acceptance tests (Codeception) for Joomla 5/6, run against the currently supported Joomla versions only
+- `cypress/` – scaffold for a future Cypress setup, currently unused; do not run or modify anything here unless explicitly asked
+- `docs/` – user and developer documentation
+- `build/` – build tooling (Phing), code generation, package manifests
+- `node_modules/`, `vendor/`, `.tx/` – generated/dependency folders; never edit anything inside them
+- `.idea_works/` – IDE settings (excluded from Git); never modify anything under `.idea_works/`
+- `AGENTS.md` – this file
+
+## Supported platforms
+
+- Joomla 5 and 6 ONLY
+- No compatibility code for Joomla 3 or 4 (especially no `elif version_compare` forks)
+
+## Coding style
+
+- PHP 8.1+ with strict types
+- PSR-12, orient on PEAR
+- Code comments and DocBlocks in English (BE)
+- DRY — avoid duplicating code or content at all costs
+- Keep the placeholders `%%version_number%%` and `%%copyright_year%%` for the build process; NEVER hard-code a version number or year — always use the placeholders
 
 ## Naming conventions
 
-- Namespace: `BoldtWebservice\Component\BwPostman\Administrator\...` / `...\Site\...`
-- Custom classes carry the prefix `Bw` (exception: `BwPostmanMVCFactory`).
-- Setter and property names stay unprefixed (`setFilesystem`, `$filesystemService`).
-- Service naming scheme (do NOT confuse these):
-    * Service interface:     `Bw<File>Interface`          (e.g. `BwLoggerInterface`)
-    * Implementation:        `Bw<File>Service`             (e.g. `BwLoggerService`)
-    * Aware interface:       `Bw<File>ServiceAwareInterface`
-    * Aware trait:           `Bw<File>ServiceAwareTrait`
+- Own classes get the prefix `Bw` (exception: `BwPostmanMVCFactory`)
+- Interfaces: `Bw<File>Interface`
+- Implementations: `Bw<File>Service`
+- Aware interfaces/traits: `Bw<File>ServiceAwareInterface` / `Bw<File>ServiceAwareTrait`
+- Setters and properties stay unprefixed (`setFilesystem()`, `$filesystemService`)
 
-## DI service architecture
+## DI / Services
 
-- Services live ONLY in the Administrator part (`Administrator\Service`).
-  Site classes import them via the Administrator namespace. Never duplicate
-  a Service folder into the Site part (DRY).
-- Services are registered in `services/provider.php`, always keyed by
-  the interface (not the implementation), so implementations can be swapped.
-- The custom MVC factory (`BwPostmanMVCFactory`) injects services into MVC
-  objects by checking the Aware interfaces in `injectServices()`.
-- ACL checks belong in the controllers, NEVER solely in shared services.
-
-## Verified Joomla 5/6 API facts
-
-- `MVCFactory::__construct($namespace, ?LoggerInterface $logger = null)`
-  – unchanged since Joomla 4.0.0 (Psr\Log\LoggerInterface).
-- The core `MVCFactory` already owns a property named `$container`; a subclass
-  must use a different name (this project uses `$servicesContainer`).
-- `MVCFactory::createModel($name, $prefix = '', $config = [])` has NO parameter
-  type declarations. Overrides must not add parameter types (contravariance,
-  fatal PHP error), but MAY add the return type `?ModelInterface`.
-- `Factory::getSession()` is deprecated in 5/6; use
-  `Factory::getApplication()->getSession()`.
-
-## Code style
-
-- Comments and DocBlocks in English (BE).
-- PSR-compliant, DRY, no deviations from PSR.
-- File headers: BwPostman-style DocBlock with `@version %%version_number%%`,
-  `@package BwPostman-Admin`/`-Site`, `@author`, `@copyright (C) %%copyright_year%%`,
-  `@support`, GPL licence text. Keep the placeholders for the build process.
-- Joomla DocBlock style for classes/methods/properties (`@since`, aligned
-  `@param`/`@return`).
+- Services live in the Administrator part only (`Administrator\Service`); the Site part imports them (both PSR-4 prefixes are autoloadable)
+- A single `services/provider.php` boots for Site and Admin
+- Service injection via a custom MVCFactory subclass (`injectServices()` checks the Aware interfaces)
+- MVCFactory constructor since Joomla 4.0.0: `__construct($namespace, ?LoggerInterface $logger = null)` (Psr\\Log)
+- The core MVCFactory already owns the `$container` property; the subclass uses `$servicesContainer` to avoid a collision
+- `createModel($name, $prefix = '', $config = [])` override: keep the parameters untyped (the core signature has no types; contravariance would cause a fatal error); the return type may be widened to `?ModelInterface` (covariant)
 
 ## Testing
 
-- Unit tests must not bootstrap Joomla, touch the filesystem or a session:
-  mock the service interfaces (`Bw...Interface`) and inject the mocks via the
-  Aware setters. Classes wrapping Joomla APIs (e.g. `BwFilesystemService`)
-  are covered by integration tests, not unit tests.
+- Unit tests in `tests/` with PHPUnit; always provide matching mock objects for interfaces, no live Joomla installation needed
+- Test classes use namespaces mirroring the tested classes
+- Acceptance tests (Codeception) also live in `tests/` and require a running Joomla instance; run them only when explicitly asked, not as part of code-change verification
+
+## Working style
+
+- If you don't know something, say so; if you still have questions, ask
+- Ask relevant questions before starting a task if requirements are unclear
+- Never repeat a solution approach that has already been refuted
+- Never push to GitHub; never push to any remote
+
+## Workflow
+
+- Before committing, run the complete unit test suite (`tests/`), not only tests  
+  for files you touched. If tests fail for reasons outside your change, report it  
+  instead of silently skipping them.

@@ -73,6 +73,8 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerService;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateService;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserService;
 use Joomla\CMS\Component\Router\RouterFactoryInterface;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
@@ -127,6 +129,11 @@ return new class implements ServiceProviderInterface
         $container->set(
             BwLoggerInterface::class,
             static fn (Container $c) => new BwLoggerService()
+        );
+
+        $container->set(
+            BwXmlParserInterface::class,
+            static fn (Container $c) => new BwXmlParserService()
         );
 
         // Register our custom MVC factory instead of the core one,

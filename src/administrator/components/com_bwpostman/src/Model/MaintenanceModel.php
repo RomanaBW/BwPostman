@@ -33,6 +33,8 @@ defined('_JEXEC') or die('Restricted access');
 if (!defined('BWPM_BACKUP')) define('BWPM_BACKUP', JPATH_SITE . '/images/com_bwpostman/backup_tables');
 
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareTrait;
 use DOMDocument;
 use DOMElement;
 use Exception;
@@ -67,9 +69,10 @@ use stdClass;
  *
  * @since         1.0.1
  */
-class MaintenanceModel extends BaseDatabaseModel
+class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAwareInterface
 {
     use BwPostmanLoggerTrait;
+    use BwXmlParserServiceAwareTrait;
     /**
      * Array to hold table names of tables used by BwPostman.
      * Needed, because multiple shapes of names are necessary.
@@ -3331,12 +3334,14 @@ class MaintenanceModel extends BaseDatabaseModel
             throw new BwException($message, 1011);
         }
 
-        // get XML data
-        $xml = new SimpleXMLElement($file, 0, true);
+        // Use the injected XML parser service
         fclose($fh);
 
+        // get XML data
+        $xml = $this->xmlParser->parse($file);
+
         // check if xml file is OK (most error case: non-xml-conform characters in xml file)
-        $this->checkForValidXML($xml, $file);
+        $this->xmlParser->validate($xml, $file);
 
         $memoryConsumption = memory_get_usage(true) / (1024.0 * 1024.0);
         $message =  sprintf('Memory consumption while parsing with XML file: %01.3f MB', $memoryConsumption);
@@ -3344,15 +3349,15 @@ class MaintenanceModel extends BaseDatabaseModel
 
         // Get general data
         $app = Factory::getApplication();
-        $generals = $this->getImportedGeneralData($xml);
+        $generals = $this->xmlParser->getGeneralData($xml);
         $app->setUserState('com_bwpostman.maintenance.generals', $generals);
 
         // Get component asset
-        $com_assets = $this->getImportedComponentAssets($xml);
+        $com_assets = $this->xmlParser->getComponentAssets($xml);
         $app->setUserState('com_bwpostman.maintenance.com_assets', $com_assets);
 
         // Get backed up user groups
-        $usergroups = $this->getImportedUsergroups($xml);
+        $usergroups = $this->xmlParser->getUsergroups($xml);
         $app->setUserState('com_bwpostman.maintenance.usergroups', $usergroups);
 
 
@@ -3362,7 +3367,7 @@ class MaintenanceModel extends BaseDatabaseModel
 
         echo '<h4>' . $message . '</h4>';
 
-        $x_tables = $this->getImportedTables($xml);
+        $x_tables = $this->xmlParser->getTables($xml);
         $xml = null;
 
         if (count($x_tables) === 0)
@@ -3374,7 +3379,7 @@ class MaintenanceModel extends BaseDatabaseModel
         }
 
         // extract table names
-        $table_names = $this->extractTableNames($x_tables);
+        $table_names = $this->xmlParser->extractTableNames($x_tables);
 
         // get buffer file
         list($tmp_file, $fp) = $this->getBufferFile($app);
@@ -6777,142 +6782,6 @@ class MaintenanceModel extends BaseDatabaseModel
         return $diffArray;
     }
 
-    /** Check if imported data are valid XML data
-     * @param   SimpleXMLElement  $xml
-     * @param   string            $file
-     *
-     *
-     * @throws BwException
-     *
-     * @since 4.4.0
-     */
-    private function checkForValidXML(SimpleXMLElement $xml, string $file): void
-    {
-        if (!is_object($xml))
-        {
-            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_READ_XML_ERROR', $file);
-            $this->logError($message);
-
-            throw new BwException($message, 1013);
-        }
-
-        if (!property_exists($xml, 'database'))
-        {
-            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR', $file);
-            $this->logError($message);
-
-            throw new BwException($message, 1014);
-        }
-    }
-
-    /**
-     * Method to get imported general data as an array
-     * @param   SimpleXMLElement  $xml
-     *
-     * @return array
-     *
-     * @since 4.4.0
-     */
-    private function getImportedGeneralData(SimpleXMLElement $xml): array
-    {
-        $generals = [];
-
-        if (property_exists($xml->database->Generals, 'BwPostmanVersion'))
-        {
-            $generals['BwPostmanVersion'] = (string) $xml->database->Generals->BwPostmanVersion;
-        }
-
-        if (property_exists($xml->database->Generals, 'SaveDate'))
-        {
-            $generals['SaveDate'] = (string) $xml->database->Generals->SaveDate;
-        }
-
-        return $generals;
-    }
-
-    /**
-     * Method to get imported component assets as an array
-     * @param   SimpleXMLElement              $xml
-     *
-     * @return array
-     *
-     * @since 4.4.0
-     */
-    private function getImportedComponentAssets(SimpleXMLElement $xml): array
-    {
-        $com_assets = [];
-
-        if (property_exists($xml->database->Generals, 'component_asset'))
-        {
-            $com_assets[] = get_object_vars($xml->database->Generals->component_asset);
-        }
-        elseif (property_exists($xml->database->Generals, 'component_assets'))
-        {
-            $comAssetsXml = get_object_vars($xml->database->Generals->component_assets);
-
-            if (count($comAssetsXml))
-            {
-                foreach ($comAssetsXml['dataset'] as $item)
-                {
-                    $com_assets[] = get_object_vars($item);
-                }
-            }
-        }
-
-        return $com_assets;
-    }
-
-    /**
-     * Method to get imported usergroups as an array
-     *
-     * @param   SimpleXMLElement   $xml
-     *
-     * @return array
-     *
-     * @since 4.4.0
-     */
-    private function getImportedUsergroups(SimpleXMLElement $xml): array
-    {
-        $usergroups = [];
-
-        if (property_exists($xml->database->Generals, 'component_usergroups'))
-        {
-            $u_groups = get_object_vars($xml->database->Generals->component_usergroups);
-
-            if (count($u_groups))
-            {
-                foreach ($u_groups['usergroup'] as $item)
-                {
-                    $usergroups[] = get_object_vars($item);
-                }
-            }
-        }
-
-        return $usergroups;
-    }
-
-    /**
-     * Method to get imported tables as an array
-     * @param   SimpleXMLElement  $xml
-     *
-     * @return array
-     *
-     * @since 4.4.0
-     */
-    private function getImportedTables(SimpleXMLElement $xml): array
-    {
-        $x_tables = [];
-
-        foreach ($xml->database->tables as $table)
-        {
-            $x_tables[] = $table;
-        }
-
-        unset($table);
-
-        return $x_tables;
-    }
-
     /**
      * Method to get a buffer file
      * @param   CMSApplicationInterface|null  $app
@@ -6946,29 +6815,6 @@ class MaintenanceModel extends BaseDatabaseModel
         }
 
         return [$tmp_file, $fp];
-    }
-
-    /**
-     * Method to extract table names from XML tables
-     *
-     * @param   array  $x_tables
-     *
-     * @return array List of table names
-     *
-     * @since 4.4.0
-     */
-    private function extractTableNames(array $x_tables): array
-    {
-        $table_names = [];
-
-        foreach ($x_tables as $table)
-        {
-            $table_names[] = (string) $table->table_structure->table_name->name;
-        }
-
-        unset($table);
-
-        return $table_names;
     }
 
     /**

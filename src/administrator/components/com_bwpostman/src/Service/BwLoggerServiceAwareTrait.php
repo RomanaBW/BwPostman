@@ -37,10 +37,26 @@ trait BwLoggerServiceAwareTrait
     /**
      * The Logger service
      *
-     * @var    BwLoggerInterface
+     * @var    BwLoggerInterface|null
      * @since  4.4.0
      */
-    protected BwLoggerInterface $loggerService;
+    protected ?BwLoggerInterface $loggerService = null;
+
+    /**
+     * Gets the Logger service.
+     *
+     * @return BwLoggerInterface
+     *
+     * @since  4.4.0
+     * @throws \RuntimeException If Logger service has not been injected.
+     */
+    public function getLogger(): BwLoggerInterface
+    {
+        if ($this->loggerService === null) {
+            throw new \RuntimeException('Logger service has not been injected. Ensure the model is created through BwPostmanMVCFactory.');
+        }
+        return $this->loggerService;
+    }
 
     /**
      * Sets the Logger service

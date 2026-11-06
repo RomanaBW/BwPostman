@@ -37,10 +37,26 @@ trait BwFilesystemServiceAwareTrait
     /**
      * The Filesystem service
      *
-     * @var    BwFilesystemInterface
+     * @var    BwFilesystemInterface|null
      * @since  4.4.0
      */
-    protected BwFilesystemInterface $filesystemService;
+    protected ?BwFilesystemInterface $filesystemService = null;
+
+    /**
+     * Gets the Filesystem service.
+     *
+     * @return BwFilesystemInterface
+     *
+     * @since  4.4.0
+     * @throws \RuntimeException If Filesystem service has not been injected.
+     */
+    public function getFilesystem(): BwFilesystemInterface
+    {
+        if ($this->filesystemService === null) {
+            throw new \RuntimeException('Filesystem service has not been injected. Ensure the model is created through BwPostmanMVCFactory.');
+        }
+        return $this->filesystemService;
+    }
 
     /**
      * Sets the Filesystem service

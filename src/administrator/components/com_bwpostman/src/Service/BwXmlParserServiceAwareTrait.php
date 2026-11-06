@@ -26,23 +26,26 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
-/**
+use RuntimeException;/**
  * Trait for classes that require an XML parser service.
  * Provides default implementation of setXmlParser method.
  *
- * @package BwPostman-Admin
  * @since 4.4.0
+ *@package BwPostman-Admin
  */
 trait BwXmlParserServiceAwareTrait
 {
     /**
-     * @var BwXmlParserInterface
-     * @since 4.4.0
-     */
-    private BwXmlParserInterface $xmlParser;
+     * * @var BwXmlParserInterface|null
+     *
+     * * @since 4.4.0
+     * */
+    private ?BwXmlParserInterface $xmlParser = null;
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function setXmlParser(BwXmlParserInterface $xmlParser): void
     {
@@ -55,9 +58,13 @@ trait BwXmlParserServiceAwareTrait
      * @return BwXmlParserInterface
      *
      * @since 4.4.0
+     * @throws RuntimeException If XML parser service has not been injected.
      */
     public function getXmlParser(): BwXmlParserInterface
     {
+        if ($this->xmlParser === null) {
+            throw new RuntimeException('XML parser service has not been injected. Ensure the model is created through BwPostmanMVCFactory.');
+        }
         return $this->xmlParser;
     }
 }

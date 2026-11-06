@@ -49,11 +49,13 @@ require_once __DIR__ . '/../src/Extension/BwPostmanComponent.php';
 require_once __DIR__ . '/../src/Service/BwFilesystemInterface.php';
 require_once __DIR__ . '/../src/Service/BwLoggerInterface.php';
 require_once __DIR__ . '/../src/Service/BwUserStateInterface.php';
+require_once __DIR__ . '/../src/Service/BwXmlParserInterface.php';
 
 // Service layer - Implementations
 require_once __DIR__ . '/../src/Service/BwFilesystemService.php';
 require_once __DIR__ . '/../src/Service/BwLoggerService.php';
 require_once __DIR__ . '/../src/Service/BwUserStateService.php';
+require_once __DIR__ . '/../src/Service/BwXmlParserService.php';
 
 // Service layer - Aware interfaces and traits
 require_once __DIR__ . '/../src/Service/BwFilesystemServiceAwareInterface.php';
@@ -62,6 +64,8 @@ require_once __DIR__ . '/../src/Service/BwLoggerServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwLoggerServiceAwareTrait.php';
 require_once __DIR__ . '/../src/Service/BwUserStateServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwUserStateServiceAwareTrait.php';
+require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareInterface.php';
+require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareTrait.php';
 
 // HTML Service
 require_once __DIR__ . '/../src/Service/Html/BwPostman.php';

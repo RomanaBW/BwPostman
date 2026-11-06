@@ -37,11 +37,27 @@ trait BwUserStateServiceAwareTrait
     /**
      * The User state service
      *
-     * @var    BwUserStateInterface
+     * @var    BwUserStateInterface|null
      *
      * @since  4.4.0
      */
-    protected BwUserStateInterface $userStateService;
+    protected ?BwUserStateInterface $userStateService = null;
+
+    /**
+     * Gets the User state service.
+     *
+     * @return BwUserStateInterface
+     *
+     * @since  4.4.0
+     * @throws \RuntimeException If User state service has not been injected.
+     */
+    public function getUserState(): BwUserStateInterface
+    {
+        if ($this->userStateService === null) {
+            throw new \RuntimeException('User state service has not been injected. Ensure the model is created through BwPostmanMVCFactory.');
+        }
+        return $this->userStateService;
+    }
 
     /**
      * Sets the User state service

@@ -55,7 +55,7 @@ use Joomla\CMS\Language\Text;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
-use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
 use RuntimeException;
 use SimpleXMLElement;
 use stdClass;

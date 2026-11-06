@@ -113,7 +113,7 @@ class MaintenancejsonController extends AdminController
     {
         $app     = Factory::getApplication();
         $session = $app->getSession();
-        $model   = new MaintenanceModel();
+        $model   = $this->getModel('Maintenance');
         $jinput  = $app->input;
 
         $step = $jinput->get('step', 0);
@@ -152,8 +152,8 @@ class MaintenancejsonController extends AdminController
                 case 'step1':
                     // initialise session to prevent memory overflow
                     $session->set('tcheck_content', '');
-                    $session->set('tcheck_needTa', '');
-                    $session->set('tcheck_inTaNa', '');
+                    $session->set('tcheck_needTa', []);
+                    $session->set('tcheck_inTaNa', []);
 
                     $sessionContent = $session->get('tcheck_content', '');
 
@@ -315,7 +315,7 @@ class MaintenancejsonController extends AdminController
     {
         $app     = Factory::getApplication();
         $session = $app->getSession();
-        $model   = new MaintenanceModel();
+        $model   = $this->getModel('Maintenance');
         $jinput  = $app->input;
 
         $step = $jinput->get('step', 'step1');
@@ -349,9 +349,9 @@ class MaintenancejsonController extends AdminController
                 $session->set('trestore_content', '');
                 $session->set('tcheck_content', '');
                 $session->set('trestore_i', 0);
-                $session->set('trestore_tablenames', '');
-                $session->set('tcheck_needTa', '');
-                $session->set('tcheck_inTaNa', '');
+                $session->set('trestore_tablenames', []);
+                $session->set('tcheck_needTa', []);
+                $session->set('tcheck_inTaNa', []);
                 $app->setUserState('com_bwpostman.maintenance.modifiedAssets', []);
             }
 
@@ -371,6 +371,8 @@ class MaintenancejsonController extends AdminController
 
                         if (!is_array($table_names))
                         {
+                            // Log file path for debugging namespace issues
+                            error_log('BWPOSTMAN ERROR: No tables found in file: ' . $file);
                             $error = Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_NO_TABLES_ERROR');
                             throw new BwException($error, 1010);
                         }
@@ -547,9 +549,18 @@ class MaintenancejsonController extends AdminController
                         $i              = $session->get('trestore_i', 0);
                         $currentContent = '';
 
+                        if (empty($table_names))
+                        {
+                            $file = $session->get('trestore_file', 'unknown');
+                            error_log('BWPOSTMAN ERROR: Empty table names from session. Source file: ' . $file);
+                            $error = Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_NO_TABLES_ERROR');
+                            throw new BwException($error, 1015);
+                        }
+
                         if ($i == 0)
                         {
-                            echo '<h4>' . Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_CREATE_ANEW_TABLE', $table_names[$i]) . '</h4>';
+                            $currentTableName = isset($table_names[$i]) && is_string($table_names[$i]) ? $table_names[$i] : 'unknown_' . $i;
+                            echo '<h4>' . Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_CREATE_ANEW_TABLE', $currentTableName) . '</h4>';
                             $tablesRenewed = $model->anewBwPostmanTables($table_names);
 
                             if ($tablesRenewed !== true)
@@ -578,8 +589,9 @@ class MaintenancejsonController extends AdminController
                         $mem0 = memory_get_usage(true) / (1024.0 * 1024.0);
 
                         // loop over all tables
+                        $currentTableName = isset($table_names[$i]) && is_string($table_names[$i]) ? $table_names[$i] : 'unknown_' . $i;
                         $currentContent .= '<h5>' . Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_TABLE',
-                                $table_names[$i]) . '</h5>';
+                                $currentTableName) . '</h5>';
 
                         $lastTable = false;
 
@@ -588,7 +600,7 @@ class MaintenancejsonController extends AdminController
                             $lastTable = true;
                         }
 
-                        $tablesRewritten = $model->reWriteTables($table_names[$i], $currentContent, $lastTable);
+                        $tablesRewritten = $model->reWriteTables($currentTableName, $currentContent, $lastTable);
 
                         if ($tablesRewritten === false)
                         {
@@ -610,11 +622,12 @@ class MaintenancejsonController extends AdminController
                             $step = '8';
                         }
 
+                        $prevTableName = isset($table_names[$i - 1]) && is_string($table_names[$i - 1]) ? $table_names[$i - 1] : 'unknown_' . ($i - 1);
                         $logger->addEntry(
                             new LogEntry(
                                 sprintf(
                                     'Speicherverbrauch in Schritt 7, Tabelle %s: %01.3f MB',
-                                    $table_names[$i - 1],
+                                    $prevTableName,
                                     (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                                 ),
                                 BwLogger::BW_DEBUG, 'maintenance')
@@ -786,7 +799,7 @@ class MaintenancejsonController extends AdminController
 
     protected function getNeededTables($session, int $errorCode): array
     {
-        $model        = new MaintenanceModel();
+        $model        = $this->getModel('Maintenance');
         $neededTables = $model->getNeededTables();
 
         if ($neededTables === false || !is_array($neededTables))
@@ -829,7 +842,7 @@ class MaintenancejsonController extends AdminController
 
     protected function getInstalledTableNames($session, int $errorCode): void
     {
-        $model           = new MaintenanceModel();
+        $model           = $this->getModel('Maintenance');
         $tableNamesArray = $model->getTableNamesFromDB();
 
         if ($tableNamesArray === false || !is_array($tableNamesArray))
@@ -869,7 +882,7 @@ class MaintenancejsonController extends AdminController
 
     protected function convertTableNames(Session $session, int $errorCode): void
     {
-        $model             = new MaintenanceModel();
+        $model             = $this->getModel('Maintenance');
         $genericTableNames = $session->get('tcheck_inTaNa');
         $neededTables      = $session->get('tcheck_needTa');
 
@@ -907,7 +920,7 @@ class MaintenancejsonController extends AdminController
         echo '<h4>' . Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_CHECK_CHECK_TABLE_COLUMNS') . '</h4>';
 
         // get stored session variables
-        $model        = new MaintenanceModel();
+        $model        = $this->getModel('Maintenance');
         $neededTables = $session->get('tcheck_needTa');
 
         // If we are in restore mode, version of backup is not null, so compare versions
@@ -974,7 +987,7 @@ class MaintenancejsonController extends AdminController
      */
     protected function checkAssetAndUserIds(string &$sessionContent, string $mode = 'assets'): void
     {
-        $model        = new MaintenanceModel();
+        $model        = $this->getModel('Maintenance');
         $errorMessage = '';
 
         if($mode === 'assets')
@@ -1048,7 +1061,7 @@ class MaintenancejsonController extends AdminController
 
     protected function createRestorePoint(string &$sessionContent, int $errorCode): void
     {
-        $model        = new MaintenanceModel();
+        $model        = $this->getModel('Maintenance');
         $errorMessage = '';
 
         $message =  '<h4>' . Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_CREATE_RESTORE_POINT') . '</h4>';
@@ -1086,7 +1099,7 @@ class MaintenancejsonController extends AdminController
 
     protected function deleteRestorePoint(string &$sessionContent): void
     {
-        $model        = new MaintenanceModel();
+        $model        = $this->getModel('Maintenance');
         $errorMessage = '';
 
         $message = '<h4>' . Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_DELETE_RESTORE_POINT') . '</h4>';
@@ -1123,7 +1136,7 @@ class MaintenancejsonController extends AdminController
      */
     private function handleBwException(int $errorCode, string $result, string $error, string $step): void
     {
-        $model = new MaintenanceModel();
+        $model = $this->getModel('Maintenance');
 
         // Restore the restore point only if needed (and available)
         if ((1060 <= $errorCode) && ($errorCode <= 1200)

@@ -41,6 +41,8 @@ class BwXmlParserService implements BwXmlParserInterface
 {
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function parse(string $file): SimpleXMLElement
     {
@@ -49,6 +51,8 @@ class BwXmlParserService implements BwXmlParserInterface
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function validate(SimpleXMLElement $xml, string $file): void
     {
@@ -69,27 +73,51 @@ class BwXmlParserService implements BwXmlParserInterface
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function getTables(SimpleXMLElement $xml): array
     {
         $x_tables = [];
 
-        // NOTE: Original uses "foreach ($xml->database->tables as $table)"
-        // which doesn't work when there's only one <tables> element.
-        // The corrected version uses "->children()" as used in unit tests.
+        // NOTE: Direct iteration preserves namespace information.
+        // Using children() without namespace parameter filters out namespaced elements.
+        
+        // Try standard location first: <database><tables>
         if (property_exists($xml->database, 'tables')) {
-            foreach ($xml->database->tables->children() as $table) {
+            foreach ($xml->database->tables as $table) {
                 $x_tables[] = $table;
             }
         }
 
-        unset($table);
+        // Fallback: Check if tables are directly under <database>
+        // This handles cases where structure might be different
+        else if (property_exists($xml->database, 'table_structure')) {
+            // Single table_structure element
+            $x_tables[] = $xml->database->table_structure;
+        }
+
+        // Fallback: Look for any table_* elements at database level
+        else {
+            foreach ($xml->database->children() as $child) {
+                if (str_starts_with($child->getName(), 'table_')) {
+                    $x_tables[] = $child;
+                }
+            }
+        }
+
+        if (empty($x_tables)) {
+            $namespaceInfo = $xml->getNamespaces(true);
+            error_log('BWPOSTMAN WARNING: No tables found. Namespace info: ' . json_encode($namespaceInfo));
+        }
 
         return $x_tables;
     }
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function getGeneralData(SimpleXMLElement $xml): array
     {
@@ -108,6 +136,8 @@ class BwXmlParserService implements BwXmlParserInterface
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function getComponentAssets(SimpleXMLElement $xml): array
     {
@@ -130,6 +160,8 @@ class BwXmlParserService implements BwXmlParserInterface
 
     /**
      * @inheritDoc
+     *
+     * @since 4.4.0
      */
     public function getUsergroups(SimpleXMLElement $xml): array
     {
@@ -150,13 +182,17 @@ class BwXmlParserService implements BwXmlParserInterface
 
     /**
      * @inheritDoc
+     *
+     * @since
      */
     public function extractTableNames(array $x_tables): array
     {
         $table_names = [];
 
         foreach ($x_tables as $table) {
-            $table_names[] = (string) $table->table_structure->table_name->name;
+            if (isset($table->table_structure->table_name->name)) {
+                $table_names[] = (string) $table->table_structure->table_name->name;
+            }
         }
 
         unset($table);

@@ -67,6 +67,9 @@ require_once __DIR__ . '/../src/Service/BwUserStateServiceAwareTrait.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareTrait.php';
 
+// Load traits
+require_once __DIR__ . '/../src/Traits/BwPostmanLoggerTrait.php';
+
 // HTML Service
 require_once __DIR__ . '/../src/Service/Html/BwPostman.php';
 

@@ -1,11 +1,16 @@
 ---
 - name: Get file name of ZIP backup file
   find:
-    paths: "{{ backup_dir }}/backups"
+    paths: "{{ backup_dir }}/output"
     patterns: "{{ backup_filename_prefix }}*.xml.zip"
     recurse: no
     file_type: file
   register: found_files
+
+- name: Fail if no ZIP backup file found
+  fail:
+    msg: "No ZIP backup file found with prefix '{{ backup_filename_prefix }}' in {{ backup_dir }}/output"
+  when: found_files.files | length == 0
 
 - name: Set found ZIP file
   set_fact:

@@ -95,7 +95,7 @@
     - name: Pause after rebase
       pause:
         seconds: 10
-      when: failure_file.stat.exists or rebase|bool
+      when: rebase|bool
 
     - name: Prepare manifest for codeception tests
       become: yes

@@ -32,3 +32,9 @@
 |      | throw new BwException($error, 1101);                        |                                                            |
 | 11   | throw new BwException($error, 1110);                        | $this->checkAssetAndUserIds($sessionContent, '…');         |
 
+## Fehlerklassen ab Version 4.4.0
+| Klasse | Bereich                          | Anmerkung |
+|--------|----------------------------------|-----------|
+| 1      | Wartung                          |           |
+| 10     | Wartung Wiederherstellung        |           |
+| 101    | Wartung Wiederherstellung Parser |           |

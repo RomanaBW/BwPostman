@@ -23,7 +23,7 @@ services:
         target: /data/tests/output
       # Mount output folders
       - type: bind
-        source: {{ artifacts_base }}/output
+        source: {{ artifacts_base }}/{{ project_name }}/output
         target: /data/output
       # Mount the repositories folder for artefacts.
       # *** Probably it would be better to mount the specific path for this project.

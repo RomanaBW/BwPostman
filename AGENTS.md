@@ -74,12 +74,64 @@ Rules of thumb:
 - Test classes use namespaces mirroring the tested classes
 - Acceptance tests (Codeception) also live in `tests/` and require a running Joomla instance; run them only when explicitly asked, not as part of code-change verification
 
+## Context awareness (mandatory)
+
+The task is never just the spot you were asked to touch. A change is made in the  
+middle of living code, so always look left and right, up and down, and at where  
+data comes from and goes to.
+
+Before editing:
+
+- Orient first, then edit: read the surrounding class, its parent class and  
+  interfaces, and find the callers of what you are about to change (search the  
+  whole repository, not only the current folder).
+- Check which of the FOUR application parts use the code you are changing:  
+  Administrator, Site, API, and CLI. A change that works in one part may break  
+  another. CLI is especially important: maintenance tasks (backup, restore,  
+  check, repair) are to be available via CLI exactly as they already are in the  
+  backend GUI.
+- If a Joomla core class is involved, look at how the core itself uses it.
+
+A change is DONE only when:
+
+- all call sites across the application parts (Administrator, Site, API, CLI)  
+  still work,
+- language strings (`*.ini`), database fields, and entry points referenced by  
+  the change are consistent with it,
+- the complete unit test suite still passes,
+- and you have looked for sibling spots (similar code elsewhere, e.g. the Site  
+  counterpart of an Admin file) that need the same change — DRY applies to your  
+  change, too.
+
+Do not silently leave adjacent breakage "because it was not part of the task":  
+report it.
+
 ## Working style
 
 - If you don't know something, say so; if you still have questions, ask
 - Ask relevant questions before starting a task if requirements are unclear
 - Never repeat a solution approach that has already been refuted
 - Never push to GitHub; never push to any remote
+
+## Docker/container development
+
+Development directories are mounted into Docker containers (Joomla test  
+installation), so changes are immediately visible and manually testable. For  
+every file or directory you create in the repository:
+
+- File permissions: exactly `0664` (read/write for owner and group, read for others)
+- Directory permissions: exactly `0775` (read/write/execute for owner and group, read/execute for others)
+- Group ownership: `users` (the IDE user's group on the host, from the openSUSE/  
+  LEAP installation), e.g. `chgrp users <path>`. The web server inside the  
+  container does not depend on the group: it reads via the others bits  
+  (`r`/`r-x`), which are sufficient for serving Joomla. Set the setgid bit on  
+  directories (`chmod g+s`, i.e. `2775`) so that new files and subdirectories  
+  automatically inherit the `users` group — this keeps them writable from the  
+  IDE on the host.
+- This ensures both the web server in the container and the IDE on the host  
+  can read and write the files.
+- Never make files world-writable (`0666`/`0777`) to "fix" an access problem;  
+  report it instead.
 
 ## Workflow
 

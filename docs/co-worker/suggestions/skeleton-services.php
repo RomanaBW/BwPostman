@@ -15,6 +15,10 @@
  *   - Example models for Administrator AND Site
  *   - PHPUnit test
  *
+ * All custom classes carry the class prefix (default: "Bw"), all generated
+ * PHP files get a full file header DocBlock (BwPostman style) as well as
+ * Joomla-idiomatic class, property and method DocBlocks (@since %%version%%).
+ *
  * DRY principle: services live ONLY in the Administrator part (that is also
  * where the single services/provider.php lives, which runs on boot for BOTH
  * Site and Admin – com_content does it the same way). Site classes import the
@@ -22,61 +26,153 @@
  * system-wide.
  *
  * Verify before using in production:
- *  1. The constructor signature of Joomla\CMS\MVC\Factory\MVCFactory in your
- *     target Joomla version (may additionally expect a DatabaseInterface).
+ *  1. DONE: the parent constructor of Joomla\CMS\MVC\Factory\MVCFactory is
+ *     __construct($namespace, ?LoggerInterface $logger = null) – identical
+ *     since Joomla 4.0.0 (verified for Joomla 5 and 6).
  *  2. ACL checks belong in the controllers, NEVER solely in shared services.
  */
 
 // ----------------------------- CONFIGURATION ---------------------------------
 
-const VENDOR  = 'BoldtWebservice';       // vendor namespace
-const PACKAGE = 'BwPostman';     // component name (CamelCase)
-const ELEMENT = 'com_bwpostman'; // lower-cased component name
+const VENDOR       = 'BoldtWebservice';        // vendor namespace
+const PACKAGE      = 'BwPostman';      // component name (CamelCase)
+const ELEMENT      = 'com_bwpostman';  // lower-cased component name
+const CLASS_PREFIX = 'Bw';          // prefix for all custom classes (may be '')
+const SINCE        = '4.4.0';       // @since tag for all DocBlocks
+const AUTHOR       = 'Romana Boldt';
+const COPYRIGHT    = '(C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>';
+const SUPPORT      = 'https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html';
 
 // ----------------------------- SHORTCUTS -------------------------------------
 
+define('P',          CLASS_PREFIX);
 define('NS_ADMIN',    '\\' . VENDOR . '\\Component\\' . PACKAGE . '\\Administrator');
 define('NS_BASE',     '\\' . VENDOR . '\\Component\\' . PACKAGE);
 define('NS_ESCAPED',  '\\\\' . VENDOR . '\\\\Component\\\\' . PACKAGE);
 define('DIR_ADMIN',   'administrator/components/' . ELEMENT);
 define('DIR_SITE',    'components/' . ELEMENT);
 
-$files = [];
+$files  = [];
+$titles = [];
+
+/**
+ * Builds the file header DocBlock (BwPostman style). %%version_number%% and
+ * %%copyright_year%% are left for your build process (phing/ant) to replace.
+ *
+ * @param   string  $title   One-line description of the file.
+ * @param   string  $client  'Admin' or 'Site' (for the @package tag).
+ *
+ * @return  string
+ */
+$fileHeader = static function (string $title, string $client = 'Admin'): string {
+    $package = PACKAGE . '-' . $client;
+
+    return "/**\n"
+        . " * " . PACKAGE . " component\n"
+        . " *\n"
+        . " * " . $title . "\n"
+        . " *\n"
+        . " * @version %%version_number%%\n"
+        . " * @package " . $package . "\n"
+        . " * @author " . AUTHOR . "\n"
+        . " * @copyright " . COPYRIGHT . "\n"
+        . " * @support " . SUPPORT . "\n"
+        . " * @license GNU/GPL, see LICENCE.txt\n"
+        . " * This program is free software: you can redistribute it and/or modify\n"
+        . " * it under the terms of the GNU General Public Licence as published by\n"
+        . " * the Free Software Foundation, either version 3 of the Licence, or\n"
+        . " * (at your option) any later version.\n"
+        . " *\n"
+        . " * This program is distributed in the hope that it will be useful,\n"
+        . " * but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+        . " * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
+        . " * GNU General Public Licence for more details.\n"
+        . " *\n"
+        . " * You should have received a copy of the GNU General Public Licence\n"
+        . " * along with this program.  If not, see <http://www.gnu.org/licenses/>.\n"
+        . " */\n";
+};
 
 // ------------------------- 1. SERVICES (Admin only) ---------------------------
 // Per service: interface, implementation, Aware interface, Aware trait.
+// Class names carry the configured prefix, e.g. BwFilesystemService.
+// Setter and property names stay unprefixed (setFilesystem / $filesystemService)
+// for natural reading at the call site.
 
 /**
- * @param string $name      Service name (Filesystem, UserState, ...)
- * @param string $property Property name in consumers (filesystemService, userStateService, ...)
- * @param string $ifaceBody  Interface methods
- * @param string $implBody   Class body including use statements
+ * @param   string  $name      Service base name (Filesystem, UserState, ...)
+ * @param   string  $desc      Short service description for class DocBlocks
+ * @param   string  $property  Property name in consumers (filesystemService, ...)
+ * @param   string  $ifaceBody Interface methods (with DocBlocks, {SINCE} placeholder)
+ * @param   string  $implBody  Class body incl. use statements and class DocBlock
+ *
+ * @return  void
  */
-$addService = static function (string $name, string $property, string $ifaceBody, string $implBody) use (&$files): void {
-    $iface = $name . 'Interface';
+$addService = static function (string $name, string $desc, string $property, string $ifaceBody, string $implBody) use (&$files, &$titles): void {
+    $iface = P . $name . 'Interface';
+    $class = P . $name . 'Service';
 
+    $titles['src/Service/' . $iface . '.php'] = $desc . ' – interface.';
     $files['src/Service/' . $iface . '.php'] =
-        "<?php\n"
-        . "namespace " . NS_ADMIN . "\\Service;\n\n"
+        "namespace " . NS_ADMIN . "\\Service;\n\n"
+        . "/**\n"
+        . " * " . $desc . "\n"
+        . " *\n"
+        . " * @since   " . SINCE . "\n"
+        . " */\n"
         . "interface {$iface}\n{\n" . $ifaceBody . "\n}\n";
 
-    $files['src/Service/' . $name . '.php'] =
-        "<?php\n"
-        . "namespace " . NS_ADMIN . "\\Service;\n\n"
+    $titles['src/Service/' . $class . '.php'] = $desc . ' – implementation.';
+    $files['src/Service/' . $class . '.php'] =
+        "namespace " . NS_ADMIN . "\\Service;\n\n"
         . $implBody . "\n";
 
-    $files['src/Service/' . $name . 'ServiceAwareInterface.php'] =
-        "<?php\n"
-        . "namespace " . NS_ADMIN . "\\Service;\n\n"
-        . "interface {$name}ServiceAwareInterface\n{\n"
+    $titles['src/Service/' . $class . 'AwareInterface.php'] = $desc . ' – Aware interface.';
+    $files['src/Service/' . $class . 'AwareInterface.php'] =
+        "namespace " . NS_ADMIN . "\\Service;\n\n"
+        . "/**\n"
+        . " * Interface for classes that can receive the " . $desc . "\n"
+        . " *\n"
+        . " * @since   " . SINCE . "\n"
+        . " */\n"
+        . "interface {$class}AwareInterface\n{\n"
+        . "    /**\n"
+        . "     * Sets the " . $desc . "\n"
+        . "     *\n"
+        . "     * @param   \\{NS_ADMIN}\\Service\\{$iface}  \$service  The service instance.\n"
+        . "     *\n"
+        . "     * @return  void\n"
+        . "     *\n"
+        . "     * @since   " . SINCE . "\n"
+        . "     */\n"
         . "    public function set{$name}({$iface} \$service): void;\n"
         . "}\n";
 
-    $files['src/Service/' . $name . 'ServiceAwareTrait.php'] =
-        "<?php\n"
-        . "namespace " . NS_ADMIN . "\\Service;\n\n"
-        . "trait {$name}ServiceAwareTrait\n{\n"
+    $titles['src/Service/' . $class . 'AwareTrait.php'] = $desc . ' – Aware trait.';
+    $files['src/Service/' . $class . 'AwareTrait.php'] =
+        "namespace " . NS_ADMIN . "\\Service;\n\n"
+        . "/**\n"
+        . " * Trait for classes that consume the " . $desc . "\n"
+        . " *\n"
+        . " * @since   " . SINCE . "\n"
+        . " */\n"
+        . "trait {$class}AwareTrait\n{\n"
+        . "    /**\n"
+        . "     * The " . $desc . "\n"
+        . "     *\n"
+        . "     * @var    {$iface}\n"
+        . "     * @since  " . SINCE . "\n"
+        . "     */\n"
         . "    protected {$iface} \${$property};\n\n"
+        . "    /**\n"
+        . "     * Sets the " . $desc . "\n"
+        . "     *\n"
+        . "     * @param   {$iface}  \$service  The service instance.\n"
+        . "     *\n"
+        . "     * @return  void\n"
+        . "     *\n"
+        . "     * @since   " . SINCE . "\n"
+        . "     */\n"
         . "    public function set{$name}({$iface} \$service): void\n"
         . "    {\n"
         . "        \$this->{$property} = \$service;\n"
@@ -87,153 +183,421 @@ $addService = static function (string $name, string $property, string $ifaceBody
 // --- 1a. FilesystemService -------------------------------------------------
 $addService(
     'Filesystem',
+    'Filesystem service',
     'filesystemService',
-    "    public function exists(string \$path): bool;\n\n"
-    . "    public function write(string \$path, string \$content): bool;\n\n"
-    . "    public function delete(string \$path): bool;",
-    "use Joomla\\CMS\\Filesystem\\File;\n\n"
-    . "/**\n"
-    . " * The ONLY class of the component touching Joomla's filesystem classes.\n"
-    . " * That is exactly why: this class is not unit tested (integration test!),\n"
-    . " * everything else is mocked against the interface.\n"
-    . " */\n"
-    . "class FilesystemService implements FilesystemServiceInterface\n{\n"
-    . "    public function exists(string \$path): bool\n"
-    . "    {\n"
-    . "        return File::exists(\$path);\n"
-    . "    }\n\n"
-    . "    public function write(string \$path, string \$content): bool\n"
-    . "    {\n"
-    . "        return File::write(\$path, \$content) !== false;\n"
-    . "    }\n\n"
-    . "    public function delete(string \$path): bool\n"
-    . "    {\n"
-    . "        return File::delete(\$path);\n"
-    . "    }\n"
-    . "}"
+    <<<'PHP'
+    /**
+     * Checks whether a file or directory exists.
+     *
+     * @param   string  $path  Path to the file or directory.
+     *
+     * @return  boolean  True if the path exists.
+     *
+     * @since   {SINCE}
+     */
+    public function exists(string $path): bool;
+
+    /**
+     * Writes content to a file.
+     *
+     * @param   string  $path     Path to the file.
+     * @param   string  $content  Content to write.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   {SINCE}
+     */
+    public function write(string $path, string $content): bool;
+
+    /**
+     * Deletes a file.
+     *
+     * @param   string  $path  Path to the file.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   {SINCE}
+     */
+    public function delete(string $path): bool;
+PHP,
+    <<<PHP
+use Joomla\\CMS\\Filesystem\\File;
+
+/**
+ * Filesystem service implementation.
+ *
+ * The ONLY class of the component touching Joomla's filesystem classes.
+ * That is exactly why: this class is not unit tested (integration test!),
+ * everything else is mocked against the interface.
+ *
+ * @since   {SINCE}
+ */
+class {P}FilesystemService implements {P}FilesystemServiceInterface
+{
+    /**
+     * Checks whether a file or directory exists.
+     *
+     * @param   string  \$path  Path to the file or directory.
+     *
+     * @return  boolean  True if the path exists.
+     *
+     * @since   {SINCE}
+     */
+    public function exists(string \$path): bool
+    {
+        return File::exists(\$path);
+    }
+
+    /**
+     * Writes content to a file.
+     *
+     * @param   string  \$path     Path to the file.
+     * @param   string  \$content  Content to write.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   {SINCE}
+     */
+    public function write(string \$path, string \$content): bool
+    {
+        return File::write(\$path, \$content) !== false;
+    }
+
+    /**
+     * Deletes a file.
+     *
+     * @param   string  \$path  Path to the file.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   {SINCE}
+     */
+    public function delete(string \$path): bool
+    {
+        return File::delete(\$path);
+    }
+}
+PHP
 );
 
 // --- 1b. UserStateService ---------------------------------------------------
 $addService(
     'UserState',
+    'User state service',
     'userStateService',
-    "    public function get(string \$key, mixed \$default = null): mixed;\n\n"
-    . "    public function set(string \$key, mixed \$value): mixed;",
-    "use Joomla\\CMS\\Factory;\n\n"
-    . "/**\n"
-    . " * Wraps access to session / user state values, scoped to the\n"
-    . " * component (prevents name collisions in the session store).\n"
-    . " *\n"
-    . " * Note: in Joomla 5/6 Factory::getSession() is deprecated.\n"
-    . " * The supported way is Factory::getApplication()->getSession().\n"
-    . " */\n"
-    . "class UserStateService implements UserStateServiceInterface\n{\n"
-    . "    public function get(string \$key, mixed \$default = null): mixed\n"
-    . "    {\n"
-    . "        return Factory::getApplication()\n"
-    . "            ->getSession()\n"
-    . "            ->get('com_mycomp.' . \$key, \$default);\n"
-    . "    }\n\n"
-    . "    public function set(string \$key, mixed \$value): mixed\n"
-    . "    {\n"
-    . "        return Factory::getApplication()\n"
-    . "            ->getSession()\n"
-    . "            ->set('com_mycomp.' . \$key, \$value);\n"
-    . "    }\n"
-    . "}"
+    <<<'PHP'
+    /**
+     * Returns a user state value from the session.
+     *
+     * @param   string  $key      State key (without component prefix).
+     * @param   mixed   $default  Default value if the key does not exist.
+     *
+     * @return  mixed  The state value.
+     *
+     * @since   {SINCE}
+     */
+    public function get(string $key, mixed $default = null): mixed;
+
+    /**
+     * Stores a user state value in the session.
+     *
+     * @param   string  $key    State key (without component prefix).
+     * @param   mixed   $value  Value to store.
+     *
+     * @return  mixed  The previous value.
+     *
+     * @since   {SINCE}
+     */
+    public function set(string $key, mixed $value): mixed;
+PHP,
+    <<<PHP
+use Joomla\\CMS\\Factory;
+
+/**
+ * User state service implementation.
+ *
+ * Wraps access to session / user state values, scoped to the
+ * component (prevents name collisions in the session store).
+ *
+ * Note: in Joomla 5/6 Factory::getSession() is deprecated.
+ * The supported way is Factory::getApplication()->getSession().
+ *
+ * @since   {SINCE}
+ */
+class {P}UserStateService implements {P}UserStateServiceInterface
+{
+    /**
+     * Returns a user state value from the session.
+     *
+     * @param   string  \$key      State key (without component prefix).
+     * @param   mixed   \$default  Default value if the key does not exist.
+     *
+     * @return  mixed  The state value.
+     *
+     * @since   {SINCE}
+     */
+    public function get(string \$key, mixed \$default = null): mixed
+    {
+        return Factory::getApplication()
+            ->getSession()
+            ->get('com_mycomp.' . \$key, \$default);
+    }
+
+    /**
+     * Stores a user state value in the session.
+     *
+     * @param   string  \$key    State key (without component prefix).
+     * @param   mixed   \$value  Value to store.
+     *
+     * @return  mixed  The previous value.
+     *
+     * @since   {SINCE}
+     */
+    public function set(string \$key, mixed \$value): mixed
+    {
+        return Factory::getApplication()
+            ->getSession()
+            ->set('com_mycomp.' . \$key, \$value);
+    }
+}
+PHP
 );
 
 // --- 1c. LoggerService ------------------------------------------------------
 $addService(
     'Logger',
+    'Logger service',
     'loggerService',
-    "    public function debug(string \$message, array \$context = []): void;\n\n"
-    . "    public function info(string \$message, array \$context = []): void;\n\n"
-    . "    public function error(string \$message, array \$context = []): void;",
-    "use Joomla\\CMS\\Log\\Log;\n\n"
-    . "/**\n"
-    . " * Deliberately minimal (3 methods instead of the full Joomla log API):\n"
-    . " * a small, stable interface survives refactors in the core.\n"
-    . " */\n"
-    . "class LoggerService implements LoggerServiceInterface\n{\n"
-    . "    public function __construct(private readonly string \$context = 'com_mycomp')\n"
-    . "    {\n"
-    . "    }\n\n"
-    . "    public function debug(string \$message, array \$context = []): void\n"
-    . "    {\n"
-    . "        Log::add(\$message, Log::DEBUG, \$this->context);\n"
-    . "    }\n\n"
-    . "    public function info(string \$message, array \$context = []): void\n"
-    . "    {\n"
-    . "        Log::add(\$message, Log::INFO, \$this->context);\n"
-    . "    }\n\n"
-    . "    public function error(string \$message, array \$context = []): void\n"
-    . "    {\n"
-    . "        Log::add(\$message, Log::ERROR, \$this->context);\n"
-    . "    }\n"
-    . "}"
+    <<<'PHP'
+    /**
+     * Logs a debug message.
+     *
+     * @param   string  $message  Message to log.
+     * @param   array   $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function debug(string $message, array $context = []): void;
+
+    /**
+     * Logs an info message.
+     *
+     * @param   string  $message  Message to log.
+     * @param   array   $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function info(string $message, array $context = []): void;
+
+    /**
+     * Logs an error message.
+     *
+     * @param   string  $message  Message to log.
+     * @param   array   $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function error(string $message, array $context = []): void;
+PHP,
+    <<<PHP
+use Joomla\\CMS\\Log\\Log;
+
+/**
+ * Logger service implementation.
+ *
+ * Deliberately minimal (3 methods instead of the full Joomla log API):
+ * a small, stable interface survives refactors in the core.
+ *
+ * @since   {SINCE}
+ */
+class {P}LoggerService implements {P}LoggerServiceInterface
+{
+    /**
+     * The log context (category) for all log entries of this service.
+     *
+     * @var    string
+     * @since  {SINCE}
+     */
+    private readonly string \$context;
+
+    /**
+     * Constructor.
+     *
+     * @param   string  \$context  Log context (defaults to the component name).
+     *
+     * @since   {SINCE}
+     */
+    public function __construct(string \$context = 'com_mycomp')
+    {
+        \$this->context = \$context;
+    }
+
+    /**
+     * Logs a debug message.
+     *
+     * @param   string  \$message  Message to log.
+     * @param   array   \$context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function debug(string \$message, array \$context = []): void
+    {
+        Log::add(\$message, Log::DEBUG, \$this->context);
+    }
+
+    /**
+     * Logs an info message.
+     *
+     * @param   string  \$message  Message to log.
+     * @param   array   \$context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function info(string \$message, array \$context = []): void
+    {
+        Log::add(\$message, Log::INFO, \$this->context);
+    }
+
+    /**
+     * Logs an error message.
+     *
+     * @param   string  \$message  Message to log.
+     * @param   array   \$context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
+    public function error(string \$message, array \$context = []): void
+    {
+        Log::add(\$message, Log::ERROR, \$this->context);
+    }
+}
+PHP
 );
 
 // ------------------------- 2. MVC FACTORY -------------------------------------
 
-$files['src/MVC/' . PACKAGE . 'MVCFactory.php'] = <<<'PHP'
-<?php
-/**
- * Extended MVC factory: after creating an MVC object it checks which Aware
- * interfaces the object implements and injects the matching services from the
- * component's container. Adding a new service = one more if-line in
- * injectServices().
- *
- * CHECKPOINT: inspect the constructor of the parent class
- * Joomla\CMS\MVC\Factory\MVCFactory in your Joomla version (it may also expect
- * a DatabaseInterface). Adjust the signature if necessary.
- */
+$titles['src/MVC/' . P . PACKAGE . 'MVCFactory.php'] = 'Custom MVC factory with service injection.';
+$files['src/MVC/' . P . PACKAGE . 'MVCFactory.php'] = <<<'PHP'
 namespace {NS_ADMIN}\MVC;
 
-use {NS_ADMIN}\Service\FilesystemServiceAwareInterface;
-use {NS_ADMIN}\Service\FilesystemServiceInterface;
-use {NS_ADMIN}\Service\LoggerServiceAwareInterface;
-use {NS_ADMIN}\Service\LoggerServiceInterface;
-use {NS_ADMIN}\Service\UserStateServiceAwareInterface;
-use {NS_ADMIN}\Service\UserStateServiceInterface;
+use {NS_ADMIN}\Service\{P}FilesystemServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}FilesystemServiceInterface;
+use {NS_ADMIN}\Service\{P}LoggerServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}LoggerServiceInterface;
+use {NS_ADMIN}\Service\{P}UserStateServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}UserStateServiceInterface;
 use Joomla\CMS\MVC\Factory\MVCFactory;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use Joomla\DI\Container;
+use Psr\Log\LoggerInterface;
 
-class {PACKAGE}MVCFactory extends MVCFactory
+/**
+ * Extended MVC factory with service injection.
+ *
+ * After creating an MVC object it checks which Aware interfaces the object
+ * implements and injects the matching services from the component's
+ * container. Adding a new service = one more if-line in injectServices().
+ *
+ * NOTE (verified): the parent constructor signature is
+ * __construct($namespace, ?LoggerInterface $logger = null) – identical since
+ * Joomla 4.0.0, so it works for Joomla 5 and 6 alike. See the constructor
+ * DocBlock below.
+ *
+ * @since   {SINCE}
+ */
+class {P}{PACKAGE}MVCFactory extends MVCFactory
 {
-    public function __construct(string $namespace, private readonly Container $container)
+    /**
+     * The component's DI container, used to resolve the services to inject.
+     *
+     * @var    Container
+     * @since  {SINCE}
+     */
+    private readonly Container $container;
+
+    /**
+     * Constructor.
+     *
+     * Matches the parent signature ($namespace + optional PSR-3 logger,
+     * identical since Joomla 4.0.0) and adds the component's DI container,
+     * which is only used here to resolve the services to inject. We always
+     * construct the factory ourselves in services/provider.php, so the extra
+     * parameter is safe.
+     *
+     * @param   string           $namespace  The component namespace prefix.
+     * @param   Container        $container  The component's DI container.
+     * @param   LoggerInterface  $logger     Optional PSR-3 logger (passed to parent).
+     *
+     * @since   {SINCE}
+     */
+    public function __construct(string $namespace, private readonly Container $container, ?LoggerInterface $logger = null)
     {
-        parent::__construct($namespace);
+        parent::__construct($namespace, $logger);
     }
 
-    public function createModel(string $name, ?string $client = null): ?object
+    /**
+     * Creates and returns a model object, with services injected.
+     *
+     * Signature matches Joomla 5/6 core (api.joomla.org):
+     * createModel($name, $prefix = '', $config = [])
+     *
+     * @param   string  $name    The model name.
+     * @param   string  $prefix  The client prefix ('Administrator', 'Site', ...).
+     * @param   array   $config  Configuration array for the model.
+     *
+     * @return  ModelInterface|null  The model object on success, null otherwise.
+     *
+     * @since   {SINCE}
+     */
+    public function createModel(string $name, string $prefix = '', array $config = []): ?ModelInterface
     {
-        $model = parent::createModel($name, $client);
+        $model = parent::createModel($name, $prefix, $config);
 
         return $model !== null ? $this->injectServices($model) : null;
     }
 
     // Extend analogously for views/tables if they need services:
-    // public function createView(string $name, ?string $client = null): ?object
-    // public function createTable(string $name, ?string $client = null): ?object
+    // public function createView(string $name, string $prefix = '', array $config = []): ?ViewInterface
+    // public function createTable(string $name, string $prefix = '', array $config = []): ?TableInterface
 
+    /**
+     * Injects all known services an object is aware of.
+     *
+     * @param   object  $object  The freshly created MVC object.
+     *
+     * @return  object  The same object with services injected.
+     *
+     * @since   {SINCE}
+     */
     private function injectServices(object $object): object
     {
-        if ($object instanceof FilesystemServiceAwareInterface) {
+        if ($object instanceof {P}FilesystemServiceAwareInterface) {
             $object->setFilesystem(
-                $this->container->get(FilesystemServiceInterface::class)
+                $this->container->get({P}FilesystemServiceInterface::class)
             );
         }
 
-        if ($object instanceof UserStateServiceAwareInterface) {
+        if ($object instanceof {P}UserStateServiceAwareInterface) {
             $object->setUserState(
-                $this->container->get(UserStateServiceInterface::class)
+                $this->container->get({P}UserStateServiceInterface::class)
             );
         }
 
-        if ($object instanceof LoggerServiceAwareInterface) {
+        if ($object instanceof {P}LoggerServiceAwareInterface) {
             $object->setLogger(
-                $this->container->get(LoggerServiceInterface::class)
+                $this->container->get({P}LoggerServiceInterface::class)
             );
         }
 
@@ -244,55 +608,66 @@ PHP;
 
 // ------------------------- 3. SERVICE PROVIDER --------------------------------
 
+$titles['services/provider.php'] = 'DI service provider of the component (Site AND Admin).';
 $files['services/provider.php'] = <<<'PHP'
-<?php
-/**
- * The service provider is the component's "recipe book":
- * it defines HOW each service is created – not WHO consumes it.
- * On boot Joomla creates a child container and runs this register() once.
- * The provider applies to Site AND Administrator (com_content does the same).
- */
 \defined('_JEXEC') or die;
 
-use {NS_ADMIN}\MVC\{PACKAGE}MVCFactory;
-use {NS_ADMIN}\Service\FilesystemService;
-use {NS_ADMIN}\Service\FilesystemServiceInterface;
-use {NS_ADMIN}\Service\LoggerService;
-use {NS_ADMIN}\Service\LoggerServiceInterface;
-use {NS_ADMIN}\Service\UserStateService;
-use {NS_ADMIN}\Service\UserStateServiceInterface;
+use {NS_ADMIN}\MVC\{P}{PACKAGE}MVCFactory;
+use {NS_ADMIN}\Service\{P}FilesystemService;
+use {NS_ADMIN}\Service\{P}FilesystemServiceInterface;
+use {NS_ADMIN}\Service\{P}LoggerService;
+use {NS_ADMIN}\Service\{P}LoggerServiceInterface;
+use {NS_ADMIN}\Service\{P}UserStateService;
+use {NS_ADMIN}\Service\{P}UserStateServiceInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
+/**
+ * The service provider of the component.
+ *
+ * It defines HOW each service is created – not WHO consumes it.
+ * On boot Joomla creates a child container and runs this register() once.
+ * The provider applies to Site AND Administrator (com_content does the same).
+ *
+ * @since   {SINCE}
+ */
 return new class implements ServiceProviderInterface
 {
+    /**
+     * Registers the services of the component in the DI container.
+     *
+     * Services are always keyed by the interface, so the implementation
+     * can be swapped later without touching any consumer.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
     public function register(Container $container): void
     {
-        // Register services – always keyed by the interface,
-        // so the implementation can be swapped later without
-        // touching any consumer.
-
         $container->set(
-            FilesystemServiceInterface::class,
-            static fn (Container $c) => new FilesystemService()
+            {P}FilesystemServiceInterface::class,
+            static fn (Container $c) => new {P}FilesystemService()
         );
 
         $container->set(
-            UserStateServiceInterface::class,
-            static fn (Container $c) => new UserStateService()
+            {P}UserStateServiceInterface::class,
+            static fn (Container $c) => new {P}UserStateService()
         );
 
         $container->set(
-            LoggerServiceInterface::class,
-            static fn (Container $c) => new LoggerService()
+            {P}LoggerServiceInterface::class,
+            static fn (Container $c) => new {P}LoggerService()
         );
 
         // Register our custom MVC factory instead of the core one,
         // so that models (Site and Admin!) get their services injected.
         $container->set(
             MVCFactoryInterface::class,
-            static fn (Container $c) => new {PACKAGE}MVCFactory('{NS_ESCAPED}', $c)
+            static fn (Container $c) => new {P}{PACKAGE}MVCFactory('{NS_ESCAPED}', $c)
         );
     }
 };
@@ -300,33 +675,45 @@ PHP;
 
 // ------------------------- 4. EXAMPLE MODEL (Admin) ----------------------------
 
+$titles['src/Model/ExportModel.php'] = 'Example model consuming all three services (Admin).';
 $files['src/Model/ExportModel.php'] = <<<'PHP'
-<?php
+namespace {NS_ADMIN}\Model;
+
+use {NS_ADMIN}\Service\{P}FilesystemServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}FilesystemServiceAwareTrait;
+use {NS_ADMIN}\Service\{P}LoggerServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}LoggerServiceAwareTrait;
+use {NS_ADMIN}\Service\{P}UserStateServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}UserStateServiceAwareTrait;
+use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+
 /**
  * Example model consuming all three services.
+ *
  * No Factory:: calls, no container access, no static File::exists() –
  * all dependencies arrive via setters (injected by the MVC factory).
  * In the unit test, mocks are passed through those very same setters.
+ *
+ * @since   {SINCE}
  */
-namespace {NS_ADMIN}\Model;
-
-use {NS_ADMIN}\Service\FilesystemServiceAwareInterface;
-use {NS_ADMIN}\Service\FilesystemServiceAwareTrait;
-use {NS_ADMIN}\Service\LoggerServiceAwareInterface;
-use {NS_ADMIN}\Service\LoggerServiceAwareTrait;
-use {NS_ADMIN}\Service\UserStateServiceAwareInterface;
-use {NS_ADMIN}\Service\UserStateServiceAwareTrait;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-
 class ExportModel extends BaseDatabaseModel implements
-    FilesystemServiceAwareInterface,
-    UserStateServiceAwareInterface,
-    LoggerServiceAwareInterface
+    {P}FilesystemServiceAwareInterface,
+    {P}UserStateServiceAwareInterface,
+    {P}LoggerServiceAwareInterface
 {
-    use FilesystemServiceAwareTrait;
-    use UserStateServiceAwareTrait;
-    use LoggerServiceAwareTrait;
+    use {P}FilesystemServiceAwareTrait;
+    use {P}UserStateServiceAwareTrait;
+    use {P}LoggerServiceAwareTrait;
 
+    /**
+     * Exports data to a file.
+     *
+     * @param   string  $file  Target file path.
+     *
+     * @return  boolean  True on success, false on failure.
+     *
+     * @since   {SINCE}
+     */
     public function exportTo(string $file): bool
     {
         $lastRun = $this->userStateService->get('last_export');
@@ -351,31 +738,44 @@ PHP;
 
 // ------------------------- 5. EXAMPLE MODEL (Site) ----------------------------
 
+$titles['site/Model/ExportModel.php'] = 'Site example model importing the Admin services (DRY).';
 $files['site/Model/ExportModel.php'] = <<<'PHP'
-<?php
+namespace {NS_BASE}\Site\Model;
+
+use {NS_ADMIN}\Service\{P}FilesystemServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}FilesystemServiceAwareTrait;
+use {NS_ADMIN}\Service\{P}LoggerServiceAwareInterface;
+use {NS_ADMIN}\Service\{P}LoggerServiceAwareTrait;
+use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+
 /**
- * Site example model: shows how the Site part imports the services from the
- * Administrator namespace (both prefixes are autoloadable system-wide) –
- * DRY, no second Service folder required.
+ * Site example model.
+ *
+ * Shows how the Site part imports the services from the Administrator
+ * namespace (both prefixes are autoloadable system-wide) – DRY, no second
+ * Service folder required.
  *
  * SECURITY: ACL checks belong in the Site controller, NEVER solely in
  * shared services.
+ *
+ * @since   {SINCE}
  */
-namespace {NS_BASE}\Site\Model;
-
-use {NS_ADMIN}\Service\FilesystemServiceAwareInterface;
-use {NS_ADMIN}\Service\FilesystemServiceAwareTrait;
-use {NS_ADMIN}\Service\LoggerServiceAwareInterface;
-use {NS_ADMIN}\Service\LoggerServiceAwareTrait;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-
 class ExportModel extends BaseDatabaseModel implements
-    FilesystemServiceAwareInterface,
-    LoggerServiceAwareInterface
+    {P}FilesystemServiceAwareInterface,
+    {P}LoggerServiceAwareInterface
 {
-    use FilesystemServiceAwareTrait;
-    use LoggerServiceAwareTrait;
+    use {P}FilesystemServiceAwareTrait;
+    use {P}LoggerServiceAwareTrait;
 
+    /**
+     * Returns the size of a file.
+     *
+     * @param   string  $file  Path to the file.
+     *
+     * @return  integer|null  File size in bytes, null if the file does not exist.
+     *
+     * @since   {SINCE}
+     */
     public function fileSize(string $file): ?int
     {
         if (!$this->filesystemService->exists($file)) {
@@ -391,31 +791,42 @@ PHP;
 
 // ------------------------- 6. UNIT TEST ---------------------------------------
 
+$titles['tests/ExportModelTest.php'] = 'Unit test for the example model (all dependencies mocked).';
 $files['tests/ExportModelTest.php'] = <<<'PHP'
-<?php
-/**
- * Unit test without the Joomla bootstrap, without a filesystem, without a session.
- * All dependencies are mocks of the respective interface.
- */
 namespace {NS_ADMIN}\Tests;
 
 use {NS_ADMIN}\Model\ExportModel;
-use {NS_ADMIN}\Service\FilesystemServiceInterface;
-use {NS_ADMIN}\Service\LoggerServiceInterface;
-use {NS_ADMIN}\Service\UserStateServiceInterface;
+use {NS_ADMIN}\Service\{P}FilesystemServiceInterface;
+use {NS_ADMIN}\Service\{P}LoggerServiceInterface;
+use {NS_ADMIN}\Service\{P}UserStateServiceInterface;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Unit test for the example model.
+ *
+ * Runs without the Joomla bootstrap, without a filesystem and without a
+ * session: all dependencies are mocks of the respective interface.
+ *
+ * @since   {SINCE}
+ */
 final class ExportModelTest extends TestCase
 {
+    /**
+     * Tests that the export fails when the target directory is missing.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
     public function testExportFailsWhenDirectoryMissing(): void
     {
-        $fs = $this->createMock(FilesystemServiceInterface::class);
+        $fs = $this->createMock({P}FilesystemServiceInterface::class);
         $fs->method('exists')->willReturn(false);
 
-        $logger = $this->createMock(LoggerServiceInterface::class);
+        $logger = $this->createMock({P}LoggerServiceInterface::class);
         $logger->expects($this->once())->method('error');
 
-        $userState = $this->createMock(UserStateServiceInterface::class);
+        $userState = $this->createMock({P}UserStateServiceInterface::class);
         $userState->method('get')->willReturn(12345);
         $userState->expects($this->never())->method('set');
 
@@ -427,14 +838,21 @@ final class ExportModelTest extends TestCase
         self::assertFalse($model->exportTo('/tmp/export.csv'));
     }
 
+    /**
+     * Tests a successful export.
+     *
+     * @return  void
+     *
+     * @since   {SINCE}
+     */
     public function testExportSucceeds(): void
     {
-        $fs = $this->createMock(FilesystemServiceInterface::class);
+        $fs = $this->createMock({P}FilesystemServiceInterface::class);
         $fs->method('exists')->willReturn(true);
 
-        $logger = $this->createMock(LoggerServiceInterface::class);
+        $logger = $this->createMock({P}LoggerServiceInterface::class);
 
-        $userState = $this->createMock(UserStateServiceInterface::class);
+        $userState = $this->createMock({P}UserStateServiceInterface::class);
         $userState->expects($this->once())->method('set');
 
         $model = new ExportModel();
@@ -452,7 +870,13 @@ PHP;
 $files['README.md'] = <<<'MD'
 # Service skeleton for com_mycomp (Joomla 5/6)
 
-Generated with create_skeleton.php. Structure:
+Generated with create_skeleton.php. All custom classes carry the class
+prefix (default: "Bw"), e.g. BwFilesystemService, BwLoggerServiceInterface,
+BwMycompMVCFactory – so they are easy to distinguish from Joomla core classes.
+All PHP files carry a full file header DocBlock; %%version_number%% and
+%%copyright_year%% are left for your build process (phing/ant) to replace.
+
+Structure:
 
 - administrator/components/com_mycomp/src/Service/   Services (ONLY here, DRY)
 - administrator/components/com_mycomp/src/MVC/       Custom MVC factory with service injection
@@ -463,19 +887,20 @@ Generated with create_skeleton.php. Structure:
 
 ## Adding a fourth service (e.g. an XmlParser)
 
-1. Interface `XmlParserServiceInterface` (+ method, e.g. parse(string $xml))
-2. Implementation `XmlParserService`
+1. Interface `BwXmlParserServiceInterface` (+ method, e.g. parse(string $xml))
+2. Implementation `BwXmlParserService`
 3. Aware interface + trait (`setXmlParser(...)`)
 4. One `$container->set()` line in services/provider.php
-5. One `if` line in MycompMVCFactory::injectServices()
+5. One `if` line in BwMycompMVCFactory::injectServices()
 
 After that any model/view/table can use the service by pulling in interface +
 trait – the MVC factory injects it automatically.
 
 ## Verify before using in production
 
-1. The constructor signature of `Joomla\CMS\MVC\Factory\MVCFactory` in your
-   target Joomla version (may additionally expect a DatabaseInterface).
+1. The parent constructor of `Joomla\CMS\MVC\Factory\MVCFactory` differs
+   between Joomla versions (Joomla 6: $namespace + optional PSR-3 logger).
+   Check it for the lowest version you support.
 2. ACL checks always belong in the controllers, never in shared services.
 MD;
 
@@ -487,18 +912,27 @@ $prefixSite  = $target . '/' . DIR_SITE;
 
 foreach ($files as $relative => $content) {
     // The Site example model belongs into the component's Site branch.
+    $client = 'Admin';
+
     if (str_starts_with($relative, 'site/')) {
         $prefix   = $prefixSite;
         $relative = substr($relative, \strlen('site/'));
+        $client   = 'Site';
     } else {
         $prefix = $prefixAdmin;
     }
 
     $content = str_replace(
-        ['{NS_ADMIN}', '{NS_BASE}', '{PACKAGE}', '{NS_ESCAPED}'],
-        [NS_ADMIN, NS_BASE, PACKAGE, NS_ESCAPED],
+        ['{NS_ADMIN}', '{NS_BASE}', '{P}', '{PACKAGE}', '{NS_ESCAPED}', '{SINCE}'],
+        [NS_ADMIN, NS_BASE, P, PACKAGE, NS_ESCAPED, SINCE],
         $content
     );
+
+    // File header DocBlock + PHP open tag for all PHP files (not the README).
+    if (str_ends_with($relative, '.php')) {
+        $title   = $titles[$relative] ?? $client . ' class of the ' . PACKAGE . ' component.';
+        $content = "<?php\n\n" . $fileHeader($title, $client) . "\n" . $content;
+    }
 
     $path = $prefix . '/' . $relative;
 

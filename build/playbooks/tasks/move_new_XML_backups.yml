@@ -1,11 +1,16 @@
 ---
 - name: Get file name of XML backup file
   find:
-    paths: "{{ backup_dir }}/backups"
+    paths: "{{ backup_dir }}/output"
     patterns: "{{ backup_filename_prefix }}*.xml"
     recurse: no
     file_type: file
   register: found_files
+
+- name: Fail if no XML backup file found
+  fail:
+    msg: "No XML backup file found with prefix '{{ backup_filename_prefix }}' in {{ backup_dir }}/output"
+  when: found_files.files | length == 0
 
 #- name: Show found files
 #  debug:

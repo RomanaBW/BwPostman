@@ -25,12 +25,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-namespace \BoldtWebservice\Component\BwPostman\Site\Model;
+namespace BoldtWebservice\Component\BwPostman\Site\Model;
 
-use \BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemServiceAwareInterface;
-use \BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemServiceAwareTrait;
-use \BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareInterface;
-use \BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemServiceAwareTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareTrait;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
 /**

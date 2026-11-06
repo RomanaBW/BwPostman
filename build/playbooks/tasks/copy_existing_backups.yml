@@ -1,16 +1,33 @@
 ---
-- name: Copy current backups of BwPostman to file with year and month
-  copy:
-    src: "{{ repo_data_dir }}/{{ item.src }}"
-    dest: "{{ repo_data_dir }}/{{ item.dest }}"
-  with_items:
-    - src: "{{ backup_name_raw }}.xml"
-      dest: "{{ backup_name_raw }}_{{ reduced_date }}.xml"
-    - src: "{{ backup_name_raw }}.xml.zip"
-      dest: "{{ backup_name_raw }}_{{ reduced_date }}.xml.zip"
+- name: Check if XML backup exists
+  stat:
+    path: "{{ repo_data_dir }}/{{ backup_name_raw }}.xml"
+  register: xml_backup_stat
 
-- name: Copy current table dump to file with year and month
+- name: Copy current XML backup to file with year and month
+  copy:
+    src: "{{ repo_data_dir }}/{{ backup_name_raw }}.xml"
+    dest: "{{ repo_data_dir }}/{{ backup_name_raw }}_{{ reduced_date }}.xml"
+  when: xml_backup_stat.stat.exists
+
+- name: Check if ZIP backup exists
+  stat:
+    path: "{{ repo_data_dir }}/{{ backup_name_raw }}.xml.zip"
+  register: zip_backup_stat
+
+- name: Copy current ZIP backup to file with year and month
+  copy:
+    src: "{{ repo_data_dir }}/{{ backup_name_raw }}.xml.zip"
+    dest: "{{ repo_data_dir }}/{{ backup_name_raw }}_{{ reduced_date }}.xml.zip"
+  when: zip_backup_stat.stat.exists
+
+- name: Check if SQL dump exists
+  stat:
+    path: "{{ artifacts_path }}/backups/{{ project_name }}.sql"
+  register: sql_dump_stat
+
+- name: Copy current SQL dump to file with year and month
   copy:
     src: "{{ artifacts_path }}/backups/{{ project_name }}.sql"
     dest: "{{ artifacts_path }}/backups/{{ project_name }}_{{ reduced_date }}.sql"
-
+  when: sql_dump_stat.stat.exists

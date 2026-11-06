@@ -55,7 +55,7 @@ use Joomla\CMS\Language\Text;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
-use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwPostmanLoggerTrait;
 use RuntimeException;
 use SimpleXMLElement;
 use stdClass;
@@ -2874,11 +2874,23 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $com_assets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
         $usergroups = $app->getUserState('com_bwpostman.maintenance.usergroups', []);
         $tmp_file   = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
-        $fp         = fopen($tmp_file, 'r');
-        $tables     = unserialize(fread($fp, filesize($tmp_file)));
-        $modifiedAssets = [];
-        fclose($fp);
+        
+        $tables = [];
+        if (!empty($tmp_file) && file_exists($tmp_file)) {
+            $fp = fopen($tmp_file, 'r');
+            if ($fp !== false) {
+                $content = fread($fp, filesize($tmp_file));
+                if (!empty($content)) {
+                    $tables = @unserialize($content);
+                    if ($tables === false && $content !== serialize(false)) {
+                        $tables = [];
+                    }
+                }
+                fclose($fp);
+            }
+        }
 
+        $modifiedAssets = [];
         foreach ($table_names as $table_name)
         {
             // table with assets?
@@ -3368,15 +3380,21 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         echo '<h4>' . $message . '</h4>';
 
         $x_tables = $this->xmlParser->getTables($xml);
-        $xml = null;
-
+        
         if (count($x_tables) === 0)
         {
+            // Log namespace info to help debug XML structure issues
+            $namespaceInfo = $xml->getNamespaces(true);
+            error_log('BWPOSTMAN ERROR: No tables found in XML file. Namespace info: ' . json_encode($namespaceInfo));
+            
+            $xml = null;
             $message =  Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_NO_TABLES_ERROR');
             $this->logError($message);
 
             throw new BwException($message, 1015);
         }
+        
+        $xml = null;
 
         // extract table names
         $table_names = $this->xmlParser->extractTableNames($x_tables);
@@ -6831,18 +6849,25 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
     {
         $current_prefix = $this->db->getPrefix();
         $import_prefix  = null;
-        $query = (string) $tmp_table->table_structure->install_query->query;
+        
+        // Safely access nested XML properties
+        $query = '';
+        if (isset($tmp_table->table_structure->install_query->query)) {
+            $query = (string) $tmp_table->table_structure->install_query->query;
+        }
 
         // Robust Prefix recognition with regex
-        if (preg_match('/CREATE TABLE `([a-zA-Z0-9_]+)bwpostman/', $query, $matches))
+        if (!empty($query) && preg_match('/CREATE TABLE `([a-zA-Z0-9_]+)bwpostman/', $query, $matches))
         {
             $import_prefix = $matches[1];
         }
 
-        if (!($import_prefix === $current_prefix))
+        if ($import_prefix !== null && $import_prefix !== $current_prefix)
         {
             $query = str_replace($import_prefix, $current_prefix, $query);
         }
+
+        return $query;
 
         $memoryConsumption = memory_get_usage(true) / (1024.0 * 1024.0);
         $message =  sprintf('Memory consumption while parsing at loop with query: %01.3f MB', $memoryConsumption);
@@ -6863,7 +6888,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
     private function extractTableAssets(object $tmp_table): array
     {
         $extracted_items = [];
-        $imported_items  = (array) $tmp_table->table_assets;
+        $imported_items  = isset($tmp_table->table_assets) ? (array) $tmp_table->table_assets : [];
 
         if (key_exists('dataset', $imported_items))
         {
@@ -6912,7 +6937,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
     private function extractTableData(object $tmp_table): array
     {
         $extracted_items = [];
-        $imported_items = (array) $tmp_table->table_data;
+        $imported_items = isset($tmp_table->table_data) ? (array) $tmp_table->table_data : [];
         unset($tmp_table);
 
         if (key_exists('dataset', $imported_items))
@@ -6988,7 +7013,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             $write_data .= 'a:' . count($table_names) . ':{';
         }
 
-        $write_data .= 's:' . strlen($table_names[$i]) . ':"' . $table_names[$i] . '";';
+        // Safely get table name, use generic name if not available
+        $table_name = isset($table_names[$i]) && is_string($table_names[$i]) ? $table_names[$i] : 'unknown_' . $i;
+        $write_data .= 's:' . strlen($table_name) . ':"' . $table_name . '";';
         $write_data .= serialize($w_table);
         unset($w_table);
 
@@ -7006,7 +7033,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         }
 
         $memoryConsumption = memory_get_usage(true) / (1024.0 * 1024.0);
-        $message           = sprintf('Memory consumption while parsing of table %s: %01.3f MB', $table_names[$i],
+        $tableNameForLog = isset($table_names[$i]) && is_string($table_names[$i]) ? $table_names[$i] : 'unknown_' . $i;
+        $message           = sprintf('Memory consumption while parsing of table %s: %01.3f MB', $tableNameForLog,
             $memoryConsumption);
         $this->logDevelopment($message);
     }

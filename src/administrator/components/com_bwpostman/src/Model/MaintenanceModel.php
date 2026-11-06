@@ -143,7 +143,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      *
      * @since 2.4.0
      */
-    protected mixed $db;
+    protected mixed $db = null;
 
     /**
      * DomDocument object

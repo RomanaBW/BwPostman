@@ -1,65 +1,55 @@
 <?php
-/**
- * BwPostman Newsletter Component
- *
- * Mock file service for unit tests.
- *
- * @version %%version_number%%
- * @package BwPostman-Tests
- * @author Romana Boldt
- * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
- * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
- * @license GNU/GPL, see LICENCE.txt
- */
+namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
-namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
-
-use BoldtWebservice\Component\BwPostman\Interfaces\BwFileServiceInterface;
-
-/**
- * Mock implementation of BwFileServiceInterface for unit testing.
- *
- * @package BwPostman-Tests
- * @since 4.4.0
- */
-class MockFileService implements BwFileServiceInterface
+class MockFileService implements BwFilesystemInterface
 {
-    public $files = [];
-    public $handles = [];
-    public $lastOpenedFile = null;
-    public $tempPath = '/tmp';
-
     public function exists(string $path): bool
     {
-        return isset($this->files[$path]);
+        return false;
     }
 
-    public function open(string $path, string $mode)
-    {
-        $this->lastOpenedFile = $path;
-        $handle = uniqid();
-        $this->handles[$handle] = $path;
-        return $handle;
-    }
-
-    public function close($handle): bool
-    {
-        unset($this->handles[$handle]);
-        return true;
-    }
-
-    public function write($handle, string $data): int|false
-    {
-        return strlen($data);
-    }
-
-    public function truncate($handle, int $size): bool
+    public function write(string $path, string $content): bool
     {
         return true;
     }
 
-    public function getTempPath(): string
+    public function delete(string $path): bool
     {
-        return $this->tempPath;
+        return true;
+    }
+
+    public function fileGetContents($filename): string
+    {
+        return '';
+    }
+
+    public function filePutContents($filename, $data): bool
+    {
+        return true;
+    }
+
+    public function isFile($filename): bool
+    {
+        return false;
+    }
+
+    public function isDir($path): bool
+    {
+        return false;
+    }
+
+    public function folderExists($path): bool
+    {
+        return false;
+    }
+
+    public function copy($src, $dest): bool
+    {
+        return true;
+    }
+
+    public function getFileExtension($filename): string
+    {
+        return '';
     }
 }

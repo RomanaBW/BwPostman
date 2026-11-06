@@ -14,7 +14,7 @@
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
 
-use BoldtWebservice\Component\BwPostman\Interfaces\BwLoggerInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerInterface;
 
 /**
  * Mock implementation of BwLoggerInterface for unit testing.
@@ -28,31 +28,24 @@ class MockLogger implements BwLoggerInterface
     public $entries = [];
     public $callCount = 0;
 
-    public function logDebug(string $message, ?string $category = null): void
+    public function debug(string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'debug', 'message' => $message, 'category' => $category];
+        $this->entries[] = ['type' => 'debug', 'message' => $message, 'context' => $context];
         $this->callCount++;
     }
 
-    public function logError(string $message, ?string $category = null): void
+    public function error(string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'error', 'message' => $message, 'category' => $category];
+        $this->entries[] = ['type' => 'error', 'message' => $message, 'context' => $context];
         $this->callCount++;
     }
 
-    public function logInfo(string $message, ?string $category = null): void
+    public function info(string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'info', 'message' => $message, 'category' => $category];
-        $this->callCount++;
-    }
-
-    public function logWarning(string $message, ?string $category = null): void
-    {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'warning', 'message' => $message, 'category' => $category];
+        $this->entries[] = ['type' => 'info', 'message' => $message, 'context' => $context];
         $this->callCount++;
     }
 

@@ -40,7 +40,7 @@ class MaintenanceModelCheckForValidXmlTest extends TestCase
     }
 
     /**
-     * Returns a valid XML structure with database element
+     * Returns a valid XML structure with database element and tables
      */
     private function getValidXml(): SimpleXMLElement
     {
@@ -50,6 +50,11 @@ class MaintenanceModelCheckForValidXmlTest extends TestCase
             '    <Generals>' . PHP_EOL .
             '      <BwPostmanVersion>4.4.0</BwPostmanVersion>' . PHP_EOL .
             '    </Generals>' . PHP_EOL .
+            '    <tables>' . PHP_EOL .
+            '      <table_structure table="#__bwpostman_campaigns">' . PHP_EOL .
+            '        <table_name><name>#__bwpostman_campaigns</name></table_name>' . PHP_EOL .
+            '      </table_structure>' . PHP_EOL .
+            '    </tables>' . PHP_EOL .
             '  </database>' . PHP_EOL .
             '</mysqldump>');
     }
@@ -81,6 +86,12 @@ class MaintenanceModelCheckForValidXmlTest extends TestCase
         
         // Mock expects no exception
         $this->mockXmlParser->shouldThrow = false;
+        // Mock should return tables so checkForValidXml passes
+        $mockTable = new \SimpleXMLElement('<table_structure table="#__bwpostman_test"></table_structure>');
+        $this->mockXmlParser->mockTables = [$mockTable];
+        $this->mockXmlParser->mockGeneralData = ['version' => '4.4.0'];
+        $this->mockXmlParser->mockComponentAssets = [];
+        $this->mockXmlParser->mockUsergroups = [];
         
         $tempFile = $this->createTempXmlFile((string) $xml->asXML());
         
@@ -120,15 +131,20 @@ class MaintenanceModelCheckForValidXmlTest extends TestCase
         }
         
         $this->mockXmlParser->shouldThrow = false;
+        // Mock should return tables so validation passes
+        $mockTable = new \SimpleXMLElement('<table_structure table="#__bwpostman_campaigns"></table_structure>');
+        $this->mockXmlParser->mockTables = [$mockTable];
+        $this->mockXmlParser->mockGeneralData = ['version' => '4.4.0', 'save_date' => '2024-01-01_12:00'];
+        $this->mockXmlParser->mockComponentAssets = [];
+        $this->mockXmlParser->mockUsergroups = [];
         
         try {
             // Should not throw an exception
             $this->model->parseTablesData($fixturePath);
             $this->assertTrue(true, 'Valid backup file structure accepted');
         } catch (\Exception $e) {
-            // If we get an exception about missing database, it's expected for the test
-            // We just verify the validation logic is being called
-            $this->assertStringContainsString('database', $e->getMessage());
+            // If we get an exception, it's a failure
+            $this->fail('Unexpected exception: ' . $e->getMessage());
         }
     }
 

@@ -1,33 +1,45 @@
 <?php
-/**
- * BwPostman Newsletter Component
- *
- * Mock database for unit tests.
- *
- * @version %%version_number%%
- * @package BwPostman-Tests
- * @author Romana Boldt
- * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
- * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
- * @license GNU/GPL, see LICENCE.txt
- */
+namespace Joomla\CMS\Database;
 
-namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
-
-use BoldtWebservice\Component\BwPostman\Interfaces\BwDatabaseInterface;
-
-/**
- * Mock implementation of BwDatabaseInterface for unit testing.
- *
- * @package BwPostman-Tests
- * @since 4.4.0
- */
-class MockDatabase implements BwDatabaseInterface
+class MockDatabase
 {
-    public $prefix = 'jos_';
-
-    public function getPrefix(): string
+    public function getQuery($new = false)
     {
-        return $this->prefix;
+        return null;
+    }
+
+    public function setQuery($query)
+    {
+        return null;
+    }
+
+    public function execute()
+    {
+        return true;
+    }
+
+    public function loadResult()
+    {
+        return null;
+    }
+
+    public function loadResultArray($numinarray = 0)
+    {
+        return [];
+    }
+
+    public function quote($text, $escape = true)
+    {
+        return addslashes($text);
+    }
+
+    public function q($text, $escape = true)
+    {
+        return $this->quote($text, $escape);
+    }
+
+    public function getPrefix()
+    {
+        return 'jos_';
     }
 }

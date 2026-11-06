@@ -14,7 +14,7 @@
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
 
-use BoldtWebservice\Component\BwPostman\Interfaces\BwXmlParserInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
 use SimpleXMLElement;
 
 /**
@@ -64,5 +64,16 @@ class MockXmlParser implements BwXmlParserInterface
     public function getUsergroups(SimpleXMLElement $xml): array
     {
         return $this->mockUsergroups;
+    }
+
+    public function extractTableNames(array $x_tables): array
+    {
+        $table_names = [];
+        foreach ($x_tables as $table) {
+            if (isset($table->attributes->table)) {
+                $table_names[] = (string) $table->attributes->table;
+            }
+        }
+        return $table_names;
     }
 }

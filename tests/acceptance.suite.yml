@@ -33,7 +33,7 @@ modules:
         "goog:chromeOptions":
           args: ["--window-size=1920,1080", "--no-sandbox"]
           prefs:
-            download.default_directory: "/data/output/backups"
+            download.default_directory: "/data/output"
             download.directory_upgrade: True
             download.prompt_for_download: False
 

@@ -60,11 +60,11 @@ final class BwPostman extends CMSPlugin implements SubscriberInterface
     /**
      * BwPostman CLI Command Factory object instance.
      *
-     * @var   CommandFactoryInterface
+     * @var   CommandFactoryInterface|null
      *
      * @since 4.4.0
      */
-    protected CommandFactoryInterface $commandFactory;
+    protected ?CommandFactoryInterface $commandFactory = null;
 
     /**
      * Sets the CLI command factory
@@ -161,6 +161,11 @@ final class BwPostman extends CMSPlugin implements SubscriberInterface
             try
             {
                 $commandFactory = $this->commandFactory;
+                
+                if ($commandFactory === null) {
+                    continue;
+                }
+                
                 $cliCommand     = $commandFactory->getCLICommand(basename($file, '.php'));
 
                 $app->addCommand($cliCommand);

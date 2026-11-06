@@ -141,7 +141,7 @@ class MaintenanceController extends BaseController
 	 */
 	public function updateCheckSave(): void
 	{
-		$model = new MaintenanceModel();
+		$model = $this->getModel('Maintenance');
 
 		ob_start();
 

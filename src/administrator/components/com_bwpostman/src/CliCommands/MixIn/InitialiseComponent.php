@@ -31,7 +31,6 @@ defined('_JEXEC') || die;
 use BoldtWebservice\Component\BwPostman\Administrator\Extension\BwPostmanComponent;
 use Exception;
 use Joomla\Application\ApplicationInterface;
-use Joomla\Console\Application;
 
 /**
  * A trait to initialise BwPostman for use outside the front- and backend site application.
@@ -42,7 +41,7 @@ trait InitialiseComponent
 {
     private BwPostmanComponent $componentObject;
 
-    protected ApplicationInterface $application;
+    protected ?ApplicationInterface $application = null;
 
     protected function getComponentObject(ApplicationInterface $app): BwPostmanComponent
     {

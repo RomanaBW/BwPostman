@@ -26,11 +26,14 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands;
 
+// BwPostman default path for Backups
+if (!defined('BWPM_BACKUP')) define('BWPM_BACKUP', JPATH_SITE . '/images/com_bwpostman/backup_tables');
+
 use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\ConfigureIO;
 use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\InitialiseComponent;
+use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
 use Exception;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Console\Command\AbstractCommand;
@@ -121,11 +124,69 @@ class BackupRestore extends AbstractCommand
             return 254;
         }
 
-//        $saveResult = $model->saveTables($this->cliInput->getOption('filename'));
+        $restoreFile      = $this->cliInput->getOption('filename');
+        $restoreFileParts = explode( '.', $restoreFile);
+        $restorePath      = BWPM_BACKUP . $restoreFile;
+
+        if (end($restoreFileParts) === 'zip')
+        {
+            $restorePath = BwPostmanMaintenanceHelper::decompressBackupFile($restorePath, $restoreFile);
+        }
+
+        // Execute step 1: Restore: Read and parse data for restoring...
+        $this->ioStyle->createProgressBar(12);
+        $this->ioStyle->progressStart(12);
+        // parse table data
+        // initialise session to prevent memory overflow
+        $session->set('crestore_content', '');
+        $session->set('ccheck_content', '');
+        $session->set('crestore_i', 0);
+        $session->set('crestore_tablenames', '');
+        $session->set('ccheck_needTa', '');
+        $session->set('ccheck_inTaNa', '');
+//        $app->setUserState('com_bwpostman.maintenance.modifiedAssets', []);
+
+        $table_names = $model->parseTablesData($restorePath);
+
+        if (!is_array($table_names))
+        {
+            $error = Text::_('COM_BWPOSTMAN_CLI_RESTORE_TABLES_NO_TABLES_ERROR');
+            $this->ioStyle->error($error);
+
+            return 2010;
+        }
+
+        $session->set('crestore_tablenames', $table_names);
+
+        // Execute step 2: Restore: Process general data...
+
+        // Execute step 3: Check: Get information from install file...
+
+        // Execute step 4: Restore: Revise the formerly used user groups...
+
+        // Execute step 5: Restore: Create restore point. .
+
+        // Execute step 6:Restore: Delete access rights of BwPostman...
+
+        // Execute step 7: Restore: Restore distinct tables and access rights...
+
+        // Execute step 8: Check: Check installed tables...
+
+        // Execute step 9: Check: Check table names and table settings...
+
+        // Execute step 10: Check: Check table columns...
+
+        // Execute step 11: Check: Check asset ids and user ids...
+
+        // Execute step 12:Restore: Delete restore point...
+
+
+
+
         $saveResult = true;
 
         // Output backup result
-        if ($saveResult === false)
+        if (!$saveResult)
         {
             $errorMsg = $session->get('plg_bwpm_console_restore.errorMsg', '');
             $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_ERR_UNABLE_TO_RESTORE', $errorMsg));
@@ -152,7 +213,7 @@ class BackupRestore extends AbstractCommand
     protected function configure(): void
     {
         // Set actual options
-        $this->addOption('filename', null, InputOption::VALUE_REQUIRED, Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_OPT_FILENAME'), null);
+        $this->addArgument('filename', InputOption::VALUE_REQUIRED, Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_OPT_FILENAME'));
         $this->setDescription(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_DESC'));
         $this->setHelp(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_HELP'));
     }

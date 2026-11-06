@@ -123,7 +123,7 @@ class RawView extends BaseHtmlView
 			$appWeb->sendHeaders();
 
 			// Get the export data
-			$model	= new MaintenanceModel();
+			$model	= $this->getModel('Maintenance');
 
             $backupFile = $model->saveTables($xmlFileName, false);
 

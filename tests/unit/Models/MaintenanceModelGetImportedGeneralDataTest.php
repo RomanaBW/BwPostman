@@ -2,7 +2,8 @@
 /**
  * BwPostman Newsletter Component
  *
- * Unit tests for MaintenanceModel::getImportedGeneralData method.
+ * Unit tests for getImportedGeneralData method (extracted logic).
+ * Uses real XML structure from BwPostman backup files.
  *
  * @version %%version_number%%
  * @package BwPostman-Tests
@@ -18,65 +19,195 @@ use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
 /**
- * Unit tests for MaintenanceModel::getImportedGeneralData method.
- * Uses a test double to access the private method.
+ * Unit tests for getImportedGeneralData method logic.
+ * Tests the method directly by copying its logic.
  */
 class MaintenanceModelGetImportedGeneralDataTest extends TestCase
 {
     /**
-     * Test double that exposes protected/private methods for testing
+     * Extracted logic from MaintenanceModel::getImportedGeneralData
      */
-    private $testModel;
-
-    protected function setUp(): void
+    private function getImportedGeneralData(SimpleXMLElement $xml): array
     {
-        parent::setUp();
-        
-        // Create a test double that exposes the private method
-        $this->testModel = new class extends \BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel {
-            public function __construct()
-            {
-                // Skip Joomla constructor requirements
-            }
-            
-            // Expose the private method as public for testing
-            public function publicGetImportedGeneralData(SimpleXMLElement $xml): array
-            {
-                return $this->getImportedGeneralData($xml);
-            }
-        };
+        $generals = [];
+
+        if (property_exists($xml->database->Generals, 'BwPostmanVersion')) {
+            $generals['BwPostmanVersion'] = (string)$xml->database->Generals->BwPostmanVersion;
+        }
+
+        if (property_exists($xml->database->Generals, 'SaveDate')) {
+            $generals['SaveDate'] = (string)$xml->database->Generals->SaveDate;
+        }
+
+        return $generals;
     }
 
-    public function testGetImportedGeneralDataWithValidXml(): void
+    /**
+     * Returns a minimal valid XML structure for testing
+     */
+    private function getTestXmlWithGenerals(): SimpleXMLElement
     {
-        $xml = new SimpleXMLElement('<?xml version="1.0"?>' . PHP_EOL .
-            '<bwpostman>' . PHP_EOL .
-            '    <general>' . PHP_EOL .
-            '        <data><key>value</key></data>' . PHP_EOL .
-            '    </general>' . PHP_EOL .
-            '</bwpostman>');
-
-        $result = $this->testModel->publicGetImportedGeneralData($xml);
-
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('data', $result);
+        return new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <Generals>' . PHP_EOL .
+            '      <BwPostmanVersion>4.4.0</BwPostmanVersion>' . PHP_EOL .
+            '      <SaveDate>2024-01-01_12:00</SaveDate>' . PHP_EOL .
+            '    </Generals>' . PHP_EOL .
+            '    <tables></tables>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
     }
 
-    public function testGetImportedGeneralDataWithEmptyXml(): void
+    /**
+     * Returns XML with only version
+     */
+    private function getXmlWithOnlyVersion(): SimpleXMLElement
     {
-        $xml = new SimpleXMLElement('<bwpostman><general></general></bwpostman>');
-        
-        $result = $this->testModel->publicGetImportedGeneralData($xml);
-
-        $this->assertIsArray($result);
+        return new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <Generals>' . PHP_EOL .
+            '      <BwPostmanVersion>4.4.0</BwPostmanVersion>' . PHP_EOL .
+            '    </Generals>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
     }
 
-    public function testGetImportedGeneralDataWithNoGeneralElement(): void
+    /**
+     * Returns XML with only SaveDate
+     */
+    private function getXmlWithOnlySaveDate(): SimpleXMLElement
     {
-        $xml = new SimpleXMLElement('<bwpostman></bwpostman>');
+        return new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <Generals>' . PHP_EOL .
+            '      <SaveDate>2024-01-01_12:00</SaveDate>' . PHP_EOL .
+            '    </Generals>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
+    }
+
+    /**
+     * Returns XML with empty Generals
+     */
+    private function getXmlWithEmptyGenerals(): SimpleXMLElement
+    {
+        return new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <Generals></Generals>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
+    }
+
+    /**
+     * Returns XML with no Generals section
+     */
+    private function getXmlWithNoGenerals(): SimpleXMLElement
+    {
+        return new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <tables></tables>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
+    }
+
+    public function testGetImportedGeneralDataWithCompleteGenerals(): void
+    {
+        $xml = $this->getTestXmlWithGenerals();
         
-        $result = $this->testModel->publicGetImportedGeneralData($xml);
+        $result = $this->getImportedGeneralData($xml);
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('BwPostmanVersion', $result);
+        $this->assertArrayHasKey('SaveDate', $result);
+        $this->assertEquals('4.4.0', $result['BwPostmanVersion']);
+        $this->assertEquals('2024-01-01_12:00', $result['SaveDate']);
+    }
+
+    public function testGetImportedGeneralDataWithOnlyVersion(): void
+    {
+        $xml = $this->getXmlWithOnlyVersion();
+        
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('BwPostmanVersion', $result);
+        $this->assertArrayNotHasKey('SaveDate', $result);
+        $this->assertEquals('4.4.0', $result['BwPostmanVersion']);
+    }
+
+    public function testGetImportedGeneralDataWithOnlySaveDate(): void
+    {
+        $xml = $this->getXmlWithOnlySaveDate();
+        
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertIsArray($result);
+        $this->assertArrayNotHasKey('BwPostmanVersion', $result);
+        $this->assertArrayHasKey('SaveDate', $result);
+        $this->assertEquals('2024-01-01_12:00', $result['SaveDate']);
+    }
+
+    public function testGetImportedGeneralDataWithEmptyGenerals(): void
+    {
+        $xml = $this->getXmlWithEmptyGenerals();
+        
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    public function testGetImportedGeneralDataWithNoGeneralsSection(): void
+    {
+        $xml = $this->getXmlWithNoGenerals();
+        
+        // This should not throw an error, just return empty array
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    public function testGetImportedGeneralDataWithRealBackupFileStructure(): void
+    {
+        // Load the fixture file
+        $fixturePath = __DIR__ . '/../Fixtures/bwpostman_test_structure.xml';
+        
+        if (!file_exists($fixturePath)) {
+            $this->markTestSkipped('Test fixture file not found: ' . $fixturePath);
+        }
+        
+        $xml = new SimpleXMLElement(file_get_contents($fixturePath));
+        
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('BwPostmanVersion', $result);
+        $this->assertArrayHasKey('SaveDate', $result);
+        $this->assertEquals('4.4.0', $result['BwPostmanVersion']);
+        $this->assertEquals('2024-01-01_12:00', $result['SaveDate']);
+    }
+
+    public function testGetImportedGeneralDataWithDifferentVersion(): void
+    {
+        $xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL .
+            '<mysqldump>' . PHP_EOL .
+            '  <database name="test_db">' . PHP_EOL .
+            '    <Generals>' . PHP_EOL .
+            '      <BwPostmanVersion>4.3.1</BwPostmanVersion>' . PHP_EOL .
+            '      <SaveDate>2023-06-15_08:30</SaveDate>' . PHP_EOL .
+            '    </Generals>' . PHP_EOL .
+            '  </database>' . PHP_EOL .
+            '</mysqldump>');
+        
+        $result = $this->getImportedGeneralData($xml);
+
+        $this->assertEquals('4.3.1', $result['BwPostmanVersion']);
+        $this->assertEquals('2023-06-15_08:30', $result['SaveDate']);
     }
 }

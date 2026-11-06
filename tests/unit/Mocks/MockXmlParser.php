@@ -1,54 +1,68 @@
 <?php
 /**
- * @package
- * @subpackage
+ * BwPostman Newsletter Component
  *
- * @copyright   A copyright
- * @license     A "Slug" license name e.g. GPL2
+ * Mock XML parser for unit tests.
+ *
+ * @version %%version_number%%
+ * @package BwPostman-Tests
+ * @author Romana Boldt
+ * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
+ * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
+ * @license GNU/GPL, see LICENCE.txt
  */
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
 
-use BoldtWebservice\Component\BwPostman\Interfaces\FileServiceInterface;
+use BoldtWebservice\Component\BwPostman\Interfaces\BwXmlParserInterface;
+use SimpleXMLElement;
 
-class MockFileService implements FileServiceInterface
+/**
+ * Mock implementation of BwXmlParserInterface for unit testing.
+ *
+ * @package BwPostman-Tests
+ * @since 4.4.0
+ */
+class MockXmlParser implements BwXmlParserInterface
 {
-    public $files = [];
-    public $handles = [];
-    public $lastOpenedFile = null;
-    public $tempPath = '/tmp';
+    public $shouldThrow = false;
+    public $mockTables = [];
+    public $mockGeneralData = [];
+    public $mockComponentAssets = [];
+    public $mockUsergroups = [];
 
-    public function exists(string $path): bool
+    public function parse(string $file): SimpleXMLElement
     {
-        return isset($this->files[$path]);
+        if ($this->shouldThrow) {
+            throw new \Exception("Invalid XML");
+        }
+        return new SimpleXMLElement('<bwpostman></bwpostman>');
     }
 
-    public function open(string $path, string $mode)
+    public function validate(SimpleXMLElement $xml, string $file): void
     {
-        $this->lastOpenedFile = $path;
-        $handle = uniqid();
-        $this->handles[$handle] = $path;
-        return $handle;
+        if ($this->shouldThrow) {
+            throw new \Exception("Invalid XML in file: " . $file);
+        }
     }
 
-    public function close($handle): bool
+    public function getTables(SimpleXMLElement $xml): array
     {
-        unset($this->handles[$handle]);
-        return true;
+        return $this->mockTables;
     }
 
-    public function write($handle, string $data): int|false
+    public function getGeneralData(SimpleXMLElement $xml): array
     {
-        return strlen($data);
+        return $this->mockGeneralData;
     }
 
-    public function truncate($handle, int $size): bool
+    public function getComponentAssets(SimpleXMLElement $xml): array
     {
-        return true;
+        return $this->mockComponentAssets;
     }
 
-    public function getTempPath(): string
+    public function getUsergroups(SimpleXMLElement $xml): array
     {
-        return $this->tempPath;
+        return $this->mockUsergroups;
     }
 }

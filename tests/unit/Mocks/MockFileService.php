@@ -1,59 +1,65 @@
 <?php
 /**
- * @package
- * @subpackage
+ * BwPostman Newsletter Component
  *
- * @copyright   A copyright
- * @license     A "Slug" license name e.g. GPL2
+ * Mock file service for unit tests.
+ *
+ * @version %%version_number%%
+ * @package BwPostman-Tests
+ * @author Romana Boldt
+ * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
+ * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
+ * @license GNU/GPL, see LICENCE.txt
  */
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
 
-use BoldtWebservice\Component\BwPostman\Interfaces\LoggerInterface;
+use BoldtWebservice\Component\BwPostman\Interfaces\BwFileServiceInterface;
 
-class MockLogger implements LoggerInterface
+/**
+ * Mock implementation of BwFileServiceInterface for unit testing.
+ *
+ * @package BwPostman-Tests
+ * @since 4.4.0
+ */
+class MockFileService implements BwFileServiceInterface
 {
-    public $lastEntry = null;
-    public $entries = [];
-    public $callCount = 0;
+    public $files = [];
+    public $handles = [];
+    public $lastOpenedFile = null;
+    public $tempPath = '/tmp';
 
-    public function logDebug(string $message, ?string $category = null): void
+    public function exists(string $path): bool
     {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'debug', 'message' => $message];
-        $this->callCount++;
+        return isset($this->files[$path]);
     }
 
-    public function logError(string $message, ?string $category = null): void
+    public function open(string $path, string $mode)
     {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'error', 'message' => $message];
-        $this->callCount++;
+        $this->lastOpenedFile = $path;
+        $handle = uniqid();
+        $this->handles[$handle] = $path;
+        return $handle;
     }
 
-    public function logInfo(string $message, ?string $category = null): void
+    public function close($handle): bool
     {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'info', 'message' => $message];
-        $this->callCount++;
+        unset($this->handles[$handle]);
+        return true;
     }
 
-    public function logWarning(string $message, ?string $category = null): void
+    public function write($handle, string $data): int|false
     {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'warning', 'message' => $message];
-        $this->callCount++;
+        return strlen($data);
     }
 
-    public function logDevelopment(string $message, ?string $category = null): void
+    public function truncate($handle, int $size): bool
     {
-        $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'development', 'message' => $message];
-        $this->callCount++;
+        return true;
     }
 
-    public function getLogCategory(): string
+    public function getTempPath(): string
     {
-        return 'test';
+        return $this->tempPath;
     }
 }

@@ -1,60 +1,33 @@
 <?php
 /**
- * @package
- * @subpackage
+ * BwPostman Newsletter Component
  *
- * @copyright   A copyright
- * @license     A "Slug" license name e.g. GPL2
+ * Mock database for unit tests.
+ *
+ * @version %%version_number%%
+ * @package BwPostman-Tests
+ * @author Romana Boldt
+ * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
+ * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
+ * @license GNU/GPL, see LICENCE.txt
  */
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Mocks;
 
-use BoldtWebservice\Component\BwPostman\Interfaces\XmlParserInterface;
-use SimpleXMLElement;
+use BoldtWebservice\Component\BwPostman\Interfaces\BwDatabaseInterface;
 
-class MockXmlParser implements XmlParserInterface
+/**
+ * Mock implementation of BwDatabaseInterface for unit testing.
+ *
+ * @package BwPostman-Tests
+ * @since 4.4.0
+ */
+class MockDatabase implements BwDatabaseInterface
 {
-    public $shouldThrow = false;
-    public $mockTables = [];
-    public $mockGeneralData = [];
-    public $mockComponentAssets = [];
-    public $mockUsergroups = [];
+    public $prefix = 'jos_';
 
-    public function parse(string $file): SimpleXMLElement
+    public function getPrefix(): string
     {
-        if ($this->shouldThrow)
-        {
-            throw new \Exception("Invalid XML");
-        }
-
-        return new SimpleXMLElement('<bwpostman></bwpostman>');
-    }
-
-    public function validate(SimpleXMLElement $xml, string $file): void
-    {
-        if ($this->shouldThrow)
-        {
-            throw new \Exception("Invalid XML in file: " . $file);
-        }
-    }
-
-    public function getTables(SimpleXMLElement $xml): array
-    {
-        return $this->mockTables;
-    }
-
-    public function getGeneralData(SimpleXMLElement $xml): array
-    {
-        return $this->mockGeneralData;
-    }
-
-    public function getComponentAssets(SimpleXMLElement $xml): array
-    {
-        return $this->mockComponentAssets;
-    }
-
-    public function getUsergroups(SimpleXMLElement $xml): array
-    {
-        return $this->mockUsergroups;
+        return $this->prefix;
     }
 }

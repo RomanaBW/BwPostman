@@ -71,6 +71,10 @@ services:
         - type: bind
           source: {{ bwpm_base_path }}/configuration.php
           target: /var/www/html/configuration.php
+        # mount writable log folder (Joomla default log path)
+        - type: bind
+          source: {{ bwpm_base_path }}/logs
+          target: /var/www/html/administrator/logs
         # mount extension BE component
         - type: bind
           source: /home/romana/PhpstormProjects/BwPostman_J4/src/administrator/components/com_bwpostman

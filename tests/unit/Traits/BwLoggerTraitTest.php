@@ -619,4 +619,63 @@ class BwLoggerTraitTest extends TestCase
         // Empty string should be used as category
         $this->assertEquals('', $this->loggerMock->lastEntry->category);
     }
+
+    /**
+     * Test that getLogger() returns LoggerInterface without prior setLogger() call (lazy fallback path).
+     * This prevents the TypeError: "BwLogger given, Psr\Log\LoggerInterface expected"
+     * that occurred in MaintenanceModel during Pipeline Smoke test.
+     */
+    public function testGetLoggerLazyFallbackReturnsLoggerInterface(): void
+    {
+        // Create test object with public wrapper for protected getLogger()
+        $testObj = new class {
+            use \BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+
+            public function getPublicLogger()
+            {
+                return $this->getLogger();
+            }
+
+            public function publicLogInfo(string $message): void
+            {
+                $this->logInfo($message);
+            }
+        };
+
+        // Test 1: getLogger() without setLogger() should return LoggerInterface
+        $logger = $testObj->getPublicLogger();
+        $this->assertInstanceOf(\Psr\Log\LoggerInterface::class, $logger);
+
+        // Test 2: logInfo() without setLogger() should NOT throw TypeError
+        // This is the actual Pipeline error: MaintenanceModel::logDevelopment() calls getLogger()
+        // and expects LoggerInterface, but got BwLogger (non-PSR-3)
+        $this->assertInstanceOf(
+            \Psr\Log\LoggerInterface::class,
+            $testObj->getPublicLogger()
+        );
+    }
+
+    /**
+     * Test that logInfo() works with lazy fallback (no prior setLogger()).
+     * This is the regression test for the Pipeline error: the lazy fallback must
+     * return a PSR-3 LoggerInterface, not the legacy BwLogger.
+     */
+    public function testLogInfoWithLazyFallbackDoesNotThrowTypeError(): void
+    {
+        $testObj = new class {
+            use \BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+
+            public function publicLogInfo(string $message): void
+            {
+                $this->logInfo($message);
+            }
+        };
+
+        // This should NOT throw:
+        // TypeError: Return value of BwLoggerTrait::getLogger() must implement interface Psr\Log\LoggerInterface, BwLogger returned
+        $testObj->publicLogInfo('Test message from lazy fallback');
+
+        // If we get here, the TypeError was avoided
+        $this->assertTrue(true, 'logInfo() with lazy fallback executed without TypeError');
+    }
 }

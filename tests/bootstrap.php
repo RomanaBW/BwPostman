@@ -36,6 +36,23 @@ if (!defined('JPATH_ADMINISTRATOR')) {
 }
 
 // ============================================================================
+// STEP 0: Load PSR Mock Interfaces FIRST
+// Required because BwLoggerInterface now extends Psr\Log\LoggerInterface
+// ============================================================================
+$psrMockFiles = [
+    '/tests/unit/Mocks/Psr/Log/LoggerInterface.php',
+    '/tests/unit/Mocks/Psr/Log/LoggerAwareInterface.php',
+    '/tests/unit/Mocks/Psr/Log/LoggerAwareTrait.php',
+];
+
+foreach ($psrMockFiles as $file) {
+    $filePath = BWPOSTMAN_PROJECT_ROOT . $file;
+    if (file_exists($filePath)) {
+        require_once $filePath;
+    }
+}
+
+// ============================================================================
 // STEP 1: Load Service Interfaces
 // These must be loaded first because Mock classes implement them
 // ============================================================================
@@ -101,19 +118,7 @@ foreach ($oldInterfaceDirectories as $dir) {
 // Load in specific order to ensure base classes are loaded first
 // ============================================================================
 
-// First load PSR classes (needed by BwLogger)
-$psrMockFiles = [
-    '/tests/unit/Mocks/Psr/Log/LoggerInterface.php',
-    '/tests/unit/Mocks/Psr/Log/LoggerAwareInterface.php',
-    '/tests/unit/Mocks/Psr/Log/LoggerAwareTrait.php',
-];
-
-foreach ($psrMockFiles as $file) {
-    $filePath = BWPOSTMAN_PROJECT_ROOT . $file;
-    if (file_exists($filePath)) {
-        require_once $filePath;
-    }
-}
+// PSR classes already loaded in STEP 0
 
 // Load BwLogger and BwException mocks (depends on PSR LoggerInterface)
 // These MUST be loaded BEFORE Composer autoloader to prevent real classes from loading
@@ -139,6 +144,7 @@ $joomlaMockFiles = [
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/AdminModel.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/ListModel.php',
     '/tests/unit/Mocks/Joomla/CMS/Component/ComponentHelper.php',
+    '/tests/unit/Mocks/Joomla/CMS/Log/Log.php',
     '/tests/unit/Mocks/Joomla/CMS/Log/Logger/W3cLogger.php',
     '/tests/unit/Mocks/Joomla/CMS/Log/LogEntry.php',
     '/tests/unit/Mocks/Joomla/Registry/Registry.php',

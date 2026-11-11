@@ -27,46 +27,48 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
+use Psr\Log\LoggerInterface as PsrLoggerInterface;
+
 /**
  * Logger service
  *
  * @since   4.4.0
  */
-interface BwLoggerInterface
+interface BwLoggerInterface extends PsrLoggerInterface
 {
     /**
      * Logs a debug message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function debug(string $message, array $context = []): void;
+    public function debug(\Stringable|string $message, array $context = []): void;
 
     /**
      * Logs an info message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function info(string $message, array $context = []): void;
+    public function info(\Stringable|string $message, array $context = []): void;
 
     /**
      * Logs an error message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function error(string $message, array $context = []): void;
+    public function error(\Stringable|string $message, array $context = []): void;
 }

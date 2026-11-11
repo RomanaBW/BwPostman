@@ -27,6 +27,7 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\Traits;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerService;
 use Joomla\CMS\Log\Log;
 use Psr\Log\LoggerInterface;
 
@@ -86,7 +87,7 @@ trait BwLoggerTrait
 
 		// Otherwise use the trait's logger or create lazy fallback
 		if ($this->bwTraitLogger === null) {
-			$this->bwTraitLogger = Log::createIncrementalLogger('com_bwpostman');
+			$this->bwTraitLogger = new BwLoggerService('com_bwpostman');
 		}
 
 		return $this->bwTraitLogger;

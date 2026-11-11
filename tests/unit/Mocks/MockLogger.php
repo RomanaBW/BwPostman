@@ -28,24 +28,24 @@ class MockLogger implements BwLoggerInterface
     public $entries = [];
     public $callCount = 0;
 
-    public function debug(string $message, array $context = []): void
+    public function debug(\Stringable|string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'debug', 'message' => $message, 'context' => $context];
+        $this->entries[] = ['type' => 'debug', 'message' => (string)$message, 'context' => $context];
         $this->callCount++;
     }
 
-    public function error(string $message, array $context = []): void
+    public function error(\Stringable|string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'error', 'message' => $message, 'context' => $context];
+        $this->entries[] = ['type' => 'error', 'message' => (string)$message, 'context' => $context];
         $this->callCount++;
     }
 
-    public function info(string $message, array $context = []): void
+    public function info(\Stringable|string $message, array $context = []): void
     {
         $this->lastEntry = $message;
-        $this->entries[] = ['type' => 'info', 'message' => $message, 'context' => $context];
+        $this->entries[] = ['type' => 'info', 'message' => (string)$message, 'context' => $context];
         $this->callCount++;
     }
 
@@ -59,5 +59,47 @@ class MockLogger implements BwLoggerInterface
     public function getLogCategory(): string
     {
         return 'test';
+    }
+
+    public function emergency(\Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'emergency', 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
+    }
+
+    public function alert(\Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'alert', 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
+    }
+
+    public function critical(\Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'critical', 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
+    }
+
+    public function warning(\Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'warning', 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
+    }
+
+    public function notice(\Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'notice', 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
+    }
+
+    public function log($level, \Stringable|string $message, array $context = []): void
+    {
+        $this->lastEntry = $message;
+        $this->entries[] = ['type' => 'log', 'level' => $level, 'message' => (string)$message, 'context' => $context];
+        $this->callCount++;
     }
 }

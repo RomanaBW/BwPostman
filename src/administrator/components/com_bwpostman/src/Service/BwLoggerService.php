@@ -28,6 +28,7 @@
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
 use Joomla\CMS\Log\Log;
+use Psr\Log\LogLevel;
 
 /**
  * Logger service implementation.
@@ -62,45 +63,147 @@ class BwLoggerService implements BwLoggerInterface
     /**
      * Logs a debug message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function debug(string $message, array $context = []): void
+    public function debug(\Stringable|string $message, array $context = []): void
     {
-        Log::add($message, Log::DEBUG, $this->context);
+        Log::add((string)$message, Log::DEBUG, $this->context);
     }
 
     /**
      * Logs an info message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function info(string $message, array $context = []): void
+    public function info(\Stringable|string $message, array $context = []): void
     {
-        Log::add($message, Log::INFO, $this->context);
+        Log::add((string)$message, Log::INFO, $this->context);
     }
 
     /**
      * Logs an error message.
      *
-     * @param   string  $message  Message to log.
-     * @param   array   $context  Additional context data.
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
      *
      * @return  void
      *
      * @since   4.4.0
      */
-    public function error(string $message, array $context = []): void
+    public function error(\Stringable|string $message, array $context = []): void
     {
-        Log::add($message, Log::ERROR, $this->context);
+        Log::add((string)$message, Log::ERROR, $this->context);
+    }
+
+    /**
+     * Logs an emergency message.
+     *
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function emergency(\Stringable|string $message, array $context = []): void
+    {
+        Log::add((string)$message, Log::CRITICAL, $this->context);
+    }
+
+    /**
+     * Logs an alert message.
+     *
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function alert(\Stringable|string $message, array $context = []): void
+    {
+        Log::add((string)$message, Log::CRITICAL, $this->context);
+    }
+
+    /**
+     * Logs a critical message.
+     *
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function critical(\Stringable|string $message, array $context = []): void
+    {
+        Log::add((string)$message, Log::CRITICAL, $this->context);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function warning(\Stringable|string $message, array $context = []): void
+    {
+        Log::add((string)$message, Log::WARNING, $this->context);
+    }
+
+    /**
+     * Logs a notice message.
+     *
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function notice(\Stringable|string $message, array $context = []): void
+    {
+        Log::add((string)$message, Log::INFO, $this->context);
+    }
+
+    /**
+     * Logs a message with the specified level.
+     *
+     * @param   mixed                $level    The log level (PSR-3 level constant).
+     * @param   \Stringable|string  $message  Message to log.
+     * @param   array                $context  Additional context data.
+     *
+     * @return  void
+     *
+     * @since   4.4.0
+     */
+    public function log($level, \Stringable|string $message, array $context = []): void
+    {
+        // Map PSR-3 levels to Joomla levels
+        $joomlaLevel = match ($level) {
+            \Psr\Log\LogLevel::EMERGENCY, \Psr\Log\LogLevel::ALERT, \Psr\Log\LogLevel::CRITICAL => Log::CRITICAL,
+            \Psr\Log\LogLevel::ERROR => Log::ERROR,
+            \Psr\Log\LogLevel::WARNING => Log::WARNING,
+            \Psr\Log\LogLevel::NOTICE => Log::INFO,
+            \Psr\Log\LogLevel::INFO => Log::INFO,
+            \Psr\Log\LogLevel::DEBUG => Log::DEBUG,
+            default => Log::INFO,
+        };
+
+        Log::add((string)$message, $joomlaLevel, $this->context);
     }
 }

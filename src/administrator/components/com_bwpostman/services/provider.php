@@ -26,6 +26,12 @@
 
 defined('_JEXEC') or die;
 
+// Register Administrator namespace for cross-context trait loading (Site models need Admin traits)
+JLoader::registerNamespace(
+	'BoldtWebservice\\Component\\BwPostman\\Administrator',
+	JPATH_ADMINISTRATOR . '/components/com_bwpostman/src'
+);
+
 // BwPostman Administration Component
 const BWPM_ADMINISTRATOR = JPATH_ADMINISTRATOR . '/components/com_bwpostman';
 
@@ -68,7 +74,6 @@ require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareTrait.php';
 
 // Load traits
-require_once __DIR__ . '/../src/Traits/BwPostmanLoggerTrait.php';
 
 // HTML Service
 require_once __DIR__ . '/../src/Service/Html/BwPostman.php';

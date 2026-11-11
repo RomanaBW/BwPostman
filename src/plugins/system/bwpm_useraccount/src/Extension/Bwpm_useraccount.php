@@ -32,7 +32,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
-use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 use Exception;
 use JLoader;
 use Joomla\CMS\Component\ComponentHelper;
@@ -52,7 +52,6 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use RuntimeException;
 
-JLoader::registerNamespace('BoldtWebservice\\Component\\BwPostman\\Traits', JPATH_ADMINISTRATOR . '/components/com_bwpostman/src/Traits');
 JLoader::registerNamespace('BoldtWebservice\\Component\\BwPostman\\Administrator\\Libraries', JPATH_ADMINISTRATOR.'/components/com_bwpostman/Libraries');
 JLoader::registerNamespace('BoldtWebservice\\Component\\BwPostman\\Administrator\\Helper', JPATH_ADMINISTRATOR.'/components/com_bwpostman/Helper', true);
 
@@ -64,7 +63,7 @@ JLoader::registerNamespace('BoldtWebservice\\Component\\BwPostman\\Administrator
 final class Bwpm_useraccount extends CMSPlugin implements SubscriberInterface, DatabaseAwareInterface
 {
     use DatabaseAwareTrait;
-    use BwPostmanLoggerTrait;
+    use BwLoggerTrait;
 
     /**
 	 * @var string

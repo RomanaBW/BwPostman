@@ -289,7 +289,7 @@ foreach ($helperFiles as $helperFile) {
 // ============================================================================
 $adminBasePath = BWPOSTMAN_PROJECT_ROOT . '/src/administrator/components/com_bwpostman/src/';
 $traitFiles = [
-    'Traits/BwPostmanLoggerTrait.php',
+    'Traits/BwLoggerTrait.php',
     'Service/BwLoggerServiceAwareTrait.php',
     'Service/BwXmlParserServiceAwareTrait.php',
     'Service/BwFilesystemServiceAwareTrait.php',

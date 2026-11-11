@@ -10,13 +10,21 @@ Version 4.4.0 released (2026-11-25)----
 
 New
 - Adding CLI application to BwPostman to be able to do backup by command line
+- Added new BwLoggerTrait (PSR-4 compliant, DI-ready) for logging functionality
 
 Improvement
 ~ Do additional check before writing XML to file, to ensure, XML is well-formed and contains some needed tags
 ~ User groups provided by backup file are created if not exists
+~ Updated all direct trait consumers to use BwLoggerTrait
+~ Added bootComponent() calls in modules to ensure namespace registration
+~ Removed redundant JLoader::registerNamespace for Traits in plugins
+~ Removed manual require_once for trait in provider.php
 
 Bugfix
 # Logged-in users, which are not also subscribers of BwPostman, are only displayed public mailing lists for registration.
+
+Deprecated
+- BwPostmanLoggerTrait deprecated (will be removed in v5.0.0)
 
 
 Version 4.3.5 released (2026-02-21)----

@@ -55,7 +55,7 @@ use Joomla\CMS\Language\Text;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
-use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 use RuntimeException;
 use SimpleXMLElement;
 use stdClass;
@@ -71,7 +71,7 @@ use stdClass;
  */
 class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAwareInterface
 {
-    use BwPostmanLoggerTrait;
+    use BwLoggerTrait;
     use BwXmlParserServiceAwareTrait;
     /**
      * Array to hold table names of tables used by BwPostman.

@@ -54,7 +54,7 @@ use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMailinglis
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanNewsletterHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\ContentRenderer;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
-use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -72,7 +72,7 @@ use UnexpectedValueException;
  */
 class NewsletterModel extends AdminModel
 {
-	use BwPostmanLoggerTrait;
+	use BwLoggerTrait;
 
 	/**
 	 * Newsletter id

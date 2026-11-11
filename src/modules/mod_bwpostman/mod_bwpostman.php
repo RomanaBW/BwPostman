@@ -27,6 +27,9 @@
 // Check to ensure this file is included in Joomla!
 defined('_JEXEC') or die('Restricted access');
 
+// Boot the component to ensure its namespaces are registered
+\Joomla\CMS\Factory::getApplication()->bootComponent('com_bwpostman');
+
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;

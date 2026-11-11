@@ -30,7 +30,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\LogEntry;
-use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 
 /**
  * Email verification class
@@ -49,7 +49,7 @@ use BoldtWebservice\Component\BwPostman\Traits\BwPostmanLoggerTrait;
  */
 class BwEmailValidation
 {
-	use BwPostmanLoggerTrait;
+	use BwLoggerTrait;
 	/**
 	 * Stream resource
 	 *

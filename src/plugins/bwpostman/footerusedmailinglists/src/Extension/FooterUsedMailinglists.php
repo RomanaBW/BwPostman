@@ -28,6 +28,9 @@ namespace BoldtWebservice\Plugin\BwPostman\FooterUsedMailinglists\Extension;
 
 defined('_JEXEC') or die('Restricted access');
 
+// Boot the component to ensure its namespaces are registered
+\Joomla\CMS\Factory::getApplication()->bootComponent('com_bwpostman');
+
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
 use Exception;
 use Joomla\CMS\Factory;

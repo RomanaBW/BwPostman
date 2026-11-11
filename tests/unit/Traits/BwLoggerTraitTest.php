@@ -2,7 +2,7 @@
 /**
  * BwPostman Newsletter Component
  *
- * Unit tests for BwPostmanLoggerTrait
+ * Unit tests for BwLoggerTrait
  *
  * @version %%version_number%%
  * @package BwPostman-Tests
@@ -81,7 +81,7 @@ class MockBwLogger
 /**
  * Trait providing logging methods for testing - uses MockLogEntry instead of Joomla LogEntry
  */
-trait TestableBwPostmanLoggerTrait
+trait TestableBwLoggerTrait
 {
     /**
      * Get the log category to use for log entries.
@@ -167,12 +167,12 @@ trait TestableBwPostmanLoggerTrait
 }
 
 /**
- * Test class for BwPostmanLoggerTrait
+ * Test class for BwLoggerTrait
  *
  * @package BwPostman-Tests
  * @since 4.4.0
  */
-class BwPostmanLoggerTraitTest extends TestCase
+class BwLoggerTraitTest extends TestCase
 {
     /**
      * @var MockBwLogger
@@ -196,7 +196,7 @@ class BwPostmanLoggerTraitTest extends TestCase
     private function createTestObjectWithLogCategory(string $category): object
     {
         return new class($category) {
-            use TestableBwPostmanLoggerTrait;
+            use TestableBwLoggerTrait;
 
             public string $logCategory;
             public $logger;
@@ -245,7 +245,7 @@ class BwPostmanLoggerTraitTest extends TestCase
     private function createTestObjectWithLogCat(string $category): object
     {
         return new class($category) {
-            use TestableBwPostmanLoggerTrait;
+            use TestableBwLoggerTrait;
 
             public string $log_cat;
             public $logger;
@@ -294,7 +294,7 @@ class BwPostmanLoggerTraitTest extends TestCase
     private function createTestObjectWithFallback(): object
     {
         return new class {
-            use TestableBwPostmanLoggerTrait;
+            use TestableBwLoggerTrait;
 
             public $logger;
 
@@ -584,7 +584,7 @@ class BwPostmanLoggerTraitTest extends TestCase
     {
         // Create object with both properties
         $testObj = new class('category_from_logCategory', 'category_from_log_cat') {
-            use TestableBwPostmanLoggerTrait;
+            use TestableBwLoggerTrait;
 
             public string $logCategory;
             public string $log_cat;

@@ -50,6 +50,13 @@ pipeline {
       }
     }
 
+    stage('Run unit tests') {
+        steps {
+                sh "cd ${WORKSPACE} && composer install --no-interaction --prefer-dist --no-progress"
+                sh "cd ${WORKSPACE} && vendor/bin/phpunit --testsuite unit"
+            }
+    }
+
     stage('Create full package') {
       when {
         expression {
@@ -179,7 +186,7 @@ pipeline {
               sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/stop-acceptance-tests.yml --extra-vars 'test_suite=accept4 ${VERSIONS_EXTRA_VAR_CURRENT}'"
             }
             failure {
-              bwpmAcceptFailureContainer ("Suite_PREVIOUS", "${PROJECT_NAME_CURRENT}")
+              bwpmAcceptFailureContainer ("Suite_4", "${PROJECT_NAME_CURRENT}")
             }
           }
         }
@@ -373,7 +380,7 @@ pipeline {
               sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/stop-acceptance-tests.yml --extra-vars 'test_suite=rights4 ${VERSIONS_EXTRA_VAR_CURRENT}'"
             }
             failure {
-              bwpmAcceptFailureContainer ("Suite_PREVIOUS", "${PROJECT_NAME_CURRENT}")
+              bwpmAcceptFailureContainer ("Suite_4", "${PROJECT_NAME_CURRENT}")
             }
           }
         }

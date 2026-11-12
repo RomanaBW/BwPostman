@@ -1,0 +1,4557 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
+  <database name="joomlatest">
+    <Generals>
+      <BwPostmanVersion>4.3.5</BwPostmanVersion>
+      <SaveDate>2026-02-01_13:05</SaveDate>
+      <component_assets>
+        <dataset>
+          <id>154</id>
+          <parent_id>1</parent_id>
+          <lft>299</lft>
+          <rgt>2468</rgt>
+          <level>1</level>
+          <name>com_bwpostman</name>
+          <title>BwPostman Component</title>
+          <rules>{"core.admin":{"10":1,"11":0,"7":1},"core.login.admin":{"10":1,"7":1},"core.manage":{"10":1,"6":1,"7":1},"bwpm.create":{"10":1,"6":1,"7":1},"bwpm.edit":{"10":1,"25":0,"16":0,"22":0,"13":0,"19":0,"28":0,"6":1,"7":1},"bwpm.edit.own":{"10":1,"6":1,"7":1},"bwpm.edit.state":{"10":1,"25":0,"16":0,"22":0,"13":0,"19":0,"28":0,"6":1,"7":1},"bwpm.archive":{"10":1,"24":0,"15":0,"21":0,"12":0,"18":0,"27":0,"6":1,"7":1},"bwpm.restore":{"10":1,"24":0,"15":0,"21":0,"12":0,"18":0,"27":0,"6":1,"7":1},"bwpm.delete":{"10":1,"24":0,"15":0,"21":0,"12":0,"18":0,"27":0,"6":1,"7":1},"bwpm.send":{"10":1,"23":0,"14":0,"17":0,"26":0,"6":1,"7":1},"bwpm.view.newsletter":{"10":1,"23":0,"14":0,"17":0,"26":0,"6":1,"7":1},"bwpm.view.subscriber":{"10":1,"23":0,"14":0,"20":0,"26":0,"6":1,"7":1},"bwpm.view.campaign":{"10":1,"14":0,"20":0,"17":0,"26":0,"6":1,"7":1},"bwpm.view.mailinglist":{"10":1,"23":0,"20":0,"17":0,"26":0,"6":1,"7":1},"bwpm.view.template":{"10":1,"23":0,"14":0,"20":0,"17":0,"6":1,"7":1},"bwpm.view.archive":{"10":1,"24":0,"15":0,"21":0,"12":0,"18":0,"27":0,"6":1,"7":1},"bwpm.admin.newsletter":{"10":1,"23":0,"14":0,"21":0,"12":0,"17":0,"26":0,"6":1,"7":1},"bwpm.admin.subscriber":{"10":1,"23":0,"14":0,"20":0,"12":0,"18":0,"26":0,"6":1,"7":1},"bwpm.admin.campaign":{"10":1,"24":0,"14":0,"20":0,"12":0,"17":0,"26":0,"6":1,"7":1},"bwpm.admin.mailinglist":{"10":1,"23":0,"15":0,"20":0,"12":0,"17":0,"26":0,"6":1,"7":1},"bwpm.admin.template":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":0,"27":0,"6":1,"7":1},"bwpm.view.maintenance":{"10":1,"11":0,"23":0,"14":0,"20":0,"17":0,"26":0,"6":1,"7":1}}</rules>
+        </dataset>
+        <dataset>
+          <id>162</id>
+          <parent_id>154</parent_id>
+          <lft>300</lft>
+          <rgt>397</rgt>
+          <level>2</level>
+          <name>com_bwpostman.campaign</name>
+          <title>BwPostman Campaigns</title>
+          <rules>{"bwpm.campaign.create":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.own":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.state":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.archive":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.restore":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.delete":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.create":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.own":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.archive":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.restore":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.delete":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.newsletter.create":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.send":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.subscriber.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.template.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0}}</rules>
+        </dataset>
+        <dataset>
+          <id>163</id>
+          <parent_id>154</parent_id>
+          <lft>398</lft>
+          <rgt>517</rgt>
+          <level>2</level>
+          <name>com_bwpostman.mailinglist</name>
+          <title>BwPostman Mailinglists</title>
+          <rules>{"bwpm.campaign.create":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.own":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.state":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.archive":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.restore":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.delete":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.create":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.own":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.archive":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.restore":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.delete":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.newsletter.create":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.send":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.subscriber.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.template.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0}}</rules>
+        </dataset>
+        <dataset>
+          <id>164</id>
+          <parent_id>154</parent_id>
+          <lft>518</lft>
+          <rgt>751</rgt>
+          <level>2</level>
+          <name>com_bwpostman.newsletter</name>
+          <title>BwPostman Newsletters</title>
+          <rules>{"bwpm.campaign.create":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.own":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.state":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.archive":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.restore":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.delete":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.create":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.own":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.archive":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.restore":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.delete":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.newsletter.create":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.send":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.subscriber.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.template.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0}}</rules>
+        </dataset>
+        <dataset>
+          <id>165</id>
+          <parent_id>154</parent_id>
+          <lft>752</lft>
+          <rgt>2369</rgt>
+          <level>2</level>
+          <name>com_bwpostman.subscriber</name>
+          <title>BwPostman Subscribers</title>
+          <rules>{"bwpm.campaign.create":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.own":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.state":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.archive":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.restore":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.delete":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.create":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.own":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.archive":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.restore":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.delete":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.newsletter.create":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.send":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.subscriber.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.template.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0}}</rules>
+        </dataset>
+        <dataset>
+          <id>166</id>
+          <parent_id>154</parent_id>
+          <lft>2370</lft>
+          <rgt>2467</rgt>
+          <level>2</level>
+          <name>com_bwpostman.template</name>
+          <title>BwPostman Templates</title>
+          <rules>{"bwpm.campaign.create":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.own":{"7":1,"10":1,"23":1,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.edit.state":{"7":1,"10":1,"13":0,"23":1,"25":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.archive":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.restore":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.campaign.delete":{"7":1,"10":1,"12":0,"23":1,"24":0,"14":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.create":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.own":{"7":1,"10":1,"23":0,"14":1,"20":0,"17":0,"26":0},"bwpm.mailinglist.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":1,"16":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.archive":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.restore":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.mailinglist.delete":{"7":1,"10":1,"12":0,"23":0,"14":1,"15":0,"20":0,"17":0,"26":0},"bwpm.newsletter.create":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.newsletter.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":1,"22":0,"17":0,"26":0},"bwpm.newsletter.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":1,"21":0,"17":0,"26":0},"bwpm.newsletter.send":{"7":1,"10":1,"23":0,"14":0,"20":1,"17":0,"26":0},"bwpm.subscriber.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":1,"26":0},"bwpm.subscriber.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":1,"19":0,"26":0},"bwpm.subscriber.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.subscriber.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":1,"18":0,"26":0},"bwpm.template.create":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.edit.own":{"7":1,"10":1,"23":0,"14":0,"20":0,"17":0,"26":1},"bwpm.template.edit.state":{"7":1,"10":1,"13":0,"23":0,"14":0,"20":0,"17":0,"26":1,"28":0},"bwpm.template.archive":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.restore":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0},"bwpm.template.delete":{"7":1,"10":1,"12":0,"23":0,"14":0,"20":0,"17":0,"26":1,"27":0}}</rules>
+        </dataset>
+      </component_assets>
+      <component_usergroups>
+        <usergroup>
+          <level>0</level>
+          <id>1</id>
+          <title>Public</title>
+          <parent_id>0</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>1</level>
+          <id>6</id>
+          <title>Manager</title>
+          <parent_id>1</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>2</level>
+          <id>7</id>
+          <title>Administrator</title>
+          <parent_id>6</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>1</level>
+          <id>10</id>
+          <title>BwPostmanAdmin</title>
+          <parent_id>1</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>2</level>
+          <id>11</id>
+          <title>BwPostmanManager</title>
+          <parent_id>10</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>12</id>
+          <title>BwPostmanPublisher</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>13</id>
+          <title>BwPostmanEditor</title>
+          <parent_id>12</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>14</id>
+          <title>BwPostmanMailinglistAdmin</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>15</id>
+          <title>BwPostmanMailinglistPublisher</title>
+          <parent_id>14</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>5</level>
+          <id>16</id>
+          <title>BwPostmanMailinglistEditor</title>
+          <parent_id>15</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>17</id>
+          <title>BwPostmanSubscriberAdmin</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>18</id>
+          <title>BwPostmanSubscriberPublisher</title>
+          <parent_id>17</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>5</level>
+          <id>19</id>
+          <title>BwPostmanSubscriberEditor</title>
+          <parent_id>18</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>20</id>
+          <title>BwPostmanNewsletterAdmin</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>21</id>
+          <title>BwPostmanNewsletterPublisher</title>
+          <parent_id>20</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>5</level>
+          <id>22</id>
+          <title>BwPostmanNewsletterEditor</title>
+          <parent_id>21</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>23</id>
+          <title>BwPostmanCampaignAdmin</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>24</id>
+          <title>BwPostmanCampaignPublisher</title>
+          <parent_id>23</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>5</level>
+          <id>25</id>
+          <title>BwPostmanCampaignEditor</title>
+          <parent_id>24</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>3</level>
+          <id>26</id>
+          <title>BwPostmanTemplateAdmin</title>
+          <parent_id>11</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>4</level>
+          <id>27</id>
+          <title>BwPostmanTemplatePublisher</title>
+          <parent_id>26</parent_id>
+        </usergroup>
+        <usergroup>
+          <level>5</level>
+          <id>28</id>
+          <title>BwPostmanTemplateEditor</title>
+          <parent_id>27</parent_id>
+        </usergroup>
+      </component_usergroups>
+    </Generals>
+    <tables>
+      <table_structure table="#__bwpostman_campaigns">
+        <table_name>
+          <name>#__bwpostman_campaigns</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_campaigns` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `title` varchar(400) NOT NULL DEFAULT '''''',
+  `description` varchar(2000) NOT NULL DEFAULT '''''',
+  `access` int(11) NOT NULL DEFAULT 0,
+  `published` tinyint(1) NOT NULL DEFAULT 0,
+  `created_date` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `modified_time` datetime DEFAULT NULL,
+  `modified_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `checked_out` int(11) NOT NULL DEFAULT 0,
+  `checked_out_time` datetime DEFAULT NULL,
+  `archive_flag` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `archive_date` datetime DEFAULT NULL,
+  `archived_by` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>asset_id</Field>
+            <Type>int(10)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>description</Field>
+            <Type>varchar(2000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>access</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>published</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_flag</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archived_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_campaigns">
+        <dataset>
+          <id>1</id>
+          <asset_id>167</asset_id>
+          <title>01 Kampagne 2 A</title>
+          <description>01 Kampagne 2 A</description>
+          <access>1</access>
+          <published>0</published>
+          <created_date>2015-04-07 19:52:09</created_date>
+          <created_by>827</created_by>
+          <modified_time>0000-00-00 00:00:00</modified_time>
+          <modified_by>0</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+        </dataset>
+      </table_data>
+      <table_assets table="#__bwpostman_campaigns">
+        <dataset>
+          <id>167</id>
+          <parent_id>162</parent_id>
+          <lft>301</lft>
+          <rgt>302</rgt>
+          <level>3</level>
+          <name>com_bwpostman.campaign.1</name>
+          <title>01 Kampagne 2 A</title>
+          <rules>[]</rules>
+        </dataset>
+      </table_assets>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_campaigns_mailinglists">
+        <table_name>
+          <name>#__bwpostman_campaigns_mailinglists</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_campaigns_mailinglists` (
+  `campaign_id` int(11) NOT NULL,
+  `mailinglist_id` int(11) NOT NULL,
+  PRIMARY KEY (`campaign_id`,`mailinglist_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>campaign_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mailinglist_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>campaign_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>2</Seq_in_index>
+            <Column_name>mailinglist_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_campaigns_mailinglists">
+        <dataset>
+          <campaign_id>1</campaign_id>
+          <mailinglist_id>33</mailinglist_id>
+        </dataset>
+          </table_data>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_mailinglists">
+        <table_name>
+          <name>#__bwpostman_mailinglists</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_mailinglists` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `title` varchar(400) NOT NULL DEFAULT '''''',
+  `description` varchar(2000) NOT NULL DEFAULT '''''',
+  `campaign_id` int(11) NOT NULL DEFAULT 0,
+  `access` int(11) NOT NULL DEFAULT 0,
+  `published` tinyint(1) NOT NULL DEFAULT 0,
+  `created_date` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `modified_time` datetime DEFAULT NULL,
+  `modified_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `checked_out` int(11) NOT NULL DEFAULT 0,
+  `checked_out_time` datetime DEFAULT NULL,
+  `archive_flag` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `archive_date` datetime DEFAULT NULL,
+  `archived_by` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=60 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>asset_id</Field>
+            <Type>int(10)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>description</Field>
+            <Type>varchar(2000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>campaign_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>access</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>published</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_flag</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archived_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_mailinglists">
+        <dataset>
+          <id>1</id>
+          <asset_id>215</asset_id>
+          <title>01 Mailingliste 2 A</title>
+          <description>01 Mailingliste 2 weiterer Lauf A</description>
+          <campaign_id>0</campaign_id>
+          <access>2</access>
+          <published>0</published>
+          <created_date>2015-04-07 20:12:33</created_date>
+          <created_by>827</created_by>
+          <modified_time>0000-00-00 00:00:00</modified_time>
+          <modified_by>0</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+        </dataset>
+      </table_data>
+      <table_assets table="#__bwpostman_mailinglists">
+        <dataset>
+          <id>215</id>
+          <parent_id>163</parent_id>
+          <lft>399</lft>
+          <rgt>400</rgt>
+          <level>3</level>
+          <name>com_bwpostman.mailinglist.1</name>
+          <title>01 Mailingliste 2 A</title>
+          <rules>[]</rules>
+        </dataset>
+      </table_assets>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_newsletters">
+        <table_name>
+          <name>#__bwpostman_newsletters</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_newsletters` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `from_name` varchar(400) NOT NULL DEFAULT '''''',
+  `from_email` varchar(320) NOT NULL DEFAULT '''''',
+  `reply_email` varchar(320) NOT NULL DEFAULT '''''',
+  `template_id` int(11) NOT NULL DEFAULT 0,
+  `text_template_id` int(11) NOT NULL DEFAULT 0,
+  `campaign_id` int(11) NOT NULL DEFAULT 0,
+  `usergroups` varchar(400) NOT NULL DEFAULT '''''',
+  `selected_content` varchar(400) NOT NULL DEFAULT '''''',
+  `subject` varchar(1000) NOT NULL DEFAULT '''''',
+  `description` varchar(2000) NOT NULL DEFAULT '''''',
+  `access` int(11) NOT NULL DEFAULT 0,
+  `attachment` varchar(1000) NOT NULL DEFAULT '''''',
+  `intro_headline` varchar(1000) NOT NULL DEFAULT '''''',
+  `intro_text` text NOT NULL,
+  `intro_text_headline` varchar(1000) NOT NULL DEFAULT '''''',
+  `intro_text_text` text NOT NULL,
+  `html_version` longtext NOT NULL,
+  `text_version` longtext NOT NULL,
+  `is_template` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `created_date` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `modified_time` datetime DEFAULT NULL,
+  `modified_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `mailing_date` datetime DEFAULT NULL,
+  `published` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `publish_up` datetime DEFAULT NULL,
+  `publish_down` datetime DEFAULT NULL,
+  `checked_out` int(11) NOT NULL DEFAULT 0,
+  `checked_out_time` datetime DEFAULT NULL,
+  `archive_flag` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `archive_date` datetime DEFAULT NULL,
+  `archived_by` int(11) NOT NULL DEFAULT 0,
+  `hits` int(11) NOT NULL DEFAULT 0,
+  `substitute_links` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=821 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>asset_id</Field>
+            <Type>int(10)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>from_name</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>from_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>reply_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>template_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>text_template_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>campaign_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>usergroups</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>selected_content</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>subject</Field>
+            <Type>varchar(1000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>description</Field>
+            <Type>varchar(2000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>access</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>attachment</Field>
+            <Type>varchar(1000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro_headline</Field>
+            <Type>varchar(1000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro_text</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro_text_headline</Field>
+            <Type>varchar(1000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro_text_text</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>html_version</Field>
+            <Type>longtext</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>text_version</Field>
+            <Type>longtext</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>is_template</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mailing_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>published</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>publish_up</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>publish_down</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_flag</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archived_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>hits</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>substitute_links</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_newsletters">
+        <dataset>
+          <id>1</id>
+          <asset_id>274</asset_id>
+          <from_name>joomla34_bw_1082</from_name>
+          <from_email>TestUser@tester-net.nil</from_email>
+          <reply_email>TestUser@tester-net.nil</reply_email>
+          <template_id>0</template_id>
+          <text_template_id>0</text_template_id>
+          <campaign_id>1</campaign_id>
+          <usergroups/>
+          <selected_content/>
+          <subject>Template Gedicht 1</subject>
+          <description>Template Gedicht 1</description>
+          <access>1</access>
+          <attachment/>
+          <intro_headline/>
+          <intro_text/>
+          <intro_text_headline/>
+          <intro_text_text/>
+          <html_version><![CDATA[<div class="outer">
+<div class="header"><img class="logo" src="images/joomla_logo_black.jpg" alt="" /></div>
+<div class="content-outer">
+<div class="content">
+<div class="content-inner">
+<p class="nl-intro"> </p>
+Hallo [FULLNAME]
+<div class="content-inner"> </div>
+<div class="content-inner">Nachfolgende ein schönes Gedicht</div>
+<div class="content-inner"> </div>
+<div class="content-inner"><b style="font-family: Arial; color: #000000; font-size: 13px; font-style: normal; font-variant: normal; letter-spacing: normal; line-height: normal; orphans: auto; text-align: -webkit-center; text-indent: 0px; text-transform: none; white-space: normal; widows: 1; word-spacing: 0px; -webkit-text-stroke-width: 0px; background-color: #ffffff;">Die blaue Meise<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Auf wunderbare Weise<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />ist sie blau die Meise.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />war sie gestern noch grau<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />flog stundenlang im Stau<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />dacht sie hätte eine Meise<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />was für eine Reise.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />So nach 50 Kilometern<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />sie verlor schon lauter Federn<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />hing ein Schild bitte links<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />ab da an gings.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Am Abend kam ein Sturm<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />lieber wär ihr aber ein Wurm<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />gewesen oder eine Spinne<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />der Wind raubt ihr die Sinne<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Es blies so stark von neben<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />sie musst sich übergeben<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />und fiel herab wie schlimm<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />direkt in nen Kamin.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Ganz im Dunkeln<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />unten tats funkeln<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />war ihr so bange<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />ich leb nicht mehr lange<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />doch unten angekommen<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />sie sah es nur verschwommen<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />wars ein Ballen Heu<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />na jetzt lebt sichs wieder neu.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Ne alte Scheune was ein Glück<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />jetzt lehn ich mich erstmal zurück<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />und schlummer bis zum Morgen<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />dann sind sie weg die Sorgen.<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />Am nächsten Tag der Sturm 
+verzogen<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />nur ne Feder leicht verbogen<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />links ne Spinne frisch zum Frühstück<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />und rechts ein Fenster sogar mit Fernblick<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />frisch gestärkt das Leben so schön<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />jetzt können wir ne Runde drehn<span class="Apple-converted-space"> </span><br style="font-family: Arial;" /><br style="font-family: Arial;" />und weiter auf die Reise<span class="Apple-converted-space"> </span><br style="font-family: Arial;" />gehts mit der blauen Meise.</b></div>
+</div>
+</div>
+</div>
+</div>]]></html_version>
+          <text_version>Hallo [FULLNAME]
+
+Nachfolgende ein schönes Gedicht
+
+Die blaue Meise
+Auf wunderbare Weise ist sie blau die Meise.
+war sie gestern noch grau flog stundenlang im Stau
+dacht sie hätte eine Meise was für eine Reise.
+So nach 50 Kilometern sie verlor schon lauter Federn
+hing ein Schild bitte links ab da an gings.
+Am Abend kam ein Sturm lieber wär ihr aber ein Wurm
+gewesen oder eine Spinne der Wind raubt ihr die Sinne
+Es blies so stark von neben sie musst sich übergeben
+und fiel herab wie schlimm direkt in nen Kamin.
+Ganz im Dunkeln unten tats funkeln
+war ihr so bange ich leb nicht mehr lange
+doch unten angekommen sie sah es nur verschwommen
+wars ein Ballen Heu na jetzt lebt sichs wieder neu.
+Ne alte Scheune was ein Glück jetzt lehn ich mich erstmal zurück
+und schlummer bis zum Morgen dann sind sie weg die Sorgen.
+Am nächsten Tag der Sturm verzogen nur ne Feder leicht verbogen
+links ne Spinne frisch zum Frühstück und rechts ein Fenster sogar mit Fernblick
+frisch gestärkt das Leben so schön jetzt können wir ne Runde drehn
+und weiter auf die Reise gehts mit der blauen Meise.</text_version>
+          <is_template>0</is_template>
+          <created_date>2015-04-07 21:41:30</created_date>
+          <created_by>827</created_by>
+          <modified_time>0000-00-00 00:00:00</modified_time>
+          <modified_by>0</modified_by>
+          <mailing_date>0000-00-00 00:00:00</mailing_date>
+          <published>0</published>
+          <publish_up>0000-00-00 00:00:00</publish_up>
+          <publish_down>0000-00-00 00:00:00</publish_down>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+          <hits>0</hits>
+          <substitute_links>0</substitute_links>
+        </dataset>
+      </table_data>
+      <table_assets table="#__bwpostman_newsletters">
+        <dataset>
+          <id>274</id>
+          <parent_id>164</parent_id>
+          <lft>519</lft>
+          <rgt>520</rgt>
+          <level>3</level>
+          <name>com_bwpostman.newsletter.1</name>
+          <title>Template Gedicht 1</title>
+          <rules>[]</rules>
+        </dataset>
+      </table_assets>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_newsletters_mailinglists">
+        <table_name>
+          <name>#__bwpostman_newsletters_mailinglists</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_newsletters_mailinglists` (
+  `newsletter_id` int(11) NOT NULL,
+  `mailinglist_id` int(11) NOT NULL,
+  PRIMARY KEY (`newsletter_id`,`mailinglist_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>newsletter_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mailinglist_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>newsletter_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>2</Seq_in_index>
+            <Column_name>mailinglist_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_newsletters_mailinglists">
+        <dataset>
+          <newsletter_id>1</newsletter_id>
+          <mailinglist_id>1</mailinglist_id>
+        </dataset>
+      </table_data>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_sendmailcontent">
+        <table_name>
+          <name>#__bwpostman_sendmailcontent</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_sendmailcontent` (
+  `id` int(11) NOT NULL,
+  `mode` int(1) NOT NULL,
+  `nl_id` int(11) NOT NULL DEFAULT 0,
+  `from_name` varchar(400) NOT NULL DEFAULT '''''',
+  `from_email` varchar(320) NOT NULL DEFAULT '''''',
+  `subject` varchar(1000) NOT NULL DEFAULT '''''',
+  `body` longtext NOT NULL,
+  `cc_email` varchar(320) NOT NULL DEFAULT '''''',
+  `bcc_email` varchar(320) NOT NULL DEFAULT '''''',
+  `attachment` text NOT NULL,
+  `reply_email` varchar(320) NOT NULL DEFAULT '''''',
+  `reply_name` varchar(400) NOT NULL DEFAULT '''''',
+  `substitute_links` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`,`mode`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mode</Field>
+            <Type>int(1)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>nl_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>from_name</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>from_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>subject</Field>
+            <Type>varchar(1000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>body</Field>
+            <Type>longtext</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>cc_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>bcc_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>attachment</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>reply_email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>reply_name</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>substitute_links</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>2</Seq_in_index>
+            <Column_name>mode</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_sendmailcontent">
+        <dataset>
+          <id>1</id>
+          <mode>0</mode>
+          <nl_id>4</nl_id>
+          <from_name>joomla34_bw_1082</from_name>
+          <from_email>TestUser@tester-net.nil</from_email>
+          <subject>Test Newsletter 9.4.2015 17:27:28</subject>
+          <body><![CDATA[Hallo [FULLNAME]
+
+Nachfolgend ein Joomla Beitrag:
+
+Test Beitrag für BwPostman Newsletter
+
+Dieser Beitrag ist wichtig!
+
+
+
+Oster
+Hasen
+Aktion
+
+
+
+Hallo
+
+
+
+Test
+Case
+BwPostman
+
+
+
+
+Weiterlesen:
+http://diskstation2/joomla34_bw_1082/index.php?option=com_content&amp;view=article&amp;id=1&amp;Itemid=101
+
+]]></body>
+          <cc_email/>
+          <bcc_email/>
+          <attachment/>
+          <reply_email>TestUser@tester-net.nil</reply_email>
+          <reply_name>joomla34_bw_1082</reply_name>
+          <substitute_links>0</substitute_links>
+        </dataset>
+      </table_data>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_sendmailqueue">
+        <table_name>
+          <name>#__bwpostman_sendmailqueue</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_sendmailqueue` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `content_id` int(11) NOT NULL DEFAULT 0,
+  `recipient` varchar(320) NOT NULL DEFAULT '''''',
+  `mode` int(1) NOT NULL DEFAULT 0,
+  `name` varchar(400) NOT NULL DEFAULT '''''',
+  `firstname` varchar(400) NOT NULL DEFAULT '''''',
+  `subscriber_id` int(11) NOT NULL DEFAULT 0,
+  `trial` int(5) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=175 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>content_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>recipient</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mode</Field>
+            <Type>int(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>name</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>firstname</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>subscriber_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>trial</Field>
+            <Type>int(5)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_sendmailqueue"/>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_subscribers">
+        <table_name>
+          <name>#__bwpostman_subscribers</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_subscribers` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `user_id` int(11) NOT NULL DEFAULT 0,
+  `name` varchar(400) NOT NULL DEFAULT '''''',
+  `firstname` varchar(400) NOT NULL DEFAULT '''''',
+  `email` varchar(320) NOT NULL DEFAULT '''''',
+  `emailformat` tinyint(1) NOT NULL DEFAULT 1,
+  `gender` tinyint(1) unsigned DEFAULT NULL,
+  `special` varchar(400) NOT NULL DEFAULT '''''',
+  `status` int(1) NOT NULL DEFAULT 0,
+  `activation` varchar(400) NOT NULL DEFAULT '''''',
+  `editlink` varchar(400) NOT NULL DEFAULT '''''',
+  `access` int(11) NOT NULL DEFAULT 0,
+  `registration_date` datetime DEFAULT NULL,
+  `registered_by` int(11) NOT NULL DEFAULT 0,
+  `registration_ip` varchar(156) NOT NULL DEFAULT '''''',
+  `confirmation_date` datetime DEFAULT NULL,
+  `confirmed_by` int(11) NOT NULL DEFAULT 0,
+  `confirmation_ip` varchar(156) NOT NULL DEFAULT '''''',
+  `modified_time` datetime DEFAULT NULL,
+  `modified_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `checked_out` int(11) NOT NULL DEFAULT 0,
+  `checked_out_time` datetime DEFAULT NULL,
+  `archive_flag` tinyint(1) NOT NULL DEFAULT 0,
+  `archive_date` datetime DEFAULT NULL,
+  `archived_by` int(11) NOT NULL DEFAULT -1,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3964 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>asset_id</Field>
+            <Type>int(10)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>user_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>name</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>firstname</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>email</Field>
+            <Type>varchar(320)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>emailformat</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>1</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>gender</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>special</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>status</Field>
+            <Type>int(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>activation</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>editlink</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>access</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>registration_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>registered_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>registration_ip</Field>
+            <Type>varchar(156)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>confirmation_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>confirmed_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>confirmation_ip</Field>
+            <Type>varchar(156)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_flag</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archived_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>-1</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_subscribers">
+        <dataset>
+          <id>2</id>
+          <asset_id>390</asset_id>
+          <user_id>0</user_id>
+          <name>Rebmann</name>
+          <firstname>Justus</firstname>
+          <email>j.rebmann@tester-net.nil</email>
+          <emailformat>0</emailformat>
+          <gender>0</gender>
+          <special/>
+          <status>1</status>
+          <activation/>
+          <editlink>55fffc99d6ebc86300e4d02d68d3e3b0</editlink>
+          <access>1</access>
+          <registration_date>2015-04-07 20:50:13</registration_date>
+          <registered_by>827</registered_by>
+          <registration_ip>192.168.0.61</registration_ip>
+          <confirmation_date>2015-04-08 00:10:09</confirmation_date>
+          <confirmed_by>827</confirmed_by>
+          <confirmation_ip>0</confirmation_ip>
+          <modified_time>2015-04-08 00:10:09</modified_time>
+          <modified_by>827</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>-1</archived_by>
+        </dataset>
+      </table_data>
+      <table_assets table="#__bwpostman_subscribers">
+        <dataset>
+          <id>390</id>
+          <parent_id>165</parent_id>
+          <lft>753</lft>
+          <rgt>754</rgt>
+          <level>3</level>
+          <name>com_bwpostman.subscriber.2</name>
+          <title>Rebmann</title>
+          <rules>[]</rules>
+        </dataset>
+        <dataset>
+          <id>1195</id>
+          <parent_id>165</parent_id>
+          <lft>2363</lft>
+          <rgt>2364</rgt>
+          <level>3</level>
+          <name>com_bwpostman.subscriber.3951</name>
+          <title>Boldt</title>
+          <rules>{"bwpm.subscriber.edit":{"10":1,"23":0,"14":0,"20":0,"13":0,"17":1,"19":0,"26":0,"7":1},"bwpm.subscriber.edit.state":{"10":1,"23":0,"14":0,"20":0,"13":0,"17":1,"19":0,"26":0,"7":1},"bwpm.subscriber.edit.own":{"10":1,"23":0,"14":0,"20":0,"17":1,"26":0,"7":1},"bwpm.subscriber.archive":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":1,"18":0,"26":0,"7":1},"bwpm.subscriber.restore":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":1,"18":0,"26":0,"7":1},"bwpm.subscriber.delete":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":1,"18":0,"26":0,"7":1}}</rules>
+        </dataset>
+      </table_assets>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_subscribers_mailinglists">
+        <table_name>
+          <name>#__bwpostman_subscribers_mailinglists</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_subscribers_mailinglists` (
+  `subscriber_id` int(11) NOT NULL,
+  `mailinglist_id` int(11) NOT NULL,
+  PRIMARY KEY (`subscriber_id`,`mailinglist_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>subscriber_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>mailinglist_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>subscriber_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>2</Seq_in_index>
+            <Column_name>mailinglist_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_subscribers_mailinglists">
+        <dataset>
+          <subscriber_id>0</subscriber_id>
+          <mailinglist_id>4</mailinglist_id>
+        </dataset>
+      </table_data>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_tc_schedule">
+        <table_name>
+          <name>#__bwpostman_tc_schedule</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_tc_schedule` (
+  `newsletter_id` int(11) NOT NULL,
+  `scheduled_date` datetime DEFAULT NULL,
+  `ready_to_send` tinyint(1) NOT NULL DEFAULT 0,
+  `sent` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`newsletter_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>newsletter_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>scheduled_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>ready_to_send</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>sent</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>newsletter_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_tc_schedule"/>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_templates">
+        <table_name>
+          <name>#__bwpostman_templates</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_templates` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `standard` tinyint(1) NOT NULL DEFAULT 0,
+  `title` varchar(400) NOT NULL DEFAULT '''''',
+  `description` varchar(2000) NOT NULL DEFAULT '''''',
+  `thumbnail` varchar(2000) NOT NULL DEFAULT '''''',
+  `tpl_html` text NOT NULL,
+  `tpl_css` text NOT NULL,
+  `tpl_article` text NOT NULL,
+  `tpl_divider` text NOT NULL,
+  `tpl_id` int(11) NOT NULL DEFAULT 0,
+  `basics` text NOT NULL,
+  `header` varchar(1600) NOT NULL DEFAULT '''''',
+  `intro` text NOT NULL,
+  `article` text NOT NULL,
+  `footer` varchar(1600) NOT NULL DEFAULT '''''',
+  `button1` varchar(1600) NOT NULL DEFAULT '''''',
+  `button2` varchar(1600) NOT NULL DEFAULT '''''',
+  `button3` varchar(1600) NOT NULL DEFAULT '''''',
+  `button4` varchar(1600) NOT NULL DEFAULT '''''',
+  `button5` varchar(1600) NOT NULL DEFAULT '''''',
+  `access` int(11) NOT NULL DEFAULT 0,
+  `published` tinyint(1) NOT NULL DEFAULT 0,
+  `created_date` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `modified_time` datetime DEFAULT NULL,
+  `modified_by` int(10) unsigned NOT NULL DEFAULT 0,
+  `checked_out` int(11) NOT NULL DEFAULT 0,
+  `checked_out_time` datetime DEFAULT NULL,
+  `archive_flag` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `archive_date` datetime DEFAULT NULL,
+  `archived_by` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>asset_id</Field>
+            <Type>int(10)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>standard</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>description</Field>
+            <Type>varchar(2000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>thumbnail</Field>
+            <Type>varchar(2000)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_html</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_css</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_article</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_divider</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>basics</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>header</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>article</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>footer</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button1</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button2</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button3</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button4</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button5</Field>
+            <Type>varchar(1600)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>access</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>published</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>created_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>modified_by</Field>
+            <Type>int(10) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>checked_out_time</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_flag</Field>
+            <Type>tinyint(1) unsigned</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archive_date</Field>
+            <Type>datetime</Type>
+            <Null>YES</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>archived_by</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>0</Default>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_templates">
+        <dataset>
+          <id>-2</id>
+          <asset_id>1198</asset_id>
+          <standard>0</standard>
+          <title>Old / altes Text-Template</title>
+          <description>CSS und Einstellungen werden aus den Optionen übernommen.
+Component params are used for CSS and settings.</description>
+          <thumbnail/>
+          <tpl_html><![CDATA[[%content%]]]></tpl_html>
+          <tpl_css><![CDATA[]]></tpl_css>
+          <tpl_article><![CDATA[]]></tpl_article>
+          <tpl_divider><![CDATA[]]></tpl_divider>
+          <tpl_id>2000</tpl_id>
+          <basics/>
+          <header/>
+          <intro/>
+          <article/>
+          <footer/>
+          <button1/>
+          <button2/>
+          <button3/>
+          <button4/>
+          <button5/>
+          <access>1</access>
+          <published>1</published>
+          <created_date>0000-00-00 00:00:00</created_date>
+          <created_by>827</created_by>
+          <modified_time>2015-02-12 12:57:48</modified_time>
+          <modified_by>827</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+        </dataset>
+        <dataset>
+          <id>-1</id>
+          <asset_id>1199</asset_id>
+          <standard>0</standard>
+          <title>Old / altes HTML-Template</title>
+          <description>CSS und Einstellungen werden aus den Optionen übernommen.
+Component params are used for CSS and settings.</description>
+          <thumbnail/>
+          <tpl_html><![CDATA[[%content%]]]></tpl_html>
+          <tpl_css><![CDATA[]]></tpl_css>
+          <tpl_article><![CDATA[]]></tpl_article>
+          <tpl_divider><![CDATA[]]></tpl_divider>
+          <tpl_id>-1</tpl_id>
+          <basics/>
+          <header/>
+          <intro/>
+          <article/>
+          <footer/>
+          <button1/>
+          <button2/>
+          <button3/>
+          <button4/>
+          <button5/>
+          <access>1</access>
+          <published>1</published>
+          <created_date>0000-00-00 00:00:00</created_date>
+          <created_by>827</created_by>
+          <modified_time>2015-02-12 12:57:48</modified_time>
+          <modified_by>827</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+        </dataset>
+        <dataset>
+          <id>1</id>
+          <asset_id>1200</asset_id>
+          <standard>0</standard>
+          <title>Standard Deep Blue</title>
+          <description>Standardtemplate 1</description>
+          <thumbnail>images/com_bwpostman/deep_blue.png</thumbnail>
+          <tpl_html><![CDATA[    <center class="wrapper" style="background-color: #f6f9fb;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%"><!-- header logo with text -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #3a424f;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed">
+        <tbody><tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="dark" style="border-collapse: collapse;border-spacing: 0;width: 100%;background-color: #3a424f"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <div class="shadow" style="font-size: 2px;line-height: 2px;background-color: #333943"> </div>
+                    <table class="two-col" style="border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: 600px">
+                      <tbody><tr>
+                        <td class="column first" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left;width: 300px">
+                          <div><div class="column-top" style="font-size: 52px;line-height: 52px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%">
+                            <tbody><tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top;text-align: left">
+                                <div class="image" style="font-size: 0;Margin-bottom: 24px" align="center">
+                                  <a style="text-decoration: none;transition: all 0.2s;" href="#"><img style="border-left-width: 0;border-top-width: 0;border-bottom-width: 0;border-right-width: 0;-ms-interpolation-mode: bicubic;display: block;max-width: 260px" src="/images/com_bwpostman/joomla_black.gif" alt="Logo" width="260" /></a>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          <div class="column-bottom" style="font-size: 30px;line-height: 30px"> </div>
+                        </td>
+                        <td class="column second" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align:center;width: 300px">
+                          <div><div class="column-top" style="font-size: 52px;line-height: 52px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top">
+								<a style="text-decoration: none;transition: all 0.2s" href="#">
+                                  <div style="Margin-top: 0;font-weight: 700;letter-spacing: -0.02em;font-family: sans-serif;font-size: 36px;line-height: 44px;Margin-bottom: 16px;color: #ffffff;text-align:center;text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased">Companyname</div>
+                                  <div style="Margin-top: 0;font-weight: 700;letter-spacing: -0.02em;font-family: sans-serif;font-size: 20px;line-height: 24px;Margin-bottom: 16px;color: #ffffff;text-align:center;text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased">Slogan</div>
+                                </a>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          <div class="column-bottom" style="font-size: 30px;line-height: 30px"> </div>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                    <div class="shadow" style="font-size: 2px;line-height: 2px;background-color: #333943"> </div>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /header logo with text --><!-- intro -->
+      <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:#f6f9fb;"> </div>
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #f6f9fb;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="background-color:#f6f9fb; border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: 600px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <div><div class="column-top" style="font-size: 32px;line-height: 32px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <h1 style="Margin-top: 0;font-weight: 400;letter-spacing: -0.02em;font-family: sans-serif;font-size: 36px;line-height: 42px;Margin-bottom: 24px;color: #2e3b4e;text-align: center">[%intro_headline%]</h1>
+                                <div style="Margin-top: 0;font-weight: 300;font-family: sans-serif;font-size: 16px;line-height: 26px;text-rendering: optimizeLegibility;Margin-bottom: 24px;color: #4e5561;text-align: justify">[%intro_text%]</div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          <div class="column-bottom" style="font-size: 24px;line-height: 24px"> </div>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+      <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:#f6f9fb;"> </div>
+<!-- /intro --><!-- divider -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #f6f9fb;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: 600px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 90px;padding-right: 90px;vertical-align: top">
+                                <table class="divider" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody><tr><td class="hr" style="padding-top: 0;padding-bottom: 20px;padding-left: 0;padding-right: 0;vertical-align: top;font-size: 4px;line-height: 4px" align="center"><hr style="border-left-width: 0;border-top-width: 0;border-bottom-width: 0;border-right-width: 0;height: 4px;width: 50px;color: #606771;background-color: #606771" /></td></tr></tbody></table>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /divider -->[%content%]<!-- footer -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #1a232b;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="footer" style="border-collapse: collapse;border-spacing: 0;background-color: #1a232b;width: 100%"><tbody>
+                <tr>
+                  <td class="shadow" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;font-size: 2px;line-height: 2px;background-color: #07090b"> </td>
+                </tr>
+                <tr>
+                  <td class="inner" style="padding-top: 60px;padding-bottom: 55px;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="cols" style="border-collapse: collapse;border-spacing: 0;width: 600px"><tbody>
+                      <tr>
+                        <td class="left" style="padding-top: 0;padding-bottom: 22px;padding-left: 5px;padding-right: 5px;vertical-align: top;color: #8e959c;font-family: sans-serif;font-size: 12px;line-height: 20px;text-align: left;width: 310px">
+                          <div>
+                            <span class="block">
+                              <span style="color:#8e959c;font-weight:700;text-decoration: none;transition: all 0.2s">
+                                [%edit_link%]
+                                <span class="hide">  |  </span>
+                              </span>
+                            </span>
+                            <span class="block">
+                              <span style="color:#8e959c;font-weight:700;text-decoration: none;transition: all 0.2s">
+                                [%unsubscribe_link%]
+                              </span>
+                            </span>
+                          </div>
+                          <div class="spacer" style="font-size: 10px;line-height: 20px"> </div>
+                          <table style="border-collapse: collapse;border-spacing: 0;width: 100%" width="100%"><tbody>
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                                <p style="Margin-top: 0;font-weight: normal;-webkit-font-smoothing: antialiased;font-family: sans-serif;Margin-bottom: 20px;color: #8e959c;font-size: 14px;line-height: 22px">Name<br />
+Company<br />
+Street<br />
+ZIP City</p>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                        </td>
+                        <td class="right" style="padding-top: 0;padding-bottom: 20px;padding-left: 5px;padding-right: 5px;vertical-align: top;color: #8e959c;font-family: sans-serif;font-size: 12px;line-height: 20px;text-align: left;width: 270px">
+                          <table class="social" style="border-collapse: collapse;border-spacing: 0"><tbody>
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <p style="Margin-top: 0;font-weight: normal;-webkit-font-smoothing: antialiased;font-family: sans-serif;Margin-bottom: 0px;color: #8e959c;font-size: 14px;line-height: 22px">Folgen Sie uns / Follow us:</p>
+                              </td>
+                            </tr>
+                            <!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 11px;font-weight: 700;letter-spacing: 0.02em;line-height: 19px;padding-top: 4px;padding-bottom: 3px;padding-left: 18px;padding-right: 18px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #78b424;box-shadow: 0 2px 0 #66952a" href="http://www.mywebsite.com">  Website </a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="http://www.mywebsite.com" style="width:76px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="#78b424"></v:fill><v:shadow on="t" color="#66952a" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:11px;line-height:19px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px">  Website </center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button --><!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 11px;font-weight: 700;letter-spacing: 0.02em;line-height: 19px;padding-top: 4px;padding-bottom: 3px;padding-left: 18px;padding-right: 18px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #3b5998;box-shadow: 0 2px 0 #2e3066" href="http://www.facebook.com">Facebook</a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="http://www.facebook.com" style="width:76px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="#3b5998"></v:fill><v:shadow on="t" color="#2e3066" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:11px;line-height:19px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px">Facebook</center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button --><!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 11px;font-weight: 700;letter-spacing: 0.02em;line-height: 19px;padding-top: 4px;padding-bottom: 3px;padding-left: 18px;padding-right: 18px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #55acee;box-shadow: 0 2px 0 #3554ab" href="http://www.twitter.com/">  Twitter  </a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="http://www.twitter.com/" style="width:76px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="#55acee"></v:fill><v:shadow on="t" color="#3554ab" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:11px;line-height:19px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px">  Twitter  </center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button --><!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 11px;font-weight: 700;letter-spacing: 0.02em;line-height: 19px;padding-top: 4px;padding-bottom: 3px;padding-left: 18px;padding-right: 18px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #ff4444;box-shadow: 0 2px 0 #de3a3a" href="https://plus.google.com/"> Google+ </a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="https://plus.google.com/" style="width:76px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="#ff4444"></v:fill><v:shadow on="t" color="#de3a3a" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:11px;line-height:19px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px"> Google+ </center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button --><!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 10px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 11px;font-weight: 700;letter-spacing: 0.02em;line-height: 19px;padding-top: 4px;padding-bottom: 3px;padding-left: 18px;padding-right: 18px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #2855d1;box-shadow: 0 2px 0 #19158a" href="https://www.linkedin.com/">  Linkedin </a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="https://www.linkedin.com/" style="width:76px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="#2855d1"></v:fill><v:shadow on="t" color="#19158a" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:11px;line-height:19px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px">  Linkedin </center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button -->
+                          </tbody></table>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /footer -->
+    </center>[%impressum%]]]></tpl_html>
+          <tpl_css><![CDATA[@import url(https://fonts.googleapis.com/css?family=Montserrat:400,700);
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 100%;
+  color:#4e5561 !important;
+}
+.contents div > div, .contents p, .contents span, .contents ul, .contents ol, .contents li, .contents a {
+  mso-line-height-rule: exactly;
+}
+.contents div > div img, .contents p img, .contents span img, .contents ul img, .contents ol img, .contents li img, .contents a img {
+mso-line-height-rule: at-least;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+td {
+  padding: 0;
+  vertical-align: top;
+}
+.spacer,
+.border {
+  font-size: 1px;
+  line-height: 1px;
+}
+.spacer {
+  width: 100%;
+}
+img {
+  border: 0;
+  -ms-interpolation-mode: bicubic;
+}
+.image {
+  font-size: 0;
+  Margin-bottom: 24px;
+}
+.image img {
+  display: block;
+}
+.logo {
+  mso-line-height-rule: at-least;
+}
+.logo img {
+  display: block;
+}
+strong {
+  font-weight: bold;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+li {
+  Margin-top: 0;
+}
+ol,
+ul,
+li {
+  padding-left: 0;
+}
+.btn a {
+  mso-hide: all;
+}
+blockquote {
+  Margin-top: 0;
+  Margin-right: 0;
+  Margin-bottom: 0;
+  padding-right: 0;
+}
+.column-top {
+  font-size: 32px;
+  line-height: 32px;
+}
+.column-bottom {
+  font-size: 26px;
+  line-height: 26px;
+}
+.column {
+  text-align: left;
+}
+.contents {
+  width: 100%;
+}
+.padded {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.wrapper {
+  background-color: #f6f9fb;
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 620px;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+table.wrapper {
+  table-layout: fixed;
+}
+.one-col,
+.two-col {
+  Margin-left: auto;
+  Margin-right: auto;
+  width: 600px;
+}
+.one-col p,
+.one-col ol,
+.one-col ul {
+  Margin-bottom: 26px;
+}
+.two-col p,
+.two-col ol,
+.two-col ul {
+  Margin-bottom: 22px;
+}
+.two-col .image {
+  Margin-bottom: 24px;
+}
+.two-col .column-bottom {
+  font-size: 30px;
+  line-height: 30px;
+}
+.two-col .column {
+  width: 300px;
+}
+.two-col .padded {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+@media only screen and (min-width: 0) {
+  .wrapper {
+    text-rendering: optimizeLegibility;
+  }
+}
+@media only screen and (max-width: 620px) {
+  [class*=wrapper] {
+    min-width: 300px !important;
+    width: 100%!important;
+  }
+  [class=wrapper] .one-col,
+  [class=wrapper] .two-col {
+    width: 300px !important;
+  }
+  [class=wrapper] .column {
+    display: block;
+    float: left;
+    width: 300px !important;
+  }
+  [class=wrapper] .padded {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  [class=wrapper] .full {
+    display: none;
+  }
+  [class=wrapper] .block {
+    display: block !important;
+  }
+  [class=wrapper] .hide {
+    display: none !important;
+  }
+  [class=wrapper] .image {
+    margin-bottom: 24px !important;
+  }
+  [class=wrapper] .image img {
+    height: auto !important;
+    width: 100% !important;
+  }
+}
+.wrapper h1 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.wrapper h2 {
+  font-weight: 400;
+}
+.wrapper h3 {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-weight: 300;
+}
+.dark .one-col h1 {
+  font-weight: 700;
+}
+.dark .one-col blockquote {
+  letter-spacing: 0.02em;
+}
+.shadow {
+  font-size: 2px;
+  line-height: 2px;
+}
+.dark,
+.darkest,
+.light,
+.lightest {
+  width: 100%;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-family: sans-serif;
+}
+.wrapper h1,
+.wrapper h2,
+.wrapper h3,
+.wrapper blockquote p,
+.wrapper .btn a,
+.wrapper .header .logo {
+  font-family: sans-serif;
+}
+@media screen and (min-width: 0) {
+  .wrapper h1,
+  .wrapper h2,
+  .wrapper h3,
+  .wrapper blockquote p,
+  .wrapper .btn a,
+  .wrapper .header .logo {
+    font-family: Montserrat, Avenir, sans-serif !important;
+  }
+}
+.wrapper a {
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.wrapper h1 {
+  font-size: 36px;
+  line-height: 42px;
+  Margin-bottom: 24px;
+}
+.wrapper h2 {
+  font-size: 26px;
+  line-height: 32px;
+  Margin-bottom: 20px;
+}
+.wrapper h3 {
+  font-size: 16px;
+  line-height: 24px;
+  Margin-bottom: 16px;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-size: 16px;
+  line-height: 26px;
+  text-rendering: optimizeLegibility;
+}
+.wrapper p a,
+.wrapper ol a,
+.wrapper ul a {
+  text-decoration: underline;
+}
+.wrapper p a:hover,
+.wrapper ol a:hover,
+.wrapper ul a:hover {
+  text-decoration: none;
+}
+.wrapper blockquote {
+  border-top: 1px solid #4e5561;
+  border-bottom: 1px solid #4e5561;
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.wrapper blockquote p {
+  text-align: center;
+}
+.wrapper blockquote :last-child {
+  Margin-bottom: 0 !important;
+}
+.btn {
+  Margin-bottom: 26px;
+}
+.btn a {
+  background-repeat: repeat-x;
+  background-position: left top;
+  border-radius: 3px;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 24px;
+  padding: 13px 35px 12px 35px;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+.divider {
+  width: 100%;
+}
+.hr {
+  font-size: 4px;
+  line-height: 4px;
+  padding-bottom: 20px;
+}
+hr {
+  border: 0;
+  height: 4px;
+  width: 50px;
+  color: #606771;
+  background-color: #606771;
+}
+.one-col .column table:nth-last-child(2) td h1:last-child,
+.one-col .column table:nth-last-child(2) td h2:last-child,
+.one-col .column table:nth-last-child(2) td h3:last-child,
+.one-col .column table:nth-last-child(2) td p:last-child,
+.one-col .column table:nth-last-child(2) td ol:last-child,
+.one-col .column table:nth-last-child(2) td ul:last-child {
+  Margin-bottom: 26px;
+}
+.one-col h1,
+.one-col h2,
+.one-col h3 {
+  color: #2e3b4e;
+}
+.one-col h1 {
+  text-align: center;
+}
+.one-col p,
+.one-col ol,
+.one-col ul {
+  color: #4e5561;
+}
+.one-col ol,
+.one-col ul {
+  Margin-left: 30px;
+}
+.one-col li {
+  Margin-bottom: 13px;
+}
+.one-col blockquote {
+  Margin-bottom: 26px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.one-col blockquote p,
+.one-col blockquote ol,
+.one-col blockquote ul {
+  color: #4e5561;
+  font-size: 18px;
+  line-height: 32px;
+  Margin-left: -65px;
+  Margin-right: -65px;
+}
+.one-col .btn {
+  text-align: center;
+}
+.one-col .btn a {
+  background-color: #78b424;
+  box-shadow: 0 2px 0 #66952a;
+  color: #ffffff;
+}
+.light {
+  background-color: #8e959c;
+}
+.two-col .column table:nth-last-child(2) td h1:last-child,
+.two-col .column table:nth-last-child(2) td h2:last-child,
+.two-col .column table:nth-last-child(2) td h3:last-child,
+.two-col .column table:nth-last-child(2) td p:last-child,
+.two-col .column table:nth-last-child(2) td ol:last-child,
+.two-col .column table:nth-last-child(2) td ul:last-child {
+  Margin-bottom: 22px;
+}
+.two-col a {
+  color: #2e3b4e
+}
+.two-col h1,
+.two-col h2,
+.two-col h3 {
+  color: #2e3b4e;
+}
+.two-col h1 {
+  font-size: 26px;
+  line-height: 32px;
+  Margin-bottom: 24px;
+}
+.two-col h2 {
+  font-size: 20px;
+  line-height: 28px;
+  Margin-bottom: 16px;
+}
+.two-col h3 {
+  font-size: 14px;
+  line-height: 22px;
+  Margin-bottom: 12px;
+}
+.two-col p,
+.two-col ol,
+.two-col ul {
+  color: #4e5561;
+  font-size: 14px;
+  line-height: 22px;
+  Margin-bottom: 22px;
+}
+.two-col ol,
+.two-col ul {
+  Margin-left: 26px;
+}
+.two-col li {
+  Margin-bottom: 11px;
+}
+.two-col .btn {
+  Margin-bottom: 22px;
+}
+.two-col .btn a {
+  background-color: #78b424;
+  box-shadow: 0 2px 0 #66952a;
+  color: #ffffff;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  line-height: 22px;
+  padding: 10px 28px;
+}
+.two-col .hr {
+  padding-bottom: 20px;
+}
+.two-col .hr hr {
+  background-color: #606771;
+  color: #606771;
+}
+.two-col blockquote {
+  border-top-color: #4e5561;
+  border-bottom-color: #4e5561;
+  Margin-bottom: 22px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.two-col blockquote p,
+.two-col blockquote ol,
+.two-col blockquote ul {
+  color: #4e5561;
+  font-size: 16px;
+  line-height: 24px;
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.darkest {
+  background-color: #3a424f;
+}
+.dark {
+  background-color: #3a424f;
+}
+.dark .shadow {
+  background-color: #333943;
+}
+.dark .one-col .column-top {
+  font-size: 52px;
+  line-height: 52px;
+}
+.dark .one-col .column-bottom {
+  font-size: 38px;
+  line-height: 38px;
+}
+.dark .one-col h1,
+.dark .one-col h2,
+.dark .one-col h3 {
+  color: #ffffff;
+  text-align: center;
+}
+.dark .one-col h1 a,
+.dark .one-col h2 a,
+.dark .one-col h3 a {
+  color: #ffffff;
+}
+.dark .one-col h1 {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+.dark .one-col h2 {
+  font-weight: 400;
+}
+.dark .one-col p,
+.dark .one-col ol,
+.dark .one-col ul {
+  color: #8e959c;
+}
+.dark .one-col p a,
+.dark .one-col ol a,
+.dark .one-col ul a {
+  color: #8e959c;
+}
+.dark .one-col p {
+  text-align: center;
+}
+.dark .one-col .btn a {
+  background-color: #3a424f;
+  background-image: none;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #333943;
+  padding: 11px 37px;
+}
+.dark .one-col .hr hr {
+  background-color: #606771;
+  color: #606771;
+}
+.dark .one-col blockquote {
+  background-repeat: no-repeat;
+  background-position: center top;
+  border-top: 0 solid #3a424f;
+  border-bottom: 0 solid #3a424f;
+  Margin-bottom: 23px;
+  padding-top: 38px;
+  padding-bottom: 0;
+}
+.dark .one-col blockquote p,
+.dark .one-col blockquote ol,
+.dark .one-col blockquote ul {
+  color: #8e959c;
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.preheader {
+  width: 100%;
+}
+.preheader td {
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 11px;
+  line-height: 13px;
+  width: 50%;
+}
+.preheader .title,
+.preheader .webversion {
+  padding: 8px 32px;
+}
+.preheader .title {
+  text-align: left;
+}
+.preheader .webversion {
+  text-align: right;
+}
+.header {
+  width: 100%;
+}
+.header td {
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 11px;
+  line-height: 13px;
+}
+.header .logo {
+  padding-top: 16px;
+  padding-bottom: 32px;
+  color: #3a424f;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 24px;
+}
+.header .logo a {
+  color: #3a424f;
+}
+.header .logo img {
+  Margin-left: auto;
+  Margin-right: auto;
+}
+.footer {
+  background-color: #1a232b;
+  width: 100%;
+}
+.footer .shadow {
+  background-color: #07090b;
+  font-size: 2px;
+  line-height: 2px;
+}
+.footer .inner {
+  padding-top: 60px;
+  padding-bottom: 55px;
+}
+.footer .cols {
+  width: 600px;
+}
+.footer .left,
+.footer .right {
+  color: #8e959c;
+  font-family: sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  padding-bottom: 22px;
+}
+.footer .left {
+  text-align: left;
+  width: 310px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+.footer .right {
+  text-align: center;
+  width: 270px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+.footer a {
+  color: #8e959c;
+}
+.footer #address a,
+.footer #permission a {
+  color: #8e959c;
+  text-decoration: none;
+}
+.footer td.spacer {
+  width: 7px;
+}
+.footer .social td {
+  padding-bottom: 14px;
+}
+@media (min-width: 0) {
+  body {
+    background-color: #f6f9fb;
+    min-width: 100% !important;
+  }
+  [class=wrapper] {
+    width: 100%!important;
+  }
+}
+@media only screen and (max-width: 620px) {
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h1:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h1:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h2:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h2:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h3:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h3:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td p:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td p:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td ol:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td ol:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td ul:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td ul:last-child {
+    Margin-bottom: 26px !important;
+  }
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td blockquote :last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td blockquote :last-child {
+    margin-bottom: 0 !important;
+  }
+  [class=wrapper] .preheader {
+    display: none;
+  }
+  [class=wrapper] .logo {
+    padding-top: 32px!important;
+  }
+  [class=wrapper] .logo img {
+    max-width: 300px !important;
+    height: auto!important;
+  }
+  [class=wrapper] .footer .inner {
+    padding-top: 76px !important;
+  }
+  [class=wrapper] .footer .cols {
+    width: 300px !important;
+  }
+  [class=wrapper] .footer .left,
+  [class=wrapper] .footer .right {
+    display: block !important;
+    width: 300px !important;
+    text-align: center !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    margin: 0 auto !important;
+  }
+  [class=wrapper] .social {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  [class=wrapper] .social .spacer {
+    display: none!important;
+  }
+  [class=wrapper] .social td {
+    padding-left: 0!important;
+    padding-right: 0!important;
+    display: block !important;
+  }
+  [class=wrapper] .first .column-bottom,
+  [class=wrapper] .second .column-top {
+    display: none;
+  }
+  [class=wrapper] h1 {
+    font-size: 36px !important;
+    line-height: 42px !important;
+    margin-bottom: 24px !important;
+  }
+  [class=wrapper] h2 {
+    font-size: 26px !important;
+    line-height: 32px !important;
+    margin-bottom: 20px !important;
+  }
+  [class=wrapper] h3 {
+    font-size: 16px !important;
+    line-height: 24px !important;
+    margin-bottom: 16px !important;
+  }
+  [class=wrapper] p,
+  [class=wrapper] ol,
+  [class=wrapper] ul {
+    font-size: 16px !important;
+    line-height: 26px !important;
+    margin-bottom: 26px !important;
+  }
+  [class=wrapper] ol,
+  [class=wrapper] ul {
+    margin-left: 32px !important;
+  }
+  [class=wrapper] li {
+    margin-bottom: 13px !important;
+  }
+  [class=wrapper] .image {
+    margin-bottom: 26px !important;
+  }
+  [class=wrapper] .hr {
+    padding-bottom: 20px !important;
+  }
+  [class=wrapper] .btn {
+    margin-bottom: 26px !important;
+  }
+  [class=wrapper] .btn a {
+    display: block !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 24px !important;
+    padding: 13px 10px 12px 10px !important;
+  }
+  [class=wrapper] blockquote {
+    border-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 16px !important;
+    padding-bottom: 0 !important;
+  }
+  [class=wrapper] blockquote:after {
+    border-top: inherit;
+    content: '';
+    display: block;
+    height: 26px;
+    margin-top: 16px;
+  }
+  [class=wrapper] blockquote p,
+  [class=wrapper] blockquote ol,
+  [class=wrapper] blockquote ul {
+    font-size: 18px !important;
+    line-height: 32px !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+  }
+  [class=wrapper] blockquote ol,
+  [class=wrapper] blockquote ul {
+    margin-left: 10px !important;
+  }
+  [class=wrapper] blockquote :last-child {
+    margin-bottom: 0 !important;
+  }
+  [class=wrapper] .dark .column-top {
+    font-size: 52px !important;
+    line-height: 52px !important;
+  }
+  [class=wrapper] .dark .column-bottom {
+    font-size: 38px !important;
+    line-height: 38px !important;
+  }
+  [class=wrapper] .dark .btn a {
+    padding: 11px 10px !important;
+  }
+  [class=wrapper] .dark blockquote {
+    padding-top: 38px !important;
+    padding-bottom: 25px !important;
+  }
+  [class=wrapper] .dark blockquote:after {
+    display: none;
+  }
+}
+@media only screen and (max-width: 620px) and (-webkit-min-device-pixel-ratio: 2), only screen and (max-width: 620px) and (min--moz-device-pixel-ratio: 2), only screen and (max-width: 620px) and (-o-min-device-pixel-ratio: 2/1), only screen and (max-width: 620px) and (min-device-pixel-ratio: 2), only screen and (max-width: 620px) and (min-resolution: 192dpi), only screen and (max-width: 620px) and (min-resolution: 2dppx) {
+  [class=wrapper] .dark blockquote {
+    background-size: 28px 26px !important;
+  }
+}
+</style>
+    <!--[if gte mso 9]>
+    <style>
+      .spacer, .border, .column-top, .column-bottom {
+        mso-line-height-rule: exactly !important;
+      }
+      h1, h2, h3, blockquote p, blockquote ol, blockquote ul {
+        font-family: sans-serif !important;
+      }
+    </style>
+    <![endif]-->
+<style type="text/css">
+#legal {
+  color:#4e5561 !important;
+}
+#legal a {
+  color: #4e5561;
+}]]></tpl_css>
+          <tpl_article><![CDATA[<!-- article -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #f6f9fb;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="background-color:#f6f9fb;border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: 600px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <div><div class="column-top" style="font-size: 32px;line-height: 32px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <h1 style="Margin-top: 0;font-weight: 400;letter-spacing: -0.02em;font-family: sans-serif;font-size: 36px;line-height: 42px;Margin-bottom: 24px;color: #2e3b4e;text-align: center">[%content_title%]</h1><div style="Margin-top: 0;font-weight: 300;font-family: sans-serif;font-size: 16px;line-height: 26px;text-rendering: optimizeLegibility;Margin-bottom: 26px;color: #4e5561;text-align:justify">[%content_text%]</div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                                                    <table id="readon" class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <div class="btn" style="Margin-bottom: 26px;text-align: center">
+                                  <!--[if !mso]><!-- --><a style="mso-hide: all;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: 14px;font-weight: 700;letter-spacing: -0.02em;line-height: 24px;padding-top: 13px;padding-bottom: 12px;padding-left: 35px;padding-right: 35px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: #ffffff;font-family: sans-serif;background-color: #78b424;box-shadow: 0 2px 0 #66952a" href="[%readon_href%]">[%readon_text%]</a><!--<![endif]-->
+                                  <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="[%readon_href%]" style="width:165px" arcsize="7%" fill="t" stroke="f"><v:fill type="tile" color="#78b424"></v:fill><v:shadow on="t" color="#66952a" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,12px,0px,11px"><center style="font-size:14px;line-height:24px;color:#ffffff;font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:4px">[%readon_text%]</center></v:textbox></v:roundrect><![endif]-->
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          <div class="column-bottom" style="font-size: 26px;line-height: 26px"> </div>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+        </tbody></table>
+        <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:#f6f9fb;"> </div>
+<!-- /article -->]]></tpl_article>
+          <tpl_divider><![CDATA[<!-- divider -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: #f6f9fb;width: 100%;min-width: 620px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: 600px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 90px;padding-right: 90px;vertical-align: top">
+                                <table class="divider" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody><tr><td class="hr" style="padding-top: 0;padding-bottom: 20px;padding-left: 0;padding-right: 0;vertical-align: top;font-size: 4px;line-height: 4px" align="center"><hr style="border-left-width: 0;border-top-width: 0;border-bottom-width: 0;border-right-width: 0;height: 4px;width: 50px;color: #606771;background-color: #606771" /></td></tr></tbody></table>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /divider -->]]></tpl_divider>
+          <tpl_id>1</tpl_id>
+          <basics>{"nl_width":600,"zoom":"1","zoom_padding":"1","paper_bg":"#f6f9fb","article_bg":"#f6f9fb","headline_color":"#2e3b4e","content_color":"#4e5561","legal_color":"#4e5561","custom_css":""}</basics>
+          <header>{"header_style":"logo_with_text","alignment":"left","logo_src":"images\/com_bwpostman\/joomla_black.gif","logo_width":260,"firstline":"Companyname","size_firstline":"36","secondline":"Slogan","size_secondline":"20","header_bg":"#3a424f","header_shadow":"#333943","header_color":"#ffffff"}</header>
+          <intro>{"show_intro":"1","intro_headline":"Intro-Headline","intro_text":"Sehr geehrter [FULLNAME],\r\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum vitae sollicitudin quam donec at mattis orci. Phasellus quam nulla, fringilla ut condimentum vel eros."}</intro>
+          <article>{"divider":"1","divider_color":"#606771","show_title":"1","show_author":"1","show_createdate":"1","show_readon":"1","readon_bg":"#78b424","readon_shadow":"#66952a","readon_color":"#ffffff"}</article>
+          <footer>{"footer_bg":"#1a232b","footer_shadow":"#07090b","footer_color":"#8e959c","show_impressum":"1","show_address":"1","address_text":"Name\r\nCompany\r\nStreet\r\nZIP City","button_headline":"Folgen Sie uns \/ Follow us:"}</footer>
+          <button1>{"show_button":"1","button_text":"  Website ","button_href":"http:\/\/www.mywebsite.com","button_bg":"#78b424","button_shadow":"#66952a","button_color":"#ffffff"}</button1>
+          <button2>{"show_button":"1","button_text":"Facebook","button_href":"http:\/\/www.facebook.com","button_bg":"#3b5998","button_shadow":"#2e3066","button_color":"#ffffff"}</button2>
+          <button3>{"show_button":"1","button_text":"  Twitter  ","button_href":"http:\/\/www.twitter.com\/","button_bg":"#55acee","button_shadow":"#3554ab","button_color":"#ffffff"}</button3>
+          <button4>{"show_button":"1","button_text":" Google+ ","button_href":"https:\/\/plus.google.com\/","button_bg":"#ff4444","button_shadow":"#de3a3a","button_color":"#ffffff"}</button4>
+          <button5>{"show_button":"1","button_text":"  Linkedin ","button_href":"https:\/\/www.linkedin.com\/","button_bg":"#2855d1","button_shadow":"#19158a","button_color":"#ffffff"}</button5>
+          <access>1</access>
+          <published>1</published>
+          <created_date>2015-02-12 08:51:18</created_date>
+          <created_by>828</created_by>
+          <modified_time>2015-08-31 19:17:22</modified_time>
+          <modified_by>827</modified_by>
+          <checked_out>0</checked_out>
+          <checked_out_time>0000-00-00 00:00:00</checked_out_time>
+          <archive_flag>0</archive_flag>
+          <archive_date>0000-00-00 00:00:00</archive_date>
+          <archived_by>0</archived_by>
+        </dataset>
+      </table_data>
+      <table_assets table="#__bwpostman_templates">
+        <dataset>
+          <id>1202</id>
+          <parent_id>166</parent_id>
+          <lft>2379</lft>
+          <rgt>2380</rgt>
+          <level>3</level>
+          <name>com_bwpostman.template.3</name>
+          <title>Standard Creme</title>
+          <rules>{"bwpm.template.edit":{"10":1,"23":0,"14":0,"20":0,"13":0,"17":0,"26":1,"28":0,"7":1},"bwpm.template.edit.state":{"10":1,"23":0,"14":0,"20":0,"13":0,"17":0,"26":1,"28":0,"7":1},"bwpm.template.edit.own":{"10":1,"23":0,"14":0,"20":0,"17":0,"26":1,"7":1},"bwpm.template.archive":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":0,"26":1,"27":0,"7":1},"bwpm.template.restore":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":0,"26":1,"27":0,"7":1},"bwpm.template.delete":{"10":1,"23":0,"14":0,"20":0,"12":0,"17":0,"26":1,"27":0,"7":1}}</rules>
+        </dataset>
+        </table_assets>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_templates_tags">
+        <table_name>
+          <name>#__bwpostman_templates_tags</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_templates_tags` (
+  `templates_table_id` int(11) NOT NULL,
+  `tpl_tags_head` tinyint(1) NOT NULL,
+  `tpl_tags_head_advanced` text NOT NULL,
+  `tpl_tags_body` tinyint(1) NOT NULL,
+  `tpl_tags_body_advanced` text NOT NULL,
+  `tpl_tags_article` tinyint(1) NOT NULL,
+  `tpl_tags_article_advanced_b` text NOT NULL,
+  `tpl_tags_article_advanced_e` text NOT NULL,
+  `tpl_tags_readon` tinyint(1) NOT NULL,
+  `tpl_tags_readon_advanced` text NOT NULL,
+  `tpl_tags_legal` tinyint(1) NOT NULL,
+  `tpl_tags_legal_advanced_b` text NOT NULL,
+  `tpl_tags_legal_advanced_e` text NOT NULL,
+  PRIMARY KEY (`templates_table_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>templates_table_id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_head</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_head_advanced</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_body</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_body_advanced</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_article</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_article_advanced_b</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_article_advanced_e</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_readon</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_readon_advanced</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_legal</Field>
+            <Type>tinyint(1)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_legal_advanced_b</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>tpl_tags_legal_advanced_e</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>templates_table_id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_templates_tags"/>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_templates_tpl">
+        <table_name>
+          <name>#__bwpostman_templates_tpl</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_templates_tpl` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(400) NOT NULL DEFAULT '''''',
+  `css` text NOT NULL,
+  `header_tpl` text NOT NULL,
+  `intro_tpl` text NOT NULL,
+  `divider_tpl` text NOT NULL,
+  `article_tpl` text NOT NULL,
+  `readon_tpl` text NOT NULL,
+  `footer_tpl` text NOT NULL,
+  `button_tpl` text NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1003 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default>''</Default>
+            <Extra/>
+          </field>
+          <field>
+            <Field>css</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>header_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>intro_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>divider_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>article_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>readon_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>footer_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+          <field>
+            <Field>button_tpl</Field>
+            <Type>text</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null/>
+            <Index_type>BTREE</Index_type>
+            <Comment/>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_templates_tpl">
+        <dataset>
+          <id>1</id>
+          <title>T1</title>
+          <css><![CDATA[@import url(https://fonts.googleapis.com/css?family=Montserrat:400,700);
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 100%;
+  color:[%legal_color%] !important;
+}
+.contents div > div, .contents p, .contents span, .contents ul, .contents ol, .contents li, .contents a {
+  mso-line-height-rule: exactly;
+}
+.contents div > div img, .contents p img, .contents span img, .contents ul img, .contents ol img, .contents li img, .contents a img {
+mso-line-height-rule: at-least;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+td {
+  padding: 0;
+  vertical-align: top;
+}
+.spacer,
+.border {
+  font-size: 1px;
+  line-height: 1px;
+}
+.spacer {
+  width: 100%;
+}
+img {
+  border: 0;
+  -ms-interpolation-mode: bicubic;
+}
+.image {
+  font-size: 0;
+  Margin-bottom: [%zoom_padding24%]px;
+}
+.image img {
+  display: block;
+}
+.logo {
+  mso-line-height-rule: at-least;
+}
+.logo img {
+  display: block;
+}
+strong {
+  font-weight: bold;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+li {
+  Margin-top: 0;
+}
+ol,
+ul,
+li {
+  padding-left: 0;
+}
+.btn a {
+  mso-hide: all;
+}
+blockquote {
+  Margin-top: 0;
+  Margin-right: 0;
+  Margin-bottom: 0;
+  padding-right: 0;
+}
+.column-top {
+  font-size: [%zoom_padding32%]px;
+  line-height: [%zoom_padding32%]px;
+}
+.column-bottom {
+  font-size: [%zoom_padding26%]px;
+  line-height: [%zoom_padding26%]px;
+}
+.column {
+  text-align: left;
+}
+.contents {
+  width: 100%;
+}
+.padded {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.wrapper {
+  background-color: [%paper_bg%];
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  min-width: [%width620%]px;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+table.wrapper {
+  table-layout: fixed;
+}
+.one-col,
+.two-col {
+  Margin-left: auto;
+  Margin-right: auto;
+  width: [%width600%]px;
+}
+.one-col p,
+.one-col ol,
+.one-col ul {
+  Margin-bottom: [%zoom_padding26%]px;
+}
+.two-col p,
+.two-col ol,
+.two-col ul {
+  Margin-bottom: [%zoom_padding22%]px;
+}
+.two-col .image {
+  Margin-bottom: [%zoom_padding24%]px;
+}
+.two-col .column-bottom {
+  font-size: [%zoom_padding30%]px;
+  line-height: [%zoom_padding30%]px;
+}
+.two-col .column {
+  width: [%width300%]px;
+}
+.two-col .padded {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+@media only screen and (min-width: 0) {
+  .wrapper {
+    text-rendering: optimizeLegibility;
+  }
+}
+@media only screen and (max-width: [%width620%]px) {
+  [class*=wrapper] {
+    min-width: [%width300%]px !important;
+    width: 100%!important;
+  }
+  [class=wrapper] .one-col,
+  [class=wrapper] .two-col {
+    width: [%width300%]px !important;
+  }
+  [class=wrapper] .column {
+    display: block;
+    float: left;
+    width: [%width300%]px !important;
+  }
+  [class=wrapper] .padded {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  [class=wrapper] .full {
+    display: none;
+  }
+  [class=wrapper] .block {
+    display: block !important;
+  }
+  [class=wrapper] .hide {
+    display: none !important;
+  }
+  [class=wrapper] .image {
+    margin-bottom: [%zoom_padding24%]px !important;
+  }
+  [class=wrapper] .image img {
+    height: auto !important;
+    width: 100% !important;
+  }
+}
+.wrapper h1 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.wrapper h2 {
+  font-weight: 400;
+}
+.wrapper h3 {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-weight: 300;
+}
+.dark .one-col h1 {
+  font-weight: 700;
+}
+.dark .one-col blockquote {
+  letter-spacing: 0.02em;
+}
+.shadow {
+  font-size: 2px;
+  line-height: 2px;
+}
+.dark,
+.darkest,
+.light,
+.lightest {
+  width: 100%;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-family: sans-serif;
+}
+.wrapper h1,
+.wrapper h2,
+.wrapper h3,
+.wrapper blockquote p,
+.wrapper .btn a,
+.wrapper .header .logo {
+  font-family: sans-serif;
+}
+@media screen and (min-width: 0) {
+  .wrapper h1,
+  .wrapper h2,
+  .wrapper h3,
+  .wrapper blockquote p,
+  .wrapper .btn a,
+  .wrapper .header .logo {
+    font-family: Montserrat, Avenir, sans-serif !important;
+  }
+}
+.wrapper a {
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.wrapper h1 {
+  font-size: [%zoom36%]px;
+  line-height: [%zoom42%]px;
+  Margin-bottom: [%zoom_padding24%]px;
+}
+.wrapper h2 {
+  font-size: [%zoom26%]px;
+  line-height: [%zoom32%]px;
+  Margin-bottom: [%zoom_padding20%]px;
+}
+.wrapper h3 {
+  font-size: [%zoom16%]px;
+  line-height: [%zoom24%]px;
+  Margin-bottom: [%zoom_padding16%]px;
+}
+.wrapper p,
+.wrapper ol,
+.wrapper ul {
+  font-size: [%zoom16%]px;
+  line-height: [%zoom26%]px;
+  text-rendering: optimizeLegibility;
+}
+.wrapper p a,
+.wrapper ol a,
+.wrapper ul a {
+  text-decoration: underline;
+}
+.wrapper p a:hover,
+.wrapper ol a:hover,
+.wrapper ul a:hover {
+  text-decoration: none;
+}
+.wrapper blockquote {
+  border-top: 1px solid [%content_color%];
+  border-bottom: 1px solid [%content_color%];
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.wrapper blockquote p {
+  text-align: center;
+}
+.wrapper blockquote :last-child {
+  Margin-bottom: 0 !important;
+}
+.btn {
+  Margin-bottom: [%zoom_padding26%]px;
+}
+.btn a {
+  background-repeat: repeat-x;
+  background-position: left top;
+  border-radius: 3px;
+  display: inline-block;
+  font-size: [%zoom14%]px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: [%zoom24%]px;
+  padding: [%zoom13%]px [%zoom35%]px [%zoom12%]px [%zoom35%]px;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+.divider {
+  width: 100%;
+}
+.hr {
+  font-size: 4px;
+  line-height: 4px;
+  padding-bottom: [%zoom_padding20%]px;
+}
+hr {
+  border: 0;
+  height: 4px;
+  width: 50px;
+  color: [%divider_color%];
+  background-color: [%divider_color%];
+}
+.one-col .column table:nth-last-child(2) td h1:last-child,
+.one-col .column table:nth-last-child(2) td h2:last-child,
+.one-col .column table:nth-last-child(2) td h3:last-child,
+.one-col .column table:nth-last-child(2) td p:last-child,
+.one-col .column table:nth-last-child(2) td ol:last-child,
+.one-col .column table:nth-last-child(2) td ul:last-child {
+  Margin-bottom: [%zoom_padding26%]px;
+}
+.one-col h1,
+.one-col h2,
+.one-col h3 {
+  color: [%headline_color%];
+}
+.one-col h1 {
+  text-align: center;
+}
+.one-col p,
+.one-col ol,
+.one-col ul {
+  color: [%content_color%];
+}
+.one-col ol,
+.one-col ul {
+  Margin-left: 30px;
+}
+.one-col li {
+  Margin-bottom: [%zoom_padding13%]px;
+}
+.one-col blockquote {
+  Margin-bottom: [%zoom_padding26%]px;
+  padding-top: [%zoom_padding16%]px;
+  padding-bottom: [%zoom_padding16%]px;
+}
+.one-col blockquote p,
+.one-col blockquote ol,
+.one-col blockquote ul {
+  color: [%content_color%];
+  font-size: [%zoom18%]px;
+  line-height: [%zoom32%]px;
+  Margin-left: -65px;
+  Margin-right: -65px;
+}
+.one-col .btn {
+  text-align: center;
+}
+.one-col .btn a {
+  background-color: [%readon_bg%];
+  box-shadow: 0 2px 0 [%readon_shadow%];
+  color: [%readon_color%];
+}
+.light {
+  background-color: [%footer_color%];
+}
+.two-col .column table:nth-last-child(2) td h1:last-child,
+.two-col .column table:nth-last-child(2) td h2:last-child,
+.two-col .column table:nth-last-child(2) td h3:last-child,
+.two-col .column table:nth-last-child(2) td p:last-child,
+.two-col .column table:nth-last-child(2) td ol:last-child,
+.two-col .column table:nth-last-child(2) td ul:last-child {
+  Margin-bottom: [%zoom_padding22%]px;
+}
+.two-col a {
+  color: [%headline_color%]
+}
+.two-col h1,
+.two-col h2,
+.two-col h3 {
+  color: [%headline_color%];
+}
+.two-col h1 {
+  font-size: [%zoom26%]px;
+  line-height: [%zoom32%]px;
+  Margin-bottom: [%zoom_padding24%]px;
+}
+.two-col h2 {
+  font-size: [%zoom20%]px;
+  line-height: [%zoom28%]px;
+  Margin-bottom: [%zoom_padding16%]px;
+}
+.two-col h3 {
+  font-size: [%zoom14%]px;
+  line-height: [%zoom22%]px;
+  Margin-bottom: [%zoom_padding12%]px;
+}
+.two-col p,
+.two-col ol,
+.two-col ul {
+  color: [%content_color%];
+  font-size: [%zoom14%]px;
+  line-height: [%zoom22%]px;
+  Margin-bottom: [%zoom_padding22%]px;
+}
+.two-col ol,
+.two-col ul {
+  Margin-left: 26px;
+}
+.two-col li {
+  Margin-bottom: [%zoom_padding11%]px;
+}
+.two-col .btn {
+  Margin-bottom: [%zoom_padding22%]px;
+}
+.two-col .btn a {
+  background-color: [%readon_bg%];
+  box-shadow: 0 2px 0 [%readon_shadow%];
+  color: [%readon_color%];
+  font-size: [%zoom12%]px;
+  letter-spacing: -0.02em;
+  line-height: [%zoom22%]px;
+  padding: [%zoom10%]px [%zoom28%]px;
+}
+.two-col .hr {
+  padding-bottom: [%zoom_padding20%]px;
+}
+.two-col .hr hr {
+  background-color: [%divider_color%];
+  color: [%divider_color%];
+}
+.two-col blockquote {
+  border-top-color: [%content_color%];
+  border-bottom-color: [%content_color%];
+  Margin-bottom: [%zoom_padding22%]px;
+  padding-top: [%zoom_padding14%]px;
+  padding-bottom: [%zoom_padding14%]px;
+}
+.two-col blockquote p,
+.two-col blockquote ol,
+.two-col blockquote ul {
+  color: [%content_color%];
+  font-size: [%zoom16%]px;
+  line-height: [%zoom24%]px;
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.darkest {
+  background-color: [%header_bg%];
+}
+.dark {
+  background-color: [%header_bg%];
+}
+.dark .shadow {
+  background-color: [%header_shadow%];
+}
+.dark .one-col .column-top {
+  font-size: [%zoom_padding52%]px;
+  line-height: [%zoom_padding52%]px;
+}
+.dark .one-col .column-bottom {
+  font-size: [%zoom_padding38%]px;
+  line-height: [%zoom_padding38%]px;
+}
+.dark .one-col h1,
+.dark .one-col h2,
+.dark .one-col h3 {
+  color: [%header_color%];
+  text-align: center;
+}
+.dark .one-col h1 a,
+.dark .one-col h2 a,
+.dark .one-col h3 a {
+  color: [%header_color%];
+}
+.dark .one-col h1 {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+.dark .one-col h2 {
+  font-weight: 400;
+}
+.dark .one-col p,
+.dark .one-col ol,
+.dark .one-col ul {
+  color: [%footer_color%];
+}
+.dark .one-col p a,
+.dark .one-col ol a,
+.dark .one-col ul a {
+  color: [%footer_color%];
+}
+.dark .one-col p {
+  text-align: center;
+}
+.dark .one-col .btn a {
+  background-color: [%header_bg%];
+  background-image: none;
+  border: 2px solid [%header_color%];
+  border-radius: 4px;
+  box-shadow: 0 2px 0 [%header_shadow%];
+  padding: [%zoom11%]px [%zoom37%]px;
+}
+.dark .one-col .hr hr {
+  background-color: [%divider_color%];
+  color: [%divider_color%];
+}
+.dark .one-col blockquote {
+  background-repeat: no-repeat;
+  background-position: center top;
+  border-top: 0 solid [%header_bg%];
+  border-bottom: 0 solid [%header_bg%];
+  Margin-bottom: [%zoom_padding23%]px;
+  padding-top: [%zoom_padding38%]px;
+  padding-bottom: 0;
+}
+.dark .one-col blockquote p,
+.dark .one-col blockquote ol,
+.dark .one-col blockquote ul {
+  color: [%footer_color%];
+  Margin-left: 0;
+  Margin-right: 0;
+}
+.preheader {
+  width: 100%;
+}
+.preheader td {
+  color: [%header_color%];
+  font-family: sans-serif;
+  font-size: [%zoom11%]px;
+  line-height: [%zoom13%]px;
+  width: 50%;
+}
+.preheader .title,
+.preheader .webversion {
+  padding: [%zoom8%]px [%zoom32%]px;
+}
+.preheader .title {
+  text-align: left;
+}
+.preheader .webversion {
+  text-align: right;
+}
+.header {
+  width: 100%;
+}
+.header td {
+  color: [%header_color%];
+  font-family: sans-serif;
+  font-size: [%zoom11%]px;
+  line-height: [%zoom13%]px;
+}
+.header .logo {
+  padding-top: [%zoom_padding16%]px;
+  padding-bottom: [%zoom_padding32%]px;
+  color: [%header_bg%];
+  font-size: [%zoom24%]px;
+  letter-spacing: -0.02em;
+  line-height: [%zoom24%]px;
+}
+.header .logo a {
+  color: [%header_bg%];
+}
+.header .logo img {
+  Margin-left: auto;
+  Margin-right: auto;
+}
+.footer {
+  background-color: [%footer_bg%];
+  width: 100%;
+}
+.footer .shadow {
+  background-color: [%footer_shadow%];
+  font-size: 2px;
+  line-height: 2px;
+}
+.footer .inner {
+  padding-top: [%zoom_padding60%]px;
+  padding-bottom: [%zoom_padding55%]px;
+}
+.footer .cols {
+  width: [%width600%]px;
+}
+.footer .left,
+.footer .right {
+  color: [%footer_color%];
+  font-family: sans-serif;
+  font-size: [%zoom12%]px;
+  line-height: [%zoom20%]px;
+  padding-bottom: [%zoom22%]px;
+}
+.footer .left {
+  text-align: left;
+  width: [%width310%]px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+.footer .right {
+  text-align: center;
+  width: [%width270%]px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+.footer a {
+  color: [%footer_color%];
+}
+.footer #address a,
+.footer #permission a {
+  color: [%footer_color%];
+  text-decoration: none;
+}
+.footer td.spacer {
+  width: 7px;
+}
+.footer .social td {
+  padding-bottom: [%zoom_padding14%]px;
+}
+@media (min-width: 0) {
+  body {
+    background-color: [%paper_bg%];
+    min-width: 100% !important;
+  }
+  [class=wrapper] {
+    width: 100%!important;
+  }
+}
+@media only screen and (max-width: [%width620%]px) {
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h1:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h1:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h2:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h2:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td h3:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td h3:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td p:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td p:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td ol:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td ol:last-child,
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td ul:last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td ul:last-child {
+    Margin-bottom: [%zoom_padding26%]px !important;
+  }
+  [class=wrapper] .one-col .column:last-child table:nth-last-child(2) td blockquote :last-child,
+  [class=wrapper] .two-col .column:last-child table:nth-last-child(2) td blockquote :last-child {
+    margin-bottom: 0 !important;
+  }
+  [class=wrapper] .preheader {
+    display: none;
+  }
+  [class=wrapper] .logo {
+    padding-top: [%zoom_padding32%]px!important;
+  }
+  [class=wrapper] .logo img {
+    max-width: [%width300%]px !important;
+    height: auto!important;
+  }
+  [class=wrapper] .footer .inner {
+    padding-top: [%zoom_padding76%]px !important;
+  }
+  [class=wrapper] .footer .cols {
+    width: [%width300%]px !important;
+  }
+  [class=wrapper] .footer .left,
+  [class=wrapper] .footer .right {
+    display: block !important;
+    width: 300px !important;
+    text-align: center !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    margin: 0 auto !important;
+  }
+  [class=wrapper] .social {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  [class=wrapper] .social .spacer {
+    display: none!important;
+  }
+  [class=wrapper] .social td {
+    padding-left: 0!important;
+    padding-right: 0!important;
+    display: block !important;
+  }
+  [class=wrapper] .first .column-bottom,
+  [class=wrapper] .second .column-top {
+    display: none;
+  }
+  [class=wrapper] h1 {
+    font-size: [%zoom36%]px !important;
+    line-height: [%zoom42%]px !important;
+    margin-bottom: [%zoom_padding24%]px !important;
+  }
+  [class=wrapper] h2 {
+    font-size: [%zoom26%]px !important;
+    line-height: [%zoom32%]px !important;
+    margin-bottom: [%zoom_padding20%]px !important;
+  }
+  [class=wrapper] h3 {
+    font-size: [%zoom16%]px !important;
+    line-height: [%zoom24%]px !important;
+    margin-bottom: [%zoom_padding16%]px !important;
+  }
+  [class=wrapper] p,
+  [class=wrapper] ol,
+  [class=wrapper] ul {
+    font-size: [%zoom16%]px !important;
+    line-height: [%zoom26%]px !important;
+    margin-bottom: [%zoom_padding26%]px !important;
+  }
+  [class=wrapper] ol,
+  [class=wrapper] ul {
+    margin-left: 32px !important;
+  }
+  [class=wrapper] li {
+    margin-bottom: [%zoom_padding13%]px !important;
+  }
+  [class=wrapper] .image {
+    margin-bottom: [%zoom_padding26%]px !important;
+  }
+  [class=wrapper] .hr {
+    padding-bottom: [%zoom_padding20%]px !important;
+  }
+  [class=wrapper] .btn {
+    margin-bottom: [%zoom_padding26%]px !important;
+  }
+  [class=wrapper] .btn a {
+    display: block !important;
+    font-size: [%zoom14%]px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: [%zoom24%]px !important;
+    padding: [%zoom13%]px [%zoom10%]px [%zoom12%]px [%zoom10%]px !important;
+  }
+  [class=wrapper] blockquote {
+    border-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: [%zoom_padding16%]px !important;
+    padding-bottom: 0 !important;
+  }
+  [class=wrapper] blockquote:after {
+    border-top: inherit;
+    content: '';
+    display: block;
+    height: [%zoom26%]px;
+    margin-top: [%zoom_padding16%]px;
+  }
+  [class=wrapper] blockquote p,
+  [class=wrapper] blockquote ol,
+  [class=wrapper] blockquote ul {
+    font-size: [%zoom18%]px !important;
+    line-height: [%zoom32%]px !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+  }
+  [class=wrapper] blockquote ol,
+  [class=wrapper] blockquote ul {
+    margin-left: 10px !important;
+  }
+  [class=wrapper] blockquote :last-child {
+    margin-bottom: 0 !important;
+  }
+  [class=wrapper] .dark .column-top {
+    font-size: [%zoom_padding52%]px !important;
+    line-height: [%zoom_padding52%]px !important;
+  }
+  [class=wrapper] .dark .column-bottom {
+    font-size: [%zoom_padding38%]px !important;
+    line-height: [%zoom_padding38%]px !important;
+  }
+  [class=wrapper] .dark .btn a {
+    padding: [%zoom11%]px [%zoom10%]px !important;
+  }
+  [class=wrapper] .dark blockquote {
+    padding-top: [%zoom_padding38%]px !important;
+    padding-bottom: [%zoom_padding25%]px !important;
+  }
+  [class=wrapper] .dark blockquote:after {
+    display: none;
+  }
+}
+@media only screen and (max-width: [%width620%]px) and (-webkit-min-device-pixel-ratio: 2), only screen and (max-width: [%width620%]px) and (min--moz-device-pixel-ratio: 2), only screen and (max-width: [%width620%]px) and (-o-min-device-pixel-ratio: 2/1), only screen and (max-width: [%width620%]px) and (min-device-pixel-ratio: 2), only screen and (max-width: [%width620%]px) and (min-resolution: 192dpi), only screen and (max-width: [%width620%]px) and (min-resolution: 2dppx) {
+  [class=wrapper] .dark blockquote {
+    background-size: 28px 26px !important;
+  }
+}
+</style>
+    <!--[if gte mso 9]>
+    <style>
+      .spacer, .border, .column-top, .column-bottom {
+        mso-line-height-rule: exactly !important;
+      }
+      h1, h2, h3, blockquote p, blockquote ol, blockquote ul {
+        font-family: sans-serif !important;
+      }
+    </style>
+    <![endif]-->
+<style type="text/css">
+#legal {
+  color:[%legal_color%] !important;
+}
+#legal a {
+  color: [%legal_color%];
+}]]></css>
+          <header_tpl><![CDATA[{"no_header":"    <center class=\"wrapper\" style=\"background-color: [%paper_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%\">",
+"logo_with_text":"<!-- header logo with text -->\r\n      <table class=\"wrapper\" style=\"border-collapse: collapse;border-spacing: 0;background-color: [%header_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed\">\r\n        <tbody><tr>\r\n          <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\">\r\n            <center>\r\n              <table class=\"dark\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%;background-color: [%header_bg%]\"><tbody>\r\n                <tr>\r\n                  <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\" align=\"center\">\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                    <table class=\"two-col\" style=\"border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px\">\r\n                      <tbody><tr>\r\n                        <td class=\"column first\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left;width: [%width300%]px\">\r\n                          <div><div class=\"column-top\" style=\"font-size: [%zoom_padding52%]px;line-height: [%zoom_padding52%]px\"> <\/div><\/div>\r\n                          <table class=\"contents\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%\">\r\n                            <tbody><tr>\r\n                              <td class=\"padded\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top;text-align: left\">\r\n                                [%left%]\r\n                              <\/td>\r\n                            <\/tr>\r\n                          <\/tbody><\/table>\r\n                          <div class=\"column-bottom\" style=\"font-size: [%zoom_padding30%]px;line-height: [%zoom_padding30%]px\"> <\/div>\r\n                        <\/td>\r\n                        <td class=\"column second\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align:[%alignment%];width: [%width300%]px\">\r\n                          <div><div class=\"column-top\" style=\"font-size: [%zoom_padding52%]px;line-height: [%zoom_padding52%]px\"> <\/div><\/div>\r\n                          <table class=\"contents\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%\"><tbody>\r\n                            <tr>\r\n                              <td class=\"padded\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top\">\r\n\t\t\t\t\t\t\t\t[%right%]\r\n                              <\/td>\r\n                            <\/tr>\r\n                          <\/tbody><\/table>\r\n                          <div class=\"column-bottom\" style=\"font-size: [%zoom_padding30%]px;line-height: [%zoom_padding30%]px\"> <\/div>\r\n                        <\/td>\r\n                      <\/tr>\r\n                    <\/tbody><\/table>\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                  <\/td>\r\n                <\/tr>\r\n              <\/tbody><\/table>\r\n            <\/center>\r\n          <\/td>\r\n        <\/tr>\r\n      <\/tbody><\/table>\r\n<!-- \/header logo with text -->",
+"only_logo":"<!-- header only logo -->\r\n      <table class=\"wrapper\" style=\"border-collapse: collapse;border-spacing: 0;background-color: [%header_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed\">\r\n        <tbody><tr>\r\n          <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\">\r\n            <center>\r\n              <table class=\"dark\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%;background-color: [%header_bg%]\"><tbody>\r\n                <tr>\r\n                  <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\" align=\"center\">\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                    <table class=\"one-col\" style=\"border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px\"><tbody>\r\n                      <tr>\r\n                        <td class=\"column\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left\">\r\n                          <div><div class=\"column-top\" style=\"font-size: [%zoom_padding52%]px;line-height: [%zoom_padding52%]px\"> <\/div><\/div>\r\n                          <table class=\"contents\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%\"><tbody>\r\n                            <tr>\r\n                              <td class=\"padded\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top\">\r\n                                [%left%]\r\n                              <\/td>\r\n                            <\/tr>\r\n                          <\/tbody><\/table>\r\n                          <div class=\"column-bottom\" style=\"font-size: [%zoom_padding30%]px;line-height: [%zoom_padding30%]px\"> <\/div>\r\n                        <\/td>\r\n                      <\/tr>\r\n                    <\/tbody><\/table>\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                  <\/td>\r\n                <\/tr>\r\n              <\/tbody><\/table>\r\n            <\/center>\r\n          <\/td>\r\n        <\/tr>\r\n      <\/tbody><\/table>\r\n<!-- \/header only logo -->",
+"only_text":"<!-- header only text -->\r\n      <table class=\"wrapper\" style=\"border-collapse: collapse;border-spacing: 0;background-color: [%header_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed\">\r\n        <tbody><tr>\r\n          <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\">\r\n            <center>\r\n              <table class=\"dark\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%;background-color: [%header_bg%]\"><tbody>\r\n                <tr>\r\n                  <td style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top\" align=\"center\">\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                    <table class=\"one-col\" style=\"border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px\"><tbody>\r\n                      <tr>\r\n                        <td class=\"column\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align:[%alignment%]\">\r\n                          <div><div class=\"column-top\" style=\"font-size: [%zoom_padding52%]px;line-height: [%zoom_padding52%]px\"> <\/div><\/div>\r\n                          <table class=\"contents\" style=\"border-collapse: collapse;border-spacing: 0;width: 100%\"><tbody>\r\n                            <tr>\r\n                              <td class=\"padded\" style=\"padding-top: 0;padding-bottom: 0;padding-left: 10px;padding-right: 10px;vertical-align: top\">\r\n                                [%left%]\r\n                              <\/td>\r\n                            <\/tr>\r\n                          <\/tbody><\/table>\r\n                          <div class=\"column-bottom\" style=\"font-size: [%zoom_padding30%]px;line-height: [%zoom_padding30%]px\"> <\/div>\r\n                        <\/td>\r\n                      <\/tr>\r\n                    <\/tbody><\/table>\r\n                    <div class=\"shadow\" style=\"height: 2px;font-size: 2px;line-height: 2px;background-color: [%header_shadow%]\"> <\/div>\r\n                  <\/td>\r\n                <\/tr>\r\n              <\/tbody><\/table>\r\n            <\/center>\r\n          <\/td>\r\n        <\/tr>\r\n      <\/tbody><\/table>\r\n<!-- \/header only text -->",
+"header_image":"<div class=\"image\" style=\"font-size: 0;Margin-bottom: [%zoom_padding24%]px\" align=\"[%alignment%]\">\r\n                                  <a style=\"text-decoration: none;transition: all 0.2s;\" href=\"[%header_href%]\"><img style=\"border-left-width: 0;border-top-width: 0;border-bottom-width: 0;border-right-width: 0;-ms-interpolation-mode: bicubic;display: block;max-width: [%logo_width%]px\" src=\"[%logo_src%]\" alt=\"Logo\" width=\"[%logo_width%]\" \/><\/a>\r\n                                <\/div>",
+"header_text":"<a style=\"text-decoration: none;transition: all 0.2s\" href=\"[%header_href%]\">\r\n                                  <div style=\"Margin-top: 0;font-weight: 700;letter-spacing: -0.02em;font-family: sans-serif;font-size: [%header_size_firstline%]px;line-height: [%firstlineheight%]px;Margin-bottom: [%zoom_padding16%]px;color: [%header_color%];text-align:[%alignment%];text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased\">[%header_firstline%]<\/div>\r\n                                  <div style=\"Margin-top: 0;font-weight: 700;letter-spacing: -0.02em;font-family: sans-serif;font-size: [%header_size_secondline%]px;line-height: [%secondlineheight%]px;Margin-bottom: [%zoom_padding16%]px;color: [%header_color%];text-align:[%alignment%];text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased\">[%header_secondline%]<\/div>\r\n                                <\/a>"}]]></header_tpl>
+          <intro_tpl><![CDATA[<!-- intro -->
+      <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:[%paper_bg%];"> </div>
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: [%paper_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="background-color:[%article_bg%]; border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <div><div class="column-top" style="font-size: [%zoom_padding32%]px;line-height: [%zoom_padding32%]px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <h1 style="Margin-top: 0;font-weight: 400;letter-spacing: -0.02em;font-family: sans-serif;font-size: [%zoom36%]px;line-height: [%zoom42%]px;Margin-bottom: [%zoom_padding24%]px;color: [%headline_color%];text-align: center">[%intro_headline%]</h1>
+                                <div style="Margin-top: 0;font-weight: 300;font-family: sans-serif;font-size: [%zoom16%]px;line-height: [%zoom26%]px;text-rendering: optimizeLegibility;Margin-bottom: [%zoom_padding24%]px;color: [%content_color%];text-align: justify">[%intro_text%]</div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          <div class="column-bottom" style="font-size: [%zoom_padding24%]px;line-height: [%zoom_padding24%]px"> </div>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+      <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:[%paper_bg%];"> </div>
+<!-- /intro -->]]></intro_tpl>
+          <divider_tpl><![CDATA[<!-- divider -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: [%paper_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 90px;padding-right: 90px;vertical-align: top">
+                                <table class="divider" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody><tr><td class="hr" style="padding-top: 0;padding-bottom: 20px;padding-left: 0;padding-right: 0;vertical-align: top;font-size: 4px;line-height: 4px" align="center"><hr style="border-left-width: 0;border-top-width: 0;border-bottom-width: 0;border-right-width: 0;height: 4px;width: 50px;color: [%divider_color%];background-color: [%divider_color%]" /></td></tr></tbody></table>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /divider -->]]></divider_tpl>
+          <article_tpl><![CDATA[<!-- article -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: [%paper_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="lightest" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                <tr>
+                  <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="one-col" style="background-color:[%article_bg%];border-collapse: collapse;border-spacing: 0;Margin-left: auto;Margin-right: auto;width: [%width600%]px"><tbody>
+                      <tr>
+                        <td class="column" style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                          <div><div class="column-top" style="font-size: [%zoom_padding32%]px;line-height: [%zoom_padding32%]px"> </div></div>
+                          <table class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <h1 style="Margin-top: 0;font-weight: 400;letter-spacing: -0.02em;font-family: sans-serif;font-size: [%zoom36%]px;line-height: [%zoom42%]px;Margin-bottom: [%zoom_padding24%]px;color: [%headline_color%];text-align: center">[%content_title%]</h1><div style="Margin-top: 0;font-weight: 300;font-family: sans-serif;font-size: [%zoom16%]px;line-height: [%zoom26%]px;text-rendering: optimizeLegibility;Margin-bottom: [%zoom_padding26%]px;color: [%content_color%];text-align:justify">[%content_text%]</div>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                          [%readon_button%]
+                          <div class="column-bottom" style="font-size: [%zoom_padding26%]px;line-height: [%zoom_padding26%]px"> </div>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+        </tbody></table>
+        <div class="spacer" style="font-size: 10px;line-height: 20px;background-color:[%paper_bg%];"> </div>
+<!-- /article -->]]></article_tpl>
+          <readon_tpl><![CDATA[                          <table id="readon" class="contents" style="border-collapse: collapse;border-spacing: 0;width: 100%"><tbody>
+                            <tr>
+                              <td class="padded" style="padding-top: 0;padding-bottom: 0;padding-left: 20px;padding-right: 20px;vertical-align: top">
+                                <div class="btn" style="Margin-bottom: [%zoom_padding26%]px;text-align: center">
+                                  <!--[if !mso]><!-- --><a style="mso-hide: all;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: [%zoom14%]px;font-weight: 700;letter-spacing: -0.02em;line-height: [%zoom24%]px;padding-top: [%zoom13%]px;padding-bottom: [%zoom12%]px;padding-left: [%zoom35%]px;padding-right: [%zoom35%]px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: [%readon_color%];font-family: sans-serif;background-color: [%readon_bg%];box-shadow: 0 2px 0 [%readon_shadow%]" href="[%readon_href%]">[%readon_text%]</a><!--<![endif]-->
+                                  <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="[%readon_href%]" style="width:[%zoom165%]px" arcsize="7%" fill="t" stroke="f"><v:fill type="tile" color="[%readon_bg%]"></v:fill><v:shadow on="t" color="[%readon_shadow%]" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,[%zoom12%]px,0px,[%zoom11%]px"><center style="font-size:[%zoom14%]px;line-height:[%zoom24%]px;color:[%readon_color%];font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:4px">[%readon_text%]</center></v:textbox></v:roundrect><![endif]-->
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody></table>]]></readon_tpl>
+          <footer_tpl><![CDATA[<!-- footer -->
+      <table class="wrapper" style="border-collapse: collapse;border-spacing: 0;background-color: [%footer_bg%];width: 100%;min-width: [%width620%]px;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%;table-layout: fixed"><tbody>
+        <tr>
+          <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top">
+            <center>
+              <table class="footer" style="border-collapse: collapse;border-spacing: 0;background-color: [%footer_bg%];width: 100%"><tbody>
+                <tr>
+                  <td class="shadow" style="height: 2px;height: 2px;padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;font-size: 2px;line-height: 2px;background-color: [%footer_shadow%]"> </td>
+                </tr>
+                <tr>
+                  <td class="inner" style="padding-top: [%zoom_padding60%]px;padding-bottom: [%zoom_padding55%]px;padding-left: 0;padding-right: 0;vertical-align: top" align="center">
+                    <table class="cols" style="border-collapse: collapse;border-spacing: 0;width: [%width600%]px"><tbody>
+                      <tr>
+                        <td class="left" style="padding-top: 0;padding-bottom: [%zoom_padding22%]px;padding-left: 5px;padding-right: 5px;vertical-align: top;color: [%footer_color%];font-family: sans-serif;font-size: 12px;line-height: 20px;text-align: left;width: [%width310%]px">
+                          <div>
+                            <span class="block">
+                              <span style="color:[%footer_color%];font-weight:700;text-decoration: none;transition: all 0.2s">
+                                [%edit_link%]
+                                <span class="hide">  |  </span>
+                              </span>
+                            </span>
+                            <span class="block">
+                              <span style="color:[%footer_color%];font-weight:700;text-decoration: none;transition: all 0.2s">
+                                [%unsubscribe_link%]
+                              </span>
+                            </span>
+                          </div>
+                          <div class="spacer" style="font-size: 10px;line-height: [%zoom_padding20%]px"> </div>
+                          <table style="border-collapse: collapse;border-spacing: 0;width: 100%" width="100%"><tbody>
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;vertical-align: top;text-align: left">
+                                <p style="Margin-top: 0;font-weight: normal;-webkit-font-smoothing: antialiased;font-family: sans-serif;Margin-bottom: [%zoom_padding20%]px;color: [%footer_color%];font-size: [%zoom14%]px;line-height: [%zoom22%]px">[%address_text%]</p>
+                              </td>
+                            </tr>
+                          </tbody></table>
+                        </td>
+                        <td class="right" style="padding-top: 0;padding-bottom: [%zoom_padding20%]px;padding-left: 5px;padding-right: 5px;vertical-align: top;color: [%footer_color%];font-family: sans-serif;font-size: [%zoom12%]px;line-height: [%zoom20%]px;text-align: left;width: [%width270%]px">
+                          <table class="social" style="border-collapse: collapse;border-spacing: 0"><tbody>
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: [%zoom10%]px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <p style="Margin-top: 0;font-weight: normal;-webkit-font-smoothing: antialiased;font-family: sans-serif;Margin-bottom: 0px;color: [%footer_color%];font-size: [%zoom14%]px;line-height: [%zoom22%]px">[%button_headline%]</p>
+                              </td>
+                            </tr>
+                            [%button%]
+                          </tbody></table>
+                        </td>
+                      </tr>
+                    </tbody></table>
+                  </td>
+                </tr>
+              </tbody></table>
+            </center>
+          </td>
+        </tr>
+      </tbody></table>
+<!-- /footer -->
+    </center>]]></footer_tpl>
+          <button_tpl><![CDATA[<!-- button -->
+                            <tr>
+                              <td style="padding-top: 0;padding-bottom: [%zoom10%]px;padding-left: 0;padding-right: 0;vertical-align: top">
+                                <!--[if !mso]><!-- --><a style="mso-hide: all;white-space:nowrap;background-repeat: repeat-x;background-position: left top;border-radius: 3px;display: inline-block;font-size: [%zoom11%]px;font-weight: 700;letter-spacing: 0.02em;line-height: [%zoom19%]px;padding-top: 4px;padding-bottom: 3px;padding-left: [%zoom18%]px;padding-right: [%zoom18%]px;text-align: center;text-decoration: none;text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);transition: all 0.2s;color: [%button_color%];font-family: sans-serif;background-color: [%button_bg%];box-shadow: 0 2px 0 [%button_shadow%]" href="[%button_href%]">[%button_text%]</a><!--<![endif]-->
+                                <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="[%button_href%]" style="width:[%zoom76%]px" arcsize="10%" fill="t" stroke="f"><v:fill type="tile" color="[%button_bg%]"></v:fill><v:shadow on="t" color="[%button_shadow%]" offset="0,2px"></v:shadow><v:textbox style="mso-fit-shape-to-text:t" inset="0px,3px,0px,2px"><center style="white-space:nowrap;font-size:[%zoom11%]px;line-height:[%zoom19%]px;color:[%button_color%];font-family:sans-serif;font-weight:700;mso-line-height-rule:exactly;mso-text-raise:3px">[%button_text%]</center></v:textbox></v:roundrect><![endif]-->
+                              </td>
+                            </tr>
+<!-- /button -->]]></button_tpl>
+        </dataset>
+      </table_data>
+    </tables>
+  </database>
+</mysqldump>

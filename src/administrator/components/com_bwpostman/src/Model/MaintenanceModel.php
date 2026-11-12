@@ -134,8 +134,6 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      *
      * @since 2.4.0
      */
-    protected BwLogger $logger;
-
     /**
      * Database object
      *
@@ -231,9 +229,6 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function __construct()
     {
-        $logOptions   = [];
-        $this->logger = BwLogger::getInstance($logOptions);
-
         parent::__construct();
 
         $this->db = $this->getDatabase();

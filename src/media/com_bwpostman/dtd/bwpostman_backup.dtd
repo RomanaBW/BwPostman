@@ -31,20 +31,16 @@
 <!-- TABLES SECTION -->
 <!-- ============================================ -->
 
-<!-- Note: In actual backups, there are multiple <tables> elements under <database>,
-     each containing table_structure, table_data, and table_assets as siblings.
+<!-- Each <tables> element contains exactly one table_structure, with optional
+     table_data and table_assets as children. Multiple <tables> elements exist under <database>,
+     each representing one logical table group.
      Example structure:
      <tables>
        <table_structure table="T1">...</table_structure>
        <table_data table="T1">...</table_data>
        <table_assets table="T1">...</table_assets>
-     </tables>
-     <tables>
-       <table_structure table="T2">...</table_structure>
-       <table_data table="T2">...</table_data>
-       <table_assets table="T2">...</table_assets>
      </tables> -->
-<!ELEMENT tables (table_structure | table_data | table_assets)*>
+<!ELEMENT tables (table_structure, table_data?, table_assets?)>
 
 <!-- Table Structure Element -->
 <!ELEMENT table_structure (table_name, install_query, fields, keys)>

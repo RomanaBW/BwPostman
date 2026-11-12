@@ -221,7 +221,6 @@ final class Bwpm_user2subscriber extends CMSPlugin implements SubscriberInterfac
             parent::__construct($config);
 
             $log_options  = array();
-            $this->logger = new BwLogger($log_options);
             $this->debug  = (bool) $this->params->get('debug_option', false);
 
             $this->setDatabase(Factory::getContainer()->get(DatabaseInterface::class));

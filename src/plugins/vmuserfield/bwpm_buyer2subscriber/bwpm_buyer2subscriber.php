@@ -194,7 +194,6 @@ class PlgVmUserfieldBwPm_Buyer2Subscriber extends vmUserfieldPlugin
 		parent::__construct($subject, $config);
 
 		$log_options    = array();
-		$this->logger   = BwLogger::getInstance($log_options);
 		$this->debug    = $this->params->get('debug_option', '0');
 
 		$this->setComponentStatus();

@@ -183,8 +183,6 @@ class HtmlView extends BaseHtmlView
 	 *
 	 * @since       2.4.0
 	 */
-	protected $logger;
-
 	/**
 	 * The category used for log entries.
 	 *
@@ -214,7 +212,6 @@ class HtmlView extends BaseHtmlView
         $app->setUserState('com_bwpostman.newsletter.trial.error', false);
 
         $log_options  = array();
-        $this->logger = BwLogger::getInstance($log_options);
 
         $this->permissions = $app->getUserState('com_bwpm.permissions', []);
 

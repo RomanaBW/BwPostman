@@ -121,8 +121,6 @@ class BwEmailValidation
 	 *
 	 * @since 3.0.0
 	 */
-	protected $logger;
-
 	/**
 	 * The category used for log entries.
 	 *
@@ -157,7 +155,6 @@ class BwEmailValidation
 	 */
 	public function __construct($logOptions)
 	{
-		$this->logger = BwLogger::getInstance($logOptions);
 	}
 
 	/**

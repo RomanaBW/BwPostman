@@ -36,10 +36,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Log\LogEntry;
-use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException;
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwWebApp;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 use RuntimeException;
 
 /**
@@ -53,6 +53,7 @@ use RuntimeException;
 */
 class MaintenancejsonController extends AdminController
 {
+	use BwLoggerTrait;
     /**
      * Integer to hold ready state
      *
@@ -336,9 +337,6 @@ class MaintenancejsonController extends AdminController
             // Initialise variables
             $error  = '';
 
-            $logOptions = [];
-            $logger     = BwLogger::getInstance($logOptions);
-
             $file = $app->getUserState('com_bwpostman.maintenance.dest', '');
 
             $this->alertClass = 'success';
@@ -380,13 +378,9 @@ class MaintenancejsonController extends AdminController
                         $session->set('trestore_tablenames', $table_names);
                         $step = '2';
 
-                        $logger->addEntry(
-                            new LogEntry(
-                                sprintf(
-                                    'Speicherverbrauch in Schritt 1: %01.3f MB',
-                                    (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
-                                ),
-                                BwLogger::BW_DEBUG, 'maintenance')
+                        $this->logDebug(
+                            '[maintenance] Speicherverbrauch in Schritt 1: %01.3f MB',
+                            (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                         );
                     }
                     catch (Exception $exception)
@@ -408,13 +402,9 @@ class MaintenancejsonController extends AdminController
 
                         $step = '3';
 
-                        $logger->addEntry(
-                            new LogEntry(
-                                sprintf(
-                                    'Speicherverbrauch in Schritt 2: %01.3f MB',
-                                    (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
-                                ),
-                                BwLogger::BW_DEBUG, 'maintenance')
+                        $this->logDebug(
+                            '[maintenance] Speicherverbrauch in Schritt 2: %01.3f MB',
+                            (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                         );
                     }
                     catch (Exception $exception)
@@ -467,13 +457,9 @@ class MaintenancejsonController extends AdminController
 
                         $step = '5';
 
-                        $logger->addEntry(
-                            new LogEntry(
-                                sprintf(
-                                    'Speicherverbrauch in Schritt 4: %01.3f MB',
-                                    (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
-                                ),
-                                BwLogger::BW_DEBUG, 'maintenance')
+                        $this->logDebug(
+                            '[maintenance] Speicherverbrauch in Schritt 4: %01.3f MB',
+                            (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                         );
                     }
                     catch (Exception $exception)
@@ -523,13 +509,9 @@ class MaintenancejsonController extends AdminController
 
                         $step = '7';
 
-                        $logger->addEntry(
-                            new LogEntry(
-                                sprintf(
-                                    'Speicherverbrauch in Schritt 6: %01.3f MB',
-                                    (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
-                                ),
-                                BwLogger::BW_DEBUG, 'maintenance')
+                        $this->logDebug(
+                            '[maintenance] Speicherverbrauch in Schritt 6: %01.3f MB',
+                            (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                         );
                     }
                     catch (Exception $exception)
@@ -623,14 +605,10 @@ class MaintenancejsonController extends AdminController
                         }
 
                         $prevTableName = isset($table_names[$i - 1]) && is_string($table_names[$i - 1]) ? $table_names[$i - 1] : 'unknown_' . ($i - 1);
-                        $logger->addEntry(
-                            new LogEntry(
-                                sprintf(
-                                    'Speicherverbrauch in Schritt 7, Tabelle %s: %01.3f MB',
-                                    $prevTableName,
-                                    (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
-                                ),
-                                BwLogger::BW_DEBUG, 'maintenance')
+                        $this->logDebug(
+                            '[maintenance] Speicherverbrauch in Schritt 7, Tabelle %s: %01.3f MB',
+                            $prevTableName,
+                            (memory_get_usage(true) / (1024.0 * 1024.0) - $mem0)
                         );
                     }
                     catch (Exception $exception)

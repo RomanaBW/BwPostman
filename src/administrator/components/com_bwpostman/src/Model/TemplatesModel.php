@@ -117,8 +117,6 @@ class TemplatesModel extends ListModel
 	 *
 	 * @since       2.4.0
 	 */
-	protected $logger;
-
 	/**
 	 * The category used for log entries.
 	 *
@@ -152,9 +150,6 @@ class TemplatesModel extends ListModel
 				'created_by', 'a.created_by'
 			);
 		}
-
-		$log_options  = array();
-		$this->logger = BwLogger::getInstance($log_options);
 
 		parent::__construct($config);
 	}

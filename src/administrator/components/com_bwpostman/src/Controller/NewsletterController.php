@@ -39,9 +39,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Log\LogEntry;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanHelper;
-use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
 use stdClass;
 
 /**
@@ -54,6 +52,8 @@ use stdClass;
  */
 class NewsletterController extends FormController
 {
+	use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+
 	/**
 	 * @var		string		The prefix to use with controller messages.
 	 *
@@ -70,14 +70,7 @@ class NewsletterController extends FormController
 	 */
 	public array $permissions;
 
-	/**
-	 * property to hold logger
-	 *
-	 * @var BwLogger $logger
-	 *
-	 * @since       2.4.0
-	 */
-	public BwLogger $bwLogger;
+
 
 	/**
 	 * Constructor.
@@ -95,9 +88,6 @@ class NewsletterController extends FormController
 		$this->factory = Factory::getApplication()->bootComponent('com_bwpostman')->getMVCFactory();
 
 		parent::__construct($config, $this->factory);
-
-		$log_options  = array();
-		$this->bwLogger = BwLogger::getInstance($log_options);
 
 		//register extra tasks
 		$this->registerTask('setContent', 'setContent');
@@ -808,7 +798,7 @@ class NewsletterController extends FormController
 		$model = $this->getModel();
 		$error = array();
 		$link  = '';
-		$this->bwLogger->addEntry(new LogEntry('NL controller sendmail reached', BwLogger::BW_DEBUG, 'send'));
+		$this->logDebug('[send] NL controller sendmail reached');
 
 		// Get record ID from list view
 		$ids = $this->input->get('cid', 0, '');
@@ -822,7 +812,7 @@ class NewsletterController extends FormController
 		}
 
 		$data = $model->preSendChecks($error, $recordId);
-		$this->bwLogger->addEntry(new LogEntry('NL controller preSendChecks finished', BwLogger::BW_DEBUG, 'send'));
+		$this->logDebug('[send] NL controller preSendChecks finished');
 
 		// If preSendChecks fails redirect to edit
 		if ($error)
@@ -855,7 +845,7 @@ class NewsletterController extends FormController
 			// make sure, recordID matches data id (because we may come from list view or from a new newsletter)
 			$recordId = (int)$model->getState('newsletter.id');
 			$ret_msg  = '';
-			$this->bwLogger->addEntry(new LogEntry('NL controller model save finished', BwLogger::BW_DEBUG, 'send'));
+			$this->logDebug('[send] NL controller model save finished');
 
 			switch ($task)
 			{
@@ -912,7 +902,7 @@ class NewsletterController extends FormController
 
 			if ($startsending)
 			{
-				$this->bwLogger->addEntry(new LogEntry('NL controller start sending reached', BwLogger::BW_DEBUG, 'send'));
+				$this->logDebug('[send] NL controller start sending reached');
 				if ($task == "sendmailandpublish")
 				{
 					$app->setUserState('com_bwpostman.newsletters.sendmailandpublish', 1);
@@ -1118,7 +1108,7 @@ class NewsletterController extends FormController
 
 		if (empty($cid))
 		{
-			$this->bwLogger->addEntry(new LogEntry(Text::_($this->text_prefix . '_NO_ITEM_SELECTED'), BwLogger::BW_WARNING, 'newsletter'));
+			$this->logWarning('[newsletter] ' . Text::_($this->text_prefix . '_NO_ITEM_SELECTED'));
 		}
 		else
 		{

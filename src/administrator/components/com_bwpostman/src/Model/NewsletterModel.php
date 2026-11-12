@@ -194,8 +194,7 @@ class NewsletterModel extends AdminModel
 
 		$this->processTestMode();
 
-		$log_options    = array();
-		$this->logger   = BwLogger::getInstance($log_options);
+
 	}
 
 	/**

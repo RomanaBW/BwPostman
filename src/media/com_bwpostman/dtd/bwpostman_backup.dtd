@@ -1,10 +1,14 @@
 <!-- BwPostman Backup XML Document Type Definition (DTD) -->
 <!-- This DTD defines the structure for BwPostman backup/restore XML files -->
+<!-- Note: The actual backup files contain multiple <tables> elements under <database>,
+     each representing one table with its structure, data, and assets as siblings.
+     This pattern is preserved for backward compatibility. -->
 
 <!ELEMENT mysqldump (database)>
 <!ATTLIST mysqldump xmlns:xsi CDATA #IMPLIED>
+<!ATTLIST mysqldump xmlns CDATA #IMPLIED>
 
-<!ELEMENT database (Generals, tables)>
+<!ELEMENT database (Generals, tables+)>
 <!ATTLIST database name CDATA #REQUIRED>
 
 <!-- ============================================ -->
@@ -16,17 +20,10 @@
 <!ELEMENT BwPostmanVersion (#PCDATA)>
 <!ELEMENT SaveDate (#PCDATA)>
 
+<!-- component_assets uses dataset elements with: id, parent_id, lft, rgt, level, name, title, rules -->
 <!ELEMENT component_assets (dataset*)>
-<!ELEMENT dataset (id, parent_id, lft, rgt, level, name, title, rules)>
-<!ELEMENT id (#PCDATA)>
-<!ELEMENT parent_id (#PCDATA)>
-<!ELEMENT lft (#PCDATA)>
-<!ELEMENT rgt (#PCDATA)>
-<!ELEMENT level (#PCDATA)>
-<!ELEMENT name (#PCDATA)>
-<!ELEMENT title (#PCDATA)>
-<!ELEMENT rules (#PCDATA)>
 
+<!-- component_usergroups uses usergroup elements with: level, id, title, parent_id -->
 <!ELEMENT component_usergroups (usergroup*)>
 <!ELEMENT usergroup (level, id, title, parent_id)>
 
@@ -34,37 +31,34 @@
 <!-- TABLES SECTION -->
 <!-- ============================================ -->
 
-<!ELEMENT tables (table_structure+, table_data+, table_assets*)>
+<!-- Note: In actual backups, there are multiple <tables> elements under <database>,
+     each containing table_structure, table_data, and table_assets as siblings.
+     Example structure:
+     <tables>
+       <table_structure table="T1">...</table_structure>
+       <table_data table="T1">...</table_data>
+       <table_assets table="T1">...</table_assets>
+     </tables>
+     <tables>
+       <table_structure table="T2">...</table_structure>
+       <table_data table="T2">...</table_data>
+       <table_assets table="T2">...</table_assets>
+     </tables> -->
+<!ELEMENT tables (table_structure | table_data | table_assets)*>
 
 <!-- Table Structure Element -->
 <!ELEMENT table_structure (table_name, install_query, fields, keys)>
 <!ATTLIST table_structure table CDATA #REQUIRED>
 
 <!ELEMENT table_name (name)>
-<!ELEMENT name (#PCDATA)>
 
 <!ELEMENT install_query (query)>
-<!ELEMENT query (#PCDATA)>
 
 <!ELEMENT fields (field+)>
 <!ELEMENT field (Field, Type, Null, Key?, Default?, Extra?)>
-<!ELEMENT Field (#PCDATA)>
-<!ELEMENT Type (#PCDATA)>
-<!ELEMENT Null (#PCDATA)>
-<!ELEMENT Key (#PCDATA)>
-<!ELEMENT Default (#PCDATA)>
-<!ELEMENT Extra (#PCDATA)>
 
 <!ELEMENT keys (key+)>
 <!ELEMENT key (Non_unique, Key_name, Seq_in_index, Column_name, Collation?, Null?, Index_type?, Comment?)>
-<!ELEMENT Non_unique (#PCDATA)>
-<!ELEMENT Key_name (#PCDATA)>
-<!ELEMENT Seq_in_index (#PCDATA)>
-<!ELEMENT Column_name (#PCDATA)>
-<!ELEMENT Collation (#PCDATA)>
-<!ELEMENT Null (#PCDATA)>
-<!ELEMENT Index_type (#PCDATA)>
-<!ELEMENT Comment (#PCDATA)>
 
 <!-- Table Data Element -->
 <!ELEMENT table_data (dataset*)>
@@ -73,3 +67,36 @@
 <!-- Table Assets Element -->
 <!ELEMENT table_assets (dataset*)>
 <!ATTLIST table_assets table CDATA #REQUIRED>
+
+<!-- ============================================ -->
+<!-- SIMPLE PCDATA ELEMENTS -->
+<!-- ============================================ -->
+
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT title (#PCDATA)>
+<!ELEMENT rules (#PCDATA)>
+<!ELEMENT query (#PCDATA)>
+<!ELEMENT Field (#PCDATA)>
+<!ELEMENT Type (#PCDATA)>
+<!ELEMENT Null (#PCDATA)>
+<!ELEMENT Key (#PCDATA)>
+<!ELEMENT Default (#PCDATA)>
+<!ELEMENT Extra (#PCDATA)>
+<!ELEMENT Non_unique (#PCDATA)>
+<!ELEMENT Key_name (#PCDATA)>
+<!ELEMENT Seq_in_index (#PCDATA)>
+<!ELEMENT Column_name (#PCDATA)>
+<!ELEMENT Collation (#PCDATA)>
+<!ELEMENT Index_type (#PCDATA)>
+<!ELEMENT Comment (#PCDATA)>
+<!ELEMENT level (#PCDATA)>
+<!ELEMENT id (#PCDATA)>
+<!ELEMENT parent_id (#PCDATA)>
+<!ELEMENT lft (#PCDATA)>
+<!ELEMENT rgt (#PCDATA)>
+
+<!-- dataset elements can contain any child elements, as the structure varies
+     significantly between different contexts (component_assets, table_data, table_assets).
+     This avoids redefinition errors for elements like 'name', 'id', 'rules', etc.
+     The actual structure is determined by the parent element context. -->
+<!ELEMENT dataset ANY>

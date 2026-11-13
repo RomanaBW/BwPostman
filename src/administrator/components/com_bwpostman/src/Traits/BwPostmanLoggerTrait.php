@@ -26,15 +26,17 @@
 
 namespace BoldtWebservice\Component\BwPostman\Traits;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+
 /**
  * Deprecated shim trait for backward compatibility.
  * Delegates to BwLoggerTrait.
  *
- * @deprecated 4.4.0 Will be removed in version 5.0.0. Use BwLoggerTrait instead.
- * @package BwPostman-Administrator
  * @since 4.4.0
+ *@package BwPostman-Administrator
+ * @deprecated 4.4.0 Will be removed in version 5.0.0. Use BwLoggerTrait instead.
  */
 trait BwPostmanLoggerTrait
 {
-	use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+	use BwLoggerTrait;
 }

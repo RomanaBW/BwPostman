@@ -29,6 +29,7 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\Controller;
 // Check to ensure this file is included in Joomla!
 defined('_JEXEC') or die('Restricted access');
 
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
 use Exception;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -52,7 +53,7 @@ use stdClass;
  */
 class NewsletterController extends FormController
 {
-	use BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+	use BwLoggerTrait;
 
 	/**
 	 * @var		string		The prefix to use with controller messages.

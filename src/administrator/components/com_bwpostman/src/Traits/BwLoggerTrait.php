@@ -62,7 +62,7 @@ trait BwLoggerTrait
 	public function setLogger(LoggerInterface $logger): void
 	{
 		// If the class has its own $logger property, set that
-		if (property_exists($this, 'logger')) {
+		if (isset($this->logger)) {
 			$this->logger = $logger;
 		} else {
 			$this->bwTraitLogger = $logger;
@@ -81,7 +81,7 @@ trait BwLoggerTrait
 	public function getLogger(): LoggerInterface
 	{
 		// If the class has its own $logger property, return that
-		if (property_exists($this, 'logger') && $this->logger !== null) {
+		if (isset($this->logger) && $this->logger !== null) {
 			return $this->logger;
 		}
 

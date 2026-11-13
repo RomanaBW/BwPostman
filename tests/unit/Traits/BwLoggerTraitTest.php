@@ -678,4 +678,35 @@ class BwLoggerTraitTest extends TestCase
         // If we get here, the TypeError was avoided
         $this->assertTrue(true, 'logInfo() with lazy fallback executed without TypeError');
     }
+
+    /**
+     * Test fixture with typed $logger property (like NewsletterModel).
+     * Regressions test: lazy fallback must work with PHP 8.2+ typed properties.
+     * Expectation: getLogger() returns BwLoggerService, logInfo() works without TypeError.
+     */
+    public function testLogInfoWithTypedLoggerPropertyUninitialized(): void
+    {
+        $testObj = new class {
+            use \BoldtWebservice\Component\BwPostman\Administrator\Traits\BwLoggerTrait;
+            protected \Psr\Log\LoggerInterface $logger;
+
+            public function publicLogInfo(string $message): void
+            {
+                $this->logInfo($message);
+            }
+
+            public function getPublicLogger()
+            {
+                return $this->getLogger();
+            }
+        };
+
+        // Test 1: getLogger() returns BwLoggerService (which implements LoggerInterface)
+        $logger = $testObj->getPublicLogger();
+        $this->assertInstanceOf(\BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerService::class, $logger);
+
+        // Test 2: logInfo() does not throw TypeError
+        $testObj->publicLogInfo('Test with typed uninitialized property');
+        $this->assertTrue(true, 'logInfo() with typed uninitialized property executed without TypeError');
+    }
 }

@@ -24,7 +24,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn;
+namespace BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands;
 
 defined('_JEXEC') || die;
 
@@ -46,7 +46,7 @@ trait ConfigureIO
      */
     private SymfonyStyle $ioStyle;
 
-    public const int MAX_LINE_LENGTH = 200;
+    public const MAX_LINE_LENGTH = 200;
 
     /**
      * @var   InputInterface

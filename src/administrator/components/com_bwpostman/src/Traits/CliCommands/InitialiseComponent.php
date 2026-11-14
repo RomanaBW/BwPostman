@@ -24,7 +24,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn;
+namespace BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands;
 
 defined('_JEXEC') || die;
 
@@ -35,7 +35,7 @@ use Joomla\Application\ApplicationInterface;
 /**
  * A trait to initialise BwPostman for use outside the front- and backend site application.
  *
- * @since  9.2.0
+ * @since  4.4.0
  */
 trait InitialiseComponent
 {

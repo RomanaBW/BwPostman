@@ -52,3 +52,9 @@
 .idea_works/
 build/playbooks/test-something.yml
 
+/build/docker/dev/
+/build/docker/fast/
+/build/docker/fast-previous/
+/build/docker/test/
+/build/docker/test_current/
+/build/docker/test_previous/

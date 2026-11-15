@@ -29,13 +29,14 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands;
 // BwPostman default path for Backups
 if (!defined('BWPM_BACKUP')) define('BWPM_BACKUP', JPATH_SITE . '/images/com_bwpostman/backup_tables');
 
-use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\ConfigureIO;
-use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\InitialiseComponent;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\ConfigureIO;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\InitialiseComponent;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
 use Exception;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Factory\MVCFactoryAwareTrait;
 use Joomla\Console\Command\AbstractCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -57,6 +58,7 @@ class BackupRestore extends AbstractCommand
 {
     use ConfigureIO;
     use InitialiseComponent;
+    use MVCFactoryAwareTrait;
 
     /**
      * The default command name
@@ -104,7 +106,34 @@ class BackupRestore extends AbstractCommand
             return 255;
         }
 
-        $session->set('plg_bwpm_console_restore.filename', $this->cliInput->getOption('filename') ?? null);
+        $filename = $this->cliInput->getOption('filename');
+        
+        // Validate filename: not empty, no path traversal
+        if (empty($filename) || !is_string($filename))
+        {
+            $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_EMPTY'));
+            return 1;
+        }
+        
+        // Prevent path traversal
+        if (strpos($filename, '../') !== false || strpos($filename, '..\\') !== false)
+        {
+            $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_INVALID'));
+            return 1;
+        }
+        
+        // Ensure BWPM_BACKUP ends with directory separator
+        $backupPath = rtrim(BWPM_BACKUP, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $restorePath = $backupPath . $filename;
+        
+        // Check if file exists
+        if (!file_exists($restorePath))
+        {
+            $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILE_NOT_FOUND', $restorePath));
+            return 1;
+        }
+
+        $session->set('plg_bwpm_console_restore.filename', $filename);
         $session->set('plg_bwpm_console_restore.errorMsg', '');
 
         $this->ioStyle->text(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_MAINTENANCE_MODEL'));
@@ -112,7 +141,7 @@ class BackupRestore extends AbstractCommand
         try
         {
             /** @var MaintenanceModel $model */
-            $model = $this->componentObject->getMVCFactory()->createModel('Maintenance', 'Administrator');
+            $model = $this->getMVCFactory()->createModel('Maintenance', 'Administrator');
         }
         catch (Throwable $e)
         {
@@ -124,9 +153,8 @@ class BackupRestore extends AbstractCommand
             return 254;
         }
 
-        $restoreFile      = $this->cliInput->getOption('filename');
-        $restoreFileParts = explode( '.', $restoreFile);
-        $restorePath      = BWPM_BACKUP . $restoreFile;
+        $restoreFile      = $filename;
+        $restoreFileParts = explode('.', $restoreFile);
 
         if (end($restoreFileParts) === 'zip')
         {
@@ -183,22 +211,9 @@ class BackupRestore extends AbstractCommand
 
 
 
-        $saveResult = true;
-
-        // Output backup result
-        if (!$saveResult)
-        {
-            $errorMsg = $session->get('plg_bwpm_console_restore.errorMsg', '');
-            $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_ERR_UNABLE_TO_RESTORE', $errorMsg));
-
-            return 1;
-        }
-        else
-        {
-            $this->ioStyle->success(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_LBL_COMPLETE'));
-
-            return 0;
-        }
+        // TODO: Implement actual restore logic - currently not implemented
+        $this->ioStyle->warning(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_NOT_IMPLEMENTED'));
+        return 1;
     }
 
     /**
@@ -213,7 +228,7 @@ class BackupRestore extends AbstractCommand
     protected function configure(): void
     {
         // Set actual options
-        $this->addArgument('filename', InputOption::VALUE_REQUIRED, Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_OPT_FILENAME'));
+        $this->addOption('filename', null, InputOption::VALUE_REQUIRED, Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_OPT_FILENAME'));
         $this->setDescription(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_DESC'));
         $this->setHelp(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_HELP'));
     }

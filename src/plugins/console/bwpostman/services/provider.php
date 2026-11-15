@@ -38,12 +38,6 @@ use BoldtWebservice\Plugin\Console\BwPostman\Command\CommandFactoryProvider;
 use BoldtWebservice\Plugin\Console\BwPostman\Extension\BwPostman;
 use Joomla\CMS\Factory;
 
-// Make sure that Joomla has registered the namespace for the plugin
-if (!class_exists('\BoldtWebservice\Plugin\Console\BwPostman\Extension\BwPostman'))
-{
-    JLoader::registerNamespace('\BoldtWebservice\Plugin\Console\BwPostman', realpath(__DIR__ . '/../src'));
-}
-
 return new class () implements ServiceProviderInterface {
     /**
      * Registers the service provider with a DI container.
@@ -56,21 +50,30 @@ return new class () implements ServiceProviderInterface {
      */
     public function register(Container $container): void
     {
-        $container->registerServiceProvider(new MVCFactory('BoldtWebservice\\Component\\BwPostman'));
         $container->registerServiceProvider(new CommandFactoryProvider());
 
         $container->set(
             PluginInterface::class,
             function (Container $container)
             {
-                $config     = (array)PluginHelper::getPlugin('console', 'bwpostman');
-                $subject    = $container->get(DispatcherInterface::class);
-                $mvcFactory = $container->get(MVCFactoryInterface::class);
+                $config  = (array)PluginHelper::getPlugin('console', 'bwpostman');
+                $subject = $container->get(DispatcherInterface::class);
 
-                $plugin     = new BwPostman($subject, $config);
+                $plugin = new BwPostman($subject, $config);
 
                 $plugin->setApplication(Factory::getApplication());
-                $plugin->setMVCFactory($mvcFactory);
+
+                // Boot component to get MVCFactory - plugin doesn't need separate MVCFactory registration
+                $app = Factory::getApplication();
+                if (method_exists($app, 'bootComponent'))
+                {
+                    $component = $app->bootComponent('com_bwpostman');
+                    if ($component instanceof \BoldtWebservice\Component\BwPostman\Administrator\Extension\BwPostmanComponent)
+                    {
+                        $plugin->setMVCFactory($component->getMVCFactory());
+                    }
+                }
+
                 $plugin->setCLICommandFactory($container->get(CommandFactoryInterface::class));
 
                 return $plugin;

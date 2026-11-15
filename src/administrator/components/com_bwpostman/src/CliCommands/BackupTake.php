@@ -26,13 +26,14 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands;
 
-use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\ConfigureIO;
-use BoldtWebservice\Component\BwPostman\Administrator\CliCommands\MixIn\InitialiseComponent;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\ConfigureIO;
+use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\InitialiseComponent;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
 use Exception;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Factory\MVCFactoryAwareTrait;
 use Joomla\Console\Command\AbstractCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -54,6 +55,7 @@ class BackupTake extends AbstractCommand
 {
     use ConfigureIO;
     use InitialiseComponent;
+    use MVCFactoryAwareTrait;
 
     /**
      * The default command name
@@ -116,7 +118,7 @@ class BackupTake extends AbstractCommand
         try
         {
             /** @var MaintenanceModel $model */
-            $model = $this->componentObject->getMVCFactory()->createModel('Maintenance', 'Administrator');
+            $model = $this->getMVCFactory()->createModel('Maintenance', 'Administrator');
         }
         catch (Throwable $e)
         {

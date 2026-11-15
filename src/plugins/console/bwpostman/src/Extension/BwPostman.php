@@ -149,31 +149,32 @@ final class BwPostman extends CMSPlugin implements SubscriberInterface
              * class FQN we will be trying to instantiate.
              *
              * However, some hosts create copies of the files e.g. copying or renaming FooBar.php to FooBar.01.php or
-             * even FooBar_01.php. This is something we've seen and documented since 2013, mostly attributed to some
-             * hosts' really broken file scanners. These files would create invalid class names. Since these class names
-             * do not exist, trying to instantiate them will fail with a RuntimeException from the factory. We catch
-             * this and move on, ignoring the bad file.
+             * even FooBar_01.php. Some host file scanners may create such copies, resulting in invalid class names.
+             * Since these class names do not exist, trying to instantiate them will fail with a RuntimeException
+             * from the factory. We catch this and move on, ignoring the bad file.
              *
-             * Further to that, it's possible that a different combination of unforeseen mistakes by the host and / or
-             * Joomla (e.g. not all files copied correctly on update) causing one or more CLI command classes to error
-             * out. This is why we are catching Throwable instead of just RuntimeException.
+             * Further to that, unforeseen mistakes by the host or Joomla (e.g. not all files copied correctly on update)
+             * could cause CLI command classes to error out. This is why we are catching Throwable instead of just
+             * RuntimeException.
              */
             try
             {
                 $commandFactory = $this->commandFactory;
-                
+
                 if ($commandFactory === null) {
                     continue;
                 }
-                
+
                 $cliCommand     = $commandFactory->getCLICommand(basename($file, '.php'));
 
                 $app->addCommand($cliCommand);
             }
             catch (Throwable $e)
             {
-                /** @noinspection PhpUnusedLocalVariableInspection */
-                $errorMessage = $e->getMessage();
+                // Log the error so it's visible in CLI output
+                $app->getLogger()->error(
+                    sprintf('Failed to register CLI command: %s', $e->getMessage())
+                );
             }
         }
     }

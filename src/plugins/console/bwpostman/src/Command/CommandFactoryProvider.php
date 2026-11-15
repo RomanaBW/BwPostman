@@ -29,8 +29,8 @@ namespace BoldtWebservice\Plugin\Console\BwPostman\Command;
 
 defined('_JEXEC') || die;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Extension\BwPostmanComponent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
@@ -44,9 +44,19 @@ class CommandFactoryProvider implements ServiceProviderInterface
             function (Container $container) {
                 $factory = new CommandFactory();
 
-                $factory->setMVCFactory($container->get(MVCFactoryInterface::class));
+                // Boot the BwPostman component to get its MVCFactory
+                $app = Factory::getApplication();
+                if (method_exists($app, 'bootComponent'))
+                {
+                    $component = $app->bootComponent('com_bwpostman');
+                    if ($component instanceof BwPostmanComponent)
+                    {
+                        $factory->setMVCFactory($component->getMVCFactory());
+                    }
+                }
+
                 $factory->setDatabase($container->get(DatabaseInterface::class));
-                $factory->setApplication(Factory::getApplication());
+                $factory->setApplication($app);
 
                 return $factory;
             }

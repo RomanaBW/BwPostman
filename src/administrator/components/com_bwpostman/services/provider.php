@@ -12,7 +12,7 @@
  * @license GNU/GPL, see LICENCE.txt
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public Licence as published by
- * the Free Software Foundation, either version 3 of the Licence, or
+ * the Free Software Foundation, either version 3 of the Licence or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -56,12 +56,16 @@ require_once __DIR__ . '/../src/Service/BwFilesystemInterface.php';
 require_once __DIR__ . '/../src/Service/BwLoggerInterface.php';
 require_once __DIR__ . '/../src/Service/BwUserStateInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserInterface.php';
+require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreServiceInterface.php';
 
 // Service layer - Implementations
 require_once __DIR__ . '/../src/Service/BwFilesystemService.php';
 require_once __DIR__ . '/../src/Service/BwLoggerService.php';
 require_once __DIR__ . '/../src/Service/BwUserStateService.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserService.php';
+require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreService.php';
+require_once __DIR__ . '/../src/Service/Core/BwRestoreState.php';
+require_once __DIR__ . '/../src/Exception/BwPostmanRestoreException.php';
 
 // Service layer - Aware interfaces and traits
 require_once __DIR__ . '/../src/Service/BwFilesystemServiceAwareInterface.php';
@@ -87,6 +91,9 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateInterfa
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateService;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserService;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreService;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwRestoreState;
 use Joomla\CMS\Component\Router\RouterFactoryInterface;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
@@ -96,6 +103,7 @@ use Joomla\CMS\Extension\Service\Provider\RouterFactory;
 use Joomla\CMS\HTML\Registry;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Extension\BwPostmanComponent;
+use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
@@ -111,11 +119,11 @@ use Joomla\DI\ServiceProviderInterface;
 return new class implements ServiceProviderInterface
 {
 	/**
-     * Registers the services of the component in the DI container.
-     * *
-     * * Services are always keyed by the interface, so the implementation
-     * * can be swapped later without touching any consumer.
-     *
+	 * Registers the services of the component in the DI container.
+	 *
+	 * Services are always keyed by the interface, so the implementation
+	 * can be swapped later without touching any consumer.
+	 *
 	 * @param   Container  $container  The DI container.
 	 *
 	 * @return  void
@@ -128,34 +136,42 @@ return new class implements ServiceProviderInterface
 		$container->registerServiceProvider(new ComponentDispatcherFactory('\\BoldtWebservice\\Component\\BwPostman'));
 		$container->registerServiceProvider(new RouterFactory('\\BoldtWebservice\\Component\\BwPostman'));
 
-        $container->set(
-            BwFilesystemInterface::class,
-            static fn (Container $c) => new BwFilesystemService()
-        );
+		$container->set(
+			BwFilesystemInterface::class,
+			static fn (Container $c) => new BwFilesystemService()
+		);
 
-        $container->set(
-            BwUserStateInterface::class,
-            static fn (Container $c) => new BwUserStateService()
-        );
+		$container->set(
+			BwUserStateInterface::class,
+			static fn (Container $c) => new BwUserStateService()
+		);
 
-        $container->set(
-            BwLoggerInterface::class,
-            static fn (Container $c) => new BwLoggerService()
-        );
+		$container->set(
+			BwLoggerInterface::class,
+			static fn (Container $c) => new BwLoggerService()
+		);
 
-        $container->set(
-            BwXmlParserInterface::class,
-            static fn (Container $c) => new BwXmlParserService()
-        );
+		$container->set(
+			BwXmlParserInterface::class,
+			static fn (Container $c) => new BwXmlParserService()
+		);
 
-        // Register our custom MVC factory instead of the core one,
-        // so that models (Site and Admin!) get their services injected.
-        $container->set(
-            MVCFactoryInterface::class,
-            static fn (Container $c) => new BwPostmanMVCFactory('\\BoldtWebservice\\Component\\BwPostman', $c)
-        );
+		// Register restore core service
+		$container->set(
+			BwMaintenanceRestoreCoreServiceInterface::class,
+			static fn (Container $c) => new BwMaintenanceRestoreCoreService(
+				$c->get(DatabaseInterface::class)
+			)
+		);
 
-  		$container->set(
+		// Register our custom MVC factory instead of the core one,
+		// so that models (Site and Admin!) get their services injected.
+		$container->set(
+			MVCFactoryInterface::class,
+			static fn (Container $c) => new BwPostmanMVCFactory('\\BoldtWebservice\\Component\\BwPostman', $c)
+		);
+
+		$container->set(
 			ComponentInterface::class,
 			function (Container $container)
 			{

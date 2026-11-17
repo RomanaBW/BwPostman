@@ -149,6 +149,7 @@ $joomlaMockFiles = [
     '/tests/unit/Mocks/Joomla/CMS/Log/LogEntry.php',
     '/tests/unit/Mocks/Joomla/Registry/Registry.php',
     '/tests/unit/Mocks/Joomla/Filesystem/File.php',
+    '/tests/unit/Mocks/Joomla/Database/DatabaseDriver.php',
 ];
 
 foreach ($joomlaMockFiles as $file) {

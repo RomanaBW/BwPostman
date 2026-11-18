@@ -9,7 +9,7 @@
  * @author Romana Boldt
  * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
  * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
- * @license GNU/GPL, see LICENCE.txt
+ * @license GNU/GPL, see LICENSE.txt
  */
 
 namespace BoldtWebservice\Component\BwPostman\Tests\Unit\Models;

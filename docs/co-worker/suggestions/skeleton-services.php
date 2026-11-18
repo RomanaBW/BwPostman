@@ -77,7 +77,7 @@ $fileHeader = static function (string $title, string $client = 'Admin'): string 
         . " * @author " . AUTHOR . "\n"
         . " * @copyright " . COPYRIGHT . "\n"
         . " * @support " . SUPPORT . "\n"
-        . " * @license GNU/GPL, see LICENCE.txt\n"
+        . " * @license GNU/GPL, see LICENSE.txt\n"
         . " * This program is free software: you can redistribute it and/or modify\n"
         . " * it under the terms of the GNU General Public Licence as published by\n"
         . " * the Free Software Foundation, either version 3 of the Licence, or\n"

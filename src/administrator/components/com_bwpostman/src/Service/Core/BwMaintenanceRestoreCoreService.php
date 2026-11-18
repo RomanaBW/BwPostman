@@ -9,23 +9,24 @@
  * @author Romana Boldt
  * @copyright (C) %%copyright_year%% Boldt Webservice <forum@boldt-webservice.de>
  * @support https://www.boldt-webservice.de/en/forum-en/forum/bwpostman.html
- * @license GNU/GPL, see LICENCE.txt
+ * @license GNU/GPL, see LICENSE.txt
  * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public Licence as published by
- * the Free Software Foundation, either version 3 of the Licence or
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public Licence for more details.
+ * GNU General Public License for more details.
  *
- * You should have received a copy of the GNU General Public Licence
+ * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service\Core;
 
+use Exception;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use stdClass;
@@ -220,6 +221,8 @@ return $state;
 	 * @param   BwRestoreState $state  The current restore state
 	 *
 	 * @return  BwRestoreState  The updated state
+	 *
+	 * @throws  BwPostmanRestoreException  If no tables found in backup (error 3100)
 	 *
 	 * @since   4.4.0
 	 */
@@ -609,7 +612,7 @@ return $state;
 				}
 			}
 		}
-		catch (\Exception $e)
+		catch (Exception)
 		{
 			// XML parsing failed, ignore
 		}
@@ -622,7 +625,7 @@ return $state;
 	 *
 	 * @param   string $path  The path to check
 	 *
-	 * @return  boolean  True if the path is absolute
+	 * @return  bool  True if the path is absolute
 	 *
 	 * @since   4.4.0
 	 */
@@ -682,7 +685,7 @@ return $state;
 		// Traversal protection: path must stay within base
 		$normalizedBase = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 
-		if (strpos($normalizedFull, $normalizedBase) !== 0)
+		if (!str_starts_with($normalizedFull, $normalizedBase))
 		{
 			return null;
 		}
@@ -735,7 +738,7 @@ return $state;
 		}
 
 		// File not readable or parsing failed, ignore
-		catch (\Exception $e)
+		catch (Exception)
 		{
 		}
 
@@ -800,10 +803,10 @@ return $state;
 	 * Extract table name from a CREATE TABLE statement.
 	 *
 	 * Supports formats:
-	 * - CREATE TABLE `#__bwpostman_table` (...
-	 * - CREATE TABLE IF NOT EXISTS `#__bwpostman_table` (...
-	 * - CREATE TABLE `jos_bwpostman_table` (...
-	 * - CREATE TABLE bwpostman_table (...
+	 * - CREATE TABLE `#__bwpostman_table` (...)
+	 * - CREATE TABLE IF NOT EXISTS `#__bwpostman_table` (...)
+	 * - CREATE TABLE `jos_bwpostman_table` (...)
+	 * - CREATE TABLE bwpostman_table (...)
 	 *
 	 * @param   string $createStatement  The CREATE TABLE SQL statement
 	 *
@@ -836,7 +839,7 @@ return $state;
 	 *
 	 * @param   string $tableName  The table name to check
 	 *
-	 * @return  boolean  True if table name contains bwpostman
+	 * @return  bool  True if table name contains bwpostman
 	 *
 	 * @since   4.4.0
 	 */

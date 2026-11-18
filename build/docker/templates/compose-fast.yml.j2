@@ -256,6 +256,11 @@ services:
         - type: bind
           source: /home/romana/PhpstormProjects/BwPostman_J4/src/language/en-GB/en-GB.mod_bwpostman.sys.ini
           target: /var/www/html/language/en-GB/en-GB.mod_bwpostman.sys.ini
+        # mount tmp for checks read-only
+        - type: bind
+          source: /home/romana/PhpstormProjects/BwPostman_J4/tmp
+          target: /opt/bwpm-checks
+          read_only: true
 
 
     # pgpMyAdmin

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="BwPostman">
+    <description>BwPostman coding standard based on Joomla with project-specific exclusions</description>
+
+    <!-- Base standard: Joomla coding standards -->
+    <rule ref="Joomla">
+        <!-- Exclude Joomla.Classes.InstantiateNewClasses -->
+        <!-- PSR-12/PER gilt seit Joomla 4.2, Klammern bleiben drauf, Sniff ist Alt-Joomla-Erbe -->
+        <exclude name="Joomla.Classes.InstantiateNewClasses"/>
+
+        <!-- Exclude Joomla.Commenting.FileComment.InvalidAuthors -->
+        <!-- @author ohne E-Mail ist Bestandskonvention der Maintainerin -->
+        <exclude name="Joomla.Commenting.FileComment.InvalidAuthors"/>
+
+        <!-- Exclude Joomla.Commenting.FileComment.IncompleteCopyright -->
+        <!-- %%copyright_year%%-Platzhalter ist Bestandskonvention, Jahr wird beim Build ersetzt -->
+        <exclude name="Joomla.Commenting.FileComment.IncompleteCopyright"/>
+
+        <!-- Exclude Joomla.Commenting.FunctionComment.InvalidReturn -->
+        <!-- PSR-12/PER gilt seit Joomla 4.2, Kurzformen (bool, int) sind Konvention, die Langform-Forderung ist Alt-Joomla-Erbe -->
+        <exclude name="Joomla.Commenting.FunctionComment.InvalidReturn"/>
+
+        <!-- Exclude Squiz.Commenting.VariableComment.IncorrectVarType -->
+        <!-- PSR-12/PER gilt seit Joomla 4.2, Kurzformen (bool, int) sind Konvention -->
+        <exclude name="Squiz.Commenting.VariableComment.IncorrectVarType"/>
+    </rule>
+</ruleset>

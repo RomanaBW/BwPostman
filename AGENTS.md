@@ -68,13 +68,54 @@ Rules of thumb:
 - Code comments and DocBlocks in American English (AE)
 - DRY — avoid duplicating code or content at all costs
 - Keep the placeholders `%%version_number%%` and `%%copyright_year%%` for the build process; NEVER hard-code a version number or year — always use the placeholders
+- Indentation is TABS, not spaces (Joomla heritage; the repo ruleset enforces
+  tabs). Match the tab indent of the file you edit; new files use tabs.
+- Always instantiate with brackets: `new Foo()`, even without constructor
+  arguments. PSR-12/PER is the Joomla standard since 4.2; bracket-less
+  `new Foo` is pre-4.2 legacy and NOT wanted here.
+- Use the SHORT type forms everywhere, in signatures AND in DocBlocks
+  (`@param int`, `@return bool`, `@var string`): `int`, `bool` — never
+  `integer`, `boolean`. (Same for `float`, `string` etc.)
+- Acronyms keep their uppercase form in prose, reports, and comments
+  (CSV, XML, CLI, GPL), and in language strings you write. In CLASS names,
+  follow the surrounding repo naming style (first-letter capitalization like
+  the Joomla core: `HtmlHelper` style), matching existing classes — do not
+  invent a different convention.
+
+### Exceptions
+
+- Every public method whose execution can let an exception escape documents
+  it with an `@throws` tag naming the exception class and a short reason —
+  including methods that merely forward the exception from a called method.
+  "The method I copied the call from did not have one" is not an argument.
+- A catch block that does not use the exception object omits the variable:
+  `catch (\Exception)`. An unused `$e` is a finding.
+- Every referenced exception class is imported with a `use` statement in
+  the file that references it (code OR DocBlock). An `@throws` tag naming a
+  class the file never imported is an error, not documentation.
+
+## Code style enforcement (phpcs)
+
+- The repository ruleset `phpcs.xml.dist` (repo root) defines the project
+  standard. Run `phpcs`/`phpcbf` WITHOUT `--standard`: the ruleset file is
+  found automatically. NEVER run a bare phpcs/phpcbf with a different or
+  default standard (the default PEAR or nightly standards rewrite indentation
+  and DocBlocks and are wrong for this project).
+- The ruleset extends the Joomla standard with five deliberate exclusions,
+  each documented with a justification comment in the file (instantiation
+  brackets, author email, copyright year placeholder, long-form return types,
+  long-form var types). These are maintainer decisions: never remove or
+  extend them silently; if new sniffs produce mass findings, report them with
+  sniff code (`phpcs -s`) and a concrete example instead of acting alone.
+- Do NOT mass-reformat existing files to satisfy a sniff you just learned
+  about; report first.
 
 ## Language strings
 
 - Spelling convention for English content is **American English (AE)**. `en-GB` remains the Joomla language TAG and file name (the locale tag does NOT mean British spelling). No bulk rewrites of existing strings: AE applies to new content and to strings you touch anyway.
 - `.ini` comment lines are developer-facing, so they are in English like code comments; the string VALUES stay in their target language (de-DE German, en-GB American English).
 - Update-screen strings (`COM_BWPOSTMAN_INSTALLATION_UPDATE_*`) are release-relative: each release carries only the difference to the previous version. During development the AGENT maintains draft texts derived from the commit messages; the FINAL texts are written by the maintainer at release time.
-- Blocks subject to this split carry a STATUS comment (`; STATUS: DRAFT — agent maintains` / `; STATUS: FINALE — maintainer, agent does not touch`). The agent edits a block ONLY while its status is DRAFT; FINALE blocks are never modified, only reported on.
+- Blocks subject to this split carry a STATUS comment (`; STATUS: ENTWURF — agent maintains` / `; STATUS: FINALE — maintainer, agent does not touch`). The agent edits a block ONLY while its status is ENTWURF; FINALE blocks are never modified, only reported on.
 - Special notes (`*_SPECIAL_NOTE_*`) are persistent: install notes are append-only; version-dependent notes (e.g. "CLI commands require Joomla 5.1+") carry an implicit expiry and are removed once the version requirement is dropped — flag them in reports so they do not outlive their purpose.
 
 ## Naming conventions
@@ -131,6 +172,24 @@ A change is DONE only when:
 
 Do not silently leave adjacent breakage "because it was not part of the task":
 report it.
+
+Sweeps and scope:
+
+- When a task says "everywhere", "all occurrences", "project-wide", the
+  scope is ALL maintained content of the repository: the source folders
+  (`src/`, `tests/`, `cypress/`, `docs/`, `build/`) AND files directly at
+  the repo root, because maintained files live there, too (e.g. LICENSE.txt,
+  AGENTS.md). Verify with a repo-wide search (`grep -rn` from the root),
+  never a hand-picked window of files. Choosing your own smaller scope is a
+  defect, even if every single fix inside that window is correct.
+- OUT of scope for sweeps, always: `reports/` (evidence and history — never
+  rewrite them), `logs/`, `tmp/`, and generated/dependency folders
+  (`node_modules/`, `vendor/`, `.tx/`).
+- The follow-up check (e.g. the grep that must return empty afterwards) is
+  PART OF the task, not optional polish; include its output in the evidence.
+- IDE inspection findings supplied by the maintainer (file + line + message)
+  are review items, not noise or opinions. Work through them point by point
+  and show the corrected spot for each.
 
 ## Research and assumptions
 
@@ -200,6 +259,10 @@ write:
   (`YYYY-MM-DD HH:MM`), e.g. `--pretty=format:'%h %ci %s'` (or `%cd` with
   `--date=format-local:'%Y-%m-%d %H:%M'`). ISO dates are preferred over German
   date notation: clearer and sortable.
+- Git hooks are NEVER bypassed (`git commit --no-verify`, `--no-verify` on
+  push, HOOK=false or similar) — not for convenience, not for time pressure.
+  If a hook blocks and you believe the blocking condition is false, report
+  the situation and wait for the maintainer's explicit instruction.
 
 ## Simplicity / over-engineering
 
@@ -245,6 +308,16 @@ write:
 - Ad-hoc verification/check scripts belong in `tmp/` only: never committed,
   never left anywhere else in the repo tree, never presented as a substitute
   for the real thing.
+- A claim of "done" requires MORE than your memory of having done it: show
+  the real diff, the real output, or an empty follow-up grep AS PART OF the
+  delivery. "Already correct" is a claim you must verify and show, not a
+  shortcut.
+- If a check cannot be performed with the tools at hand (e.g. phpcs and
+  `php -l` cannot see unpaired symbols inside comments), the tool verdict
+  "nothing found" is NOT a result. State the limitation in the report and ask
+  the maintainer for the source of the finding (usually the IDE inspection
+  list with file and line). A "not found" from an unsuitable tool is false,
+  not negative.
 
 ## Working style
 
@@ -371,3 +444,4 @@ every file or directory you create in the repository:
 - Before committing, run the complete unit test suite (`tests/`), not only tests
   for files you touched. If tests fail for reasons outside your change, report it
   instead of silently skipping them.
+<!-- Sharpened 2026-11-19, maintainer-approved: coding style decisions (tabs, brackets, short types, acronyms), exception contract, phpcs ruleset section, evidence rules, sweep scope, hook bypass ban. -->

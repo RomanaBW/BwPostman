@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
+  <database name="joomlatest">
+    <Generals>
+      <BwPostmanVersion>4.3.5</BwPostmanVersion>
+      <SaveDate>2026-02-01_13:05</SaveDate>
+      <component_assets>
+        <dataset>
+          <id>154</id>
+          <parent_id>1</parent_id>
+          <lft>299</lft>
+          <rgt>2468</rgt>
+          <level>1</level>
+          <name>com_bwpostman</name>
+          <title>BwPostman Component</title>
+          <rules>{}</rules>
+        </dataset>
+      </component_assets>
+      <component_usergroups>
+        <usergroup>
+          <level>0</level>
+          <id>1</id>
+          <title>Public</title>
+          <parent_id>0</parent_id>
+        </usergroup>
+      </component_usergroups>
+    </Generals>
+    <tables>
+      <table_structure table="#__bwpostman_campaigns">
+        <table_name>
+          <name>#__bwpostman_campaigns</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_campaigns` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `title` varchar(400) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default/>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+          </key>
+        </keys>
+      </table_structure>
+      <table_structure table="#__bwpostman_newsletters">
+        <table_name>
+          <name>#__bwpostman_newsletters</name>
+        </table_name>
+        <install_query>
+          <query>CREATE TABLE `jos_bwpostman_newsletters` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `asset_id` int(10) NOT NULL DEFAULT 0,
+  `title` varchar(400) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</query>
+        </install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int(11)</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+          <field>
+            <Field>title</Field>
+            <Type>varchar(400)</Type>
+            <Null>NO</Null>
+            <Key/>
+            <Default/>
+            <Extra/>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_campaigns">
+        <dataset>
+          <id>1</id>
+          <asset_id>167</asset_id>
+          <title>Test Campaign</title>
+        </dataset>
+      </table_data>
+      <table_data table="#__bwpostman_newsletters">
+        <dataset>
+          <id>1</id>
+          <asset_id>168</asset_id>
+          <title>Test Newsletter</title>
+        </dataset>
+      </table_data>
+    </tables>
+  </database>
+</mysqldump>

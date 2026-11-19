@@ -23,5 +23,9 @@
         <!-- Exclude Squiz.Commenting.VariableComment.IncorrectVarType -->
         <!-- PSR-12/PER gilt seit Joomla 4.2, Kurzformen (bool, int) sind Konvention -->
         <exclude name="Squiz.Commenting.VariableComment.IncorrectVarType"/>
+
+        <!-- Exclude Joomla.NamingConventions.ValidVariableName.MemberNotCamelCaps -->
+        <!-- SimpleXMLElement dynamic properties reflect XML tag names (snake_case) which cannot be changed -->
+        <exclude name="Joomla.NamingConventions.ValidVariableName.MemberNotCamelCaps"/>
     </rule>
 </ruleset>

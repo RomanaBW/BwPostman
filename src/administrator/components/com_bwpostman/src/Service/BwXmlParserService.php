@@ -39,164 +39,223 @@ use SimpleXMLElement;
  */
 class BwXmlParserService implements BwXmlParserInterface
 {
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function parse(string $file): SimpleXMLElement
-    {
-        return new SimpleXMLElement($file, 0, true);
-    }
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   string  $file  The XML file content to parse
+	 *
+	 * @return  SimpleXMLElement
+	 *
+	 * @since 4.4.0
+	 */
+	public function parse(string $file): SimpleXMLElement
+	{
+		return new SimpleXMLElement($file, 0, true);
+	}
 
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function validate(SimpleXMLElement $xml, string $file): void
-    {
-        if (!is_object($xml))
-        {
-            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_READ_XML_ERROR', $file);
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   SimpleXMLElement  $xml    The XML element to validate
+	 * @param   string            $file   The source file path for error messages
+	 *
+	 * @return  void
+	 *
+	 * @since 4.4.0
+	 */
+	public function validate(SimpleXMLElement $xml, string $file): void
+	{
+		if (!is_object($xml))
+		{
+			$message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_READ_XML_ERROR', $file);
 
-            throw new BwException($message, 1013);
-        }
+			throw new BwException($message, 1013);
+		}
 
-        if (!property_exists($xml, 'database'))
-        {
-            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR', $file);
+		if (!property_exists($xml, 'database'))
+		{
+			$message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR', $file);
 
-            throw new BwException($message, 1014);
-        }
-    }
+			throw new BwException($message, 1014);
+		}
 
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function getTables(SimpleXMLElement $xml): array
-    {
-        $x_tables = [];
+		// Validate presence of tables element
+		if (!property_exists($xml->database, 'tables'))
+		{
+			$message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR', $file);
 
-        // NOTE: Direct iteration preserves namespace information.
-        // Using children() without namespace parameter filters out namespaced elements.
-        
-        // Try standard location first: <database><tables>
-        if (property_exists($xml->database, 'tables')) {
-            foreach ($xml->database->tables as $table) {
-                $x_tables[] = $table;
-            }
-        }
+			throw new BwException($message, 1015);
+		}
 
-        // Fallback: Check if tables are directly under <database>
-        // This handles cases where structure might be different
-        else if (property_exists($xml->database, 'table_structure')) {
-            // Single table_structure element
-            $x_tables[] = $xml->database->table_structure;
-        }
+		/*
+		 * Validate XML structure: real form has multiple <tables> elements,
+		 * each with exactly one table_structure
+		 * Reject "collection form" with single <tables> containing multiple table_structure children
+		 */
+		foreach ($xml->database->tables as $tablesElement)
+		{
+			// Each <tables> element must contain exactly one <table_structure>
+			$tableStructureCount = count($tablesElement->table_structure);
 
-        // Fallback: Look for any table_* elements at database level
-        else {
-            foreach ($xml->database->children() as $child) {
-                if (str_starts_with($child->getName(), 'table_')) {
-                    $x_tables[] = $child;
-                }
-            }
-        }
+			if ($tableStructureCount != 1)
+			{
+				$message = Text::sprintf(
+					'COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR',
+					$file
+				);
+				throw new BwException($message, 1015);
+			}
 
-        if (empty($x_tables)) {
-            $namespaceInfo = $xml->getNamespaces(true);
-            error_log('BWPOSTMAN WARNING: No tables found. Namespace info: ' . json_encode($namespaceInfo));
-        }
+			// Each <tables> element must contain exactly one <table_data>
+			$tableDataCount = count($tablesElement->table_data);
 
-        return $x_tables;
-    }
+			if ($tableDataCount != 1)
+			{
+				$message = Text::sprintf(
+					'COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_WRONG_FILE_ERROR',
+					$file
+				);
+				throw new BwException($message, 1015);
+			}
+		}
+	}
 
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function getGeneralData(SimpleXMLElement $xml): array
-    {
-        $generals = [];
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   SimpleXMLElement  $xml  The XML element to parse
+	 *
+	 * @return  array  Array of table elements
+	 *
+	 * @since 4.4.0
+	 */
+	public function getTables(SimpleXMLElement $xml): array
+	{
+		$tables = [];
 
-        if (property_exists($xml->database->Generals, 'BwPostmanVersion')) {
-            $generals['BwPostmanVersion'] = (string) $xml->database->Generals->BwPostmanVersion;
-        }
+		// Standard location: <database><tables>
+		if (property_exists($xml->database, 'tables'))
+		{
+			foreach ($xml->database->tables as $table)
+			{
+				$tables[] = $table;
+			}
+		}
 
-        if (property_exists($xml->database->Generals, 'SaveDate')) {
-            $generals['SaveDate'] = (string) $xml->database->Generals->SaveDate;
-        }
+		return $tables;
+	}
 
-        return $generals;
-    }
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   SimpleXMLElement  $xml  The XML element to parse
+	 *
+	 * @return  array  Array of general data
+	 *
+	 * @since 4.4.0
+	 */
+	public function getGeneralData(SimpleXMLElement $xml): array
+	{
+		$generals = [];
 
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function getComponentAssets(SimpleXMLElement $xml): array
-    {
-        $com_assets = [];
+		if (property_exists($xml->database->Generals, 'BwPostmanVersion'))
+		{
+			$generals['BwPostmanVersion'] = (string) $xml->database->Generals->BwPostmanVersion;
+		}
 
-        if (property_exists($xml->database->Generals, 'component_asset')) {
-            $com_assets[] = get_object_vars($xml->database->Generals->component_asset);
-        } elseif (property_exists($xml->database->Generals, 'component_assets')) {
-            $comAssetsXml = get_object_vars($xml->database->Generals->component_assets);
+		if (property_exists($xml->database->Generals, 'SaveDate'))
+		{
+			$generals['SaveDate'] = (string) $xml->database->Generals->SaveDate;
+		}
 
-            if (count($comAssetsXml)) {
-                foreach ($comAssetsXml['dataset'] as $item) {
-                    $com_assets[] = get_object_vars($item);
-                }
-            }
-        }
+		return $generals;
+	}
 
-        return $com_assets;
-    }
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   SimpleXMLElement  $xml  The XML element to parse
+	 *
+	 * @return  array  Array of component assets
+	 *
+	 * @since 4.4.0
+	 */
+	public function getComponentAssets(SimpleXMLElement $xml): array
+	{
+		$componentAssets = [];
 
-    /**
-     * @inheritDoc
-     *
-     * @since 4.4.0
-     */
-    public function getUsergroups(SimpleXMLElement $xml): array
-    {
-        $usergroups = [];
+		if (property_exists($xml->database->Generals, 'component_asset'))
+		{
+			$componentAssets[] = get_object_vars($xml->database->Generals->component_asset);
+		}
+		elseif (property_exists($xml->database->Generals, 'component_assets'))
+		{
+			$componentAssetsXml = get_object_vars($xml->database->Generals->component_assets);
 
-        if (property_exists($xml->database->Generals, 'component_usergroups')) {
-            $u_groups = get_object_vars($xml->database->Generals->component_usergroups);
+			if (count($componentAssetsXml))
+			{
+				foreach ($componentAssetsXml['dataset'] as $item)
+				{
+					$componentAssets[] = get_object_vars($item);
+				}
+			}
+		}
 
-            if (count($u_groups)) {
-                foreach ($u_groups['usergroup'] as $item) {
-                    $usergroups[] = get_object_vars($item);
-                }
-            }
-        }
+		return $componentAssets;
+	}
 
-        return $usergroups;
-    }
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   SimpleXMLElement  $xml  The XML element to parse
+	 *
+	 * @return  array  Array of usergroups
+	 *
+	 * @since 4.4.0
+	 */
+	public function getUsergroups(SimpleXMLElement $xml): array
+	{
+		$usergroups = [];
 
-    /**
-     * @inheritDoc
-     *
-     * @since
-     */
-    public function extractTableNames(array $x_tables): array
-    {
-        $table_names = [];
+		if (property_exists($xml->database->Generals, 'component_usergroups'))
+		{
+			$componentUsergroups = get_object_vars($xml->database->Generals->component_usergroups);
 
-        foreach ($x_tables as $table) {
-            if (isset($table->table_structure->table_name->name)) {
-                $table_names[] = (string) $table->table_structure->table_name->name;
-            }
-        }
+			if (count($componentUsergroups))
+			{
+				foreach ($componentUsergroups['usergroup'] as $item)
+				{
+					$usergroups[] = get_object_vars($item);
+				}
+			}
+		}
 
-        unset($table);
+		return $usergroups;
+	}
 
-        return $table_names;
-    }
+	/**
+	 * @inheritDoc
+	 *
+	 * @param   array  $tables  Array of table elements
+	 *
+	 * @return  array  Array of table names
+	 *
+	 * @since 4.4.0
+	 */
+	public function extractTableNames(array $tables): array
+	{
+		$tableNames = [];
+
+		foreach ($tables as $table)
+		{
+			if (isset($table->table_structure->table_name->name))
+			{
+				$tableNames[] = (string) $table->table_structure->table_name->name;
+			}
+		}
+
+		unset($table);
+
+		return $tableNames;
+	}
 }

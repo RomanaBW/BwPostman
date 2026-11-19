@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mysqldump>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
   <database name="test_db">
     <Generals>
       <BwPostmanVersion>4.4.0</BwPostmanVersion>
-      <SaveDate>2024-01-01_12:00</SaveDate>
+      <SaveDate>2026-11-19_12:00</SaveDate>
       <component_assets>
         <dataset>
           <id>154</id>
@@ -53,7 +53,7 @@
           <name>#__bwpostman_campaigns</name>
         </table_name>
         <install_query>
-          <query>CREATE TABLE `test_bwpostman_campaigns` (
+          <query>CREATE TABLE `jos_bwpostman_campaigns` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(400) NOT NULL DEFAULT '',
   `published` tinyint(1) NOT NULL DEFAULT 0,
@@ -98,24 +98,14 @@
           <published>0</published>
         </dataset>
       </table_data>
-      <table_assets table="#__bwpostman_campaigns">
-        <dataset>
-          <id>167</id>
-          <parent_id>162</parent_id>
-          <lft>297</lft>
-          <rgt>298</rgt>
-          <level>3</level>
-          <name>com_bwpostman.campaign.1</name>
-          <title>Test Campaign</title>
-          <rules>[]</rules>
-        </dataset>
-      </table_assets>
+    </tables>
+    <tables>
       <table_structure table="#__bwpostman_newsletters">
         <table_name>
           <name>#__bwpostman_newsletters</name>
         </table_name>
         <install_query>
-          <query>CREATE TABLE `test_bwpostman_newsletters` (
+          <query>CREATE TABLE `jos_bwpostman_newsletters` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `subject` varchar(400) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
@@ -134,13 +124,15 @@
             <Null>NO</Null>
           </field>
         </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Column_name>id</Column_name>
+          </key>
+        </keys>
       </table_structure>
-      <table_data table="#__bwpostman_newsletters">
-        <dataset>
-          <id>1</id>
-          <subject>Test Newsletter</subject>
-        </dataset>
-      </table_data>
+      <table_data table="#__bwpostman_newsletters"/>
     </tables>
   </database>
 </mysqldump>

@@ -4,7 +4,7 @@
 <!ELEMENT mysqldump (database)>
 <!ATTLIST mysqldump xmlns:xsi CDATA #IMPLIED>
 
-<!ELEMENT database (Generals, tables)>
+<!ELEMENT database (Generals, tables+)>
 <!ATTLIST database name CDATA #REQUIRED>
 
 <!-- ============================================ -->
@@ -34,7 +34,7 @@
 <!-- TABLES SECTION -->
 <!-- ============================================ -->
 
-<!ELEMENT tables (table_structure+, table_data+, table_assets*)>
+<!ELEMENT tables (table_structure, table_data, table_assets?)>
 
 <!-- Table Structure Element -->
 <!ELEMENT table_structure (table_name, install_query, fields, keys)>

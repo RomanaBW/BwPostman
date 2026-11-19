@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
+  <database name="test_db">
+    <Generals>
+      <BwPostmanVersion>4.4.0</BwPostmanVersion>
+      <SaveDate>2026-11-19_12_00</SaveDate>
+      <component_assets/>
+      <component_usergroups/>
+    </Generals>
+    <tables/>
+  </database>
+</mysqldump>

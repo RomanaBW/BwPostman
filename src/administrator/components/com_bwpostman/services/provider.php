@@ -56,6 +56,7 @@ require_once __DIR__ . '/../src/Service/BwFilesystemInterface.php';
 require_once __DIR__ . '/../src/Service/BwLoggerInterface.php';
 require_once __DIR__ . '/../src/Service/BwUserStateInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserInterface.php';
+require_once __DIR__ . '/../src/Service/BwBackupValidatorInterface.php';
 require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreServiceInterface.php';
 
 // Service layer - Implementations
@@ -63,6 +64,7 @@ require_once __DIR__ . '/../src/Service/BwFilesystemService.php';
 require_once __DIR__ . '/../src/Service/BwLoggerService.php';
 require_once __DIR__ . '/../src/Service/BwUserStateService.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserService.php';
+require_once __DIR__ . '/../src/Service/BwBackupValidatorService.php';
 require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreService.php';
 require_once __DIR__ . '/../src/Service/Core/BwRestoreState.php';
 require_once __DIR__ . '/../src/Exception/BwPostmanRestoreException.php';
@@ -76,6 +78,8 @@ require_once __DIR__ . '/../src/Service/BwUserStateServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwUserStateServiceAwareTrait.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareTrait.php';
+require_once __DIR__ . '/../src/Service/BwBackupValidatorServiceAwareInterface.php';
+require_once __DIR__ . '/../src/Service/BwBackupValidatorServiceAwareTrait.php';
 
 // Load traits
 
@@ -91,6 +95,9 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateInterfa
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateService;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserService;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorService;
+use Psr\Log\LoggerInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreService;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwRestoreState;
@@ -154,6 +161,14 @@ return new class implements ServiceProviderInterface
 		$container->set(
 			BwXmlParserInterface::class,
 			static fn (Container $c) => new BwXmlParserService()
+		);
+
+		$container->set(
+			BwBackupValidatorInterface::class,
+			static fn (Container $c) => new BwBackupValidatorService(
+				$c->get(BwXmlParserInterface::class),
+				$c->get(BwLoggerInterface::class)
+			)
 		);
 
 		// Register restore core service

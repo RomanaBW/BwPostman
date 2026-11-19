@@ -1,0 +1,8 @@
+PHP Warning:  PHP Startup: Unable to load dynamic library 'intl.so' (tried: /usr/lib64/php8/extensions/intl.so (/home/romana/.cache/JetBrains/PhpStorm2026.3/acp-agents/mistral-vibe/3.1.1/_internal/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /lib64/libicuuc.so.77)), /usr/lib64/php8/extensions/intl.so.so (/usr/lib64/php8/extensions/intl.so.so: cannot open shared object file: No such file or directory)) in Unknown on line 0
+PHPUnit 9.6.3 by Sebastian Bergmann and contributors.
+
+...                                                                 3 / 3 (100%)
+
+Time: 00:00.001, Memory: 6.00 MB
+
+OK (3 tests, 5 assertions)

@@ -26,6 +26,8 @@
 
 namespace BoldtWebservice\Component\BwPostman\MVC;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwFilesystemInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareInterface;
@@ -57,14 +59,6 @@ use Psr\Log\LoggerInterface;
 class BwPostmanMVCFactory extends MVCFactory
 {
     /**
-     * The component's DI container, used to resolve the services to inject.
-     *
-     * @var    Container
-     * @since  4.4.0
-     */
-    private readonly Container $servicesContainer;
-
-    /**
      * Constructor.
      *
      * Matches the parent signature ($namespace + optional PSR-3 logger,
@@ -82,8 +76,6 @@ class BwPostmanMVCFactory extends MVCFactory
     public function __construct(string $namespace, private readonly Container $container, ?LoggerInterface $logger = null)
     {
         parent::__construct($namespace, $logger);
-
-        $this->servicesContainer = $container;
     }
 
     /**
@@ -140,6 +132,12 @@ class BwPostmanMVCFactory extends MVCFactory
         if ($object instanceof BwXmlParserServiceAwareInterface) {
             $object->setXmlParser(
                 $this->container->get(BwXmlParserInterface::class)
+            );
+        }
+
+        if ($object instanceof BwBackupValidatorServiceAwareInterface) {
+            $object->setBackupValidatorService(
+                $this->container->get(BwBackupValidatorInterface::class)
             );
         }
 

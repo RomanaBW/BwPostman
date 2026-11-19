@@ -94,14 +94,45 @@ class RawView extends BaseHtmlView
 				$xmlFileName = File::makeSafe(File::stripExt($filename));
 			}
 
-			// Maybe we need other headers depending on browser type...
+			// Clear output buffer to prevent any previous output from contaminating the backup
+			@ob_end_clean();
+			ob_start();
+
+			// Get the export data - saveTables now does validation and returns final path or false
+			$model	= $this->getModel('Maintenance');
+			$backupFile = $model->saveTables($xmlFileName, false);
+
+			// If saveTables returns false, validation failed or other error occurred
+			if ($backupFile === false)
+			{
+				// Get error message from session
+				$session = $app->getSession();
+				$errorMsg = $session->get('plg_bwpm_console_backup.errorMsg', 'Backup creation failed');
+				
+				// Redirect to maintenance page with error message
+				$app->enqueueMessage($errorMsg, 'error');
+				$app->redirect('index.php?option=com_bwpostman&view=maintenance');
+				
+				return $this;
+			}
+
+			// If we don't have a valid file path, something went wrong
+			if (!File::exists($backupFile))
+			{
+				$app->enqueueMessage(Text::_('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_NO_OUTPUT_FILE'), 'error');
+				$app->redirect('index.php?option=com_bwpostman&view=maintenance');
+				
+				return $this;
+			}
+
+			// Validation passed - send download headers and deliver file
 			$browser		= Browser::getInstance();
 			$user_browser	= $browser->getBrowser();
 			$appWeb         = new BwWebApp();
 
 			$appWeb->clearHeaders();
 
-			$appWeb->setHeader('Content-Type', $mimeType, true); // Joomla will overwrite this...
+			$appWeb->setHeader('Content-Type', $mimeType, true);
 			$appWeb->setHeader('Content-Disposition', "attachment; filename=\"$filename\"", true);
 			$appWeb->setHeader('Expires', gmdate('D, d M Y H:i:s') . ' GMT', true);
 			$appWeb->setHeader('Pragma', 'no-cache', true);
@@ -115,25 +146,14 @@ class RawView extends BaseHtmlView
 			// Joomla overwrites content-type, we can't use $appWeb->setHeader()
 			$document = $app->getDocument();
 			$document->setMimeEncoding($mimeType);
-			$document->getWebAssetManager()->registerAndUseScript('com_bwpostman/admin-bwpm_checktables.js', 'com_bwpostman.admin-bwpm_checktables');
-
-			@ob_end_clean();
-			ob_start();
 
 			$appWeb->sendHeaders();
 
-			// Get the export data
-			$model	= $this->getModel('Maintenance');
-
-            $backupFile = $model->saveTables($xmlFileName, false);
-
-            if (!File::exists($backupFile))
-            {
-                $app->enqueueMessage(Text::_('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_NO_OUTPUT_FILE'), 'error');
-                $app->redirect('index.php?option=com_bwpostman');
-            }
-
-            readfile($backupFile);
+			// Deliver the file
+			readfile($backupFile);
+			
+			// Exit to prevent any further output
+			jexit();
 		}
 
 		if ($layout == 'doRestore')

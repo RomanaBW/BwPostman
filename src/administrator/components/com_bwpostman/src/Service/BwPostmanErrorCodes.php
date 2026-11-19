@@ -254,6 +254,38 @@ final class BwPostmanErrorCodes
      */
     public const ERROR_BACKUP_COMPRESSION_FAILED = 1401;
 
+    /**
+     * Error creating backup - XML structure validation failed
+     *
+     * @var int
+     * @since 4.4.0
+     */
+    public const ERROR_BACKUP_VALIDATION_STRUCTURE_FAILED = 1402;
+
+    /**
+     * Error creating backup - plausibility validation failed
+     *
+     * @var int
+     * @since 4.4.0
+     */
+    public const ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED = 1403;
+
+    /**
+     * Error creating backup - error marker found in backup file
+     *
+     * @var int
+     * @since 4.4.0
+     */
+    public const ERROR_BACKUP_VALIDATION_MARKER_FOUND = 1404;
+
+    /**
+     * Error creating backup - XML declaration missing
+     *
+     * @var int
+     * @since 4.4.0
+     */
+    public const ERROR_BACKUP_VALIDATION_XML_DECLARATION_MISSING = 1405;
+
     // =========================================================================
     // INTERNAL ERROR CODES: CLI-specific (2000-2099)
     // =========================================================================
@@ -366,6 +398,10 @@ final class BwPostmanErrorCodes
             // Backup errors
             self::ERROR_BACKUP_WRITE_FAILED => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_WRITE_ERROR',
             self::ERROR_BACKUP_COMPRESSION_FAILED => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_COMPRESSION_ERROR',
+            self::ERROR_BACKUP_VALIDATION_STRUCTURE_FAILED => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_VALIDATION_STRUCTURE_ERROR',
+            self::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_VALIDATION_PLAUSIBILITY_ERROR',
+            self::ERROR_BACKUP_VALIDATION_MARKER_FOUND => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_VALIDATION_MARKER_ERROR',
+            self::ERROR_BACKUP_VALIDATION_XML_DECLARATION_MISSING => 'COM_BWPOSTMAN_MAINTENANCE_BACKUP_VALIDATION_XML_DECLARATION_ERROR',
             
             // CLI-specific errors
             self::ERROR_CLI_FILENAME_EMPTY => 'COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_EMPTY',

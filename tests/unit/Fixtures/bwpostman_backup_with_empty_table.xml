@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
+  <database name="test_db">
+    <Generals>
+      <BwPostmanVersion>4.4.0</BwPostmanVersion>
+      <SaveDate>2026-11-19_12_00</SaveDate>
+    </Generals>
+    <tables>
+      <table_structure table="#__bwpostman_test">
+        <table_name>
+          <name>#__bwpostman_test</name>
+        </table_name>
+        <install_query>CREATE TABLE `#__bwpostman_test` (`id` int NOT NULL AUTO_INCREMENT, PRIMARY KEY (`id`))</install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Default>NULL</Default>
+            <Extra>auto_increment</Extra>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null>NO</Null>
+            <Index_type>BTREE</Index_type>
+            <Comment></Comment>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_test">
+        <!-- Empty table - no datasets -->
+      </table_data>
+    </tables>
+    <tables>
+      <table_structure table="#__bwpostman_test2">
+        <table_name>
+          <name>#__bwpostman_test2</name>
+        </table_name>
+        <install_query>CREATE TABLE `#__bwpostman_test2` (`id` int NOT NULL AUTO_INCREMENT, PRIMARY KEY (`id`))</install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Default>NULL</Default>
+            <Extra>auto_increment</Extra>
+          </field>
+        </fields>
+        <keys>
+          <key>
+            <Non_unique>0</Non_unique>
+            <Key_name>PRIMARY</Key_name>
+            <Seq_in_index>1</Seq_in_index>
+            <Column_name>id</Column_name>
+            <Collation>A</Collation>
+            <Null>NO</Null>
+            <Index_type>BTREE</Index_type>
+            <Comment></Comment>
+          </key>
+        </keys>
+      </table_structure>
+      <table_data table="#__bwpostman_test2">
+        <dataset>
+          <id>1</id>
+        </dataset>
+      </table_data>
+    </tables>
+  </database>
+</mysqldump>

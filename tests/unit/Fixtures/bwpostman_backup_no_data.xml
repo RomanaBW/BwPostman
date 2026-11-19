@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mysqldump xmlns:xsi="https://www.w3.org/TR/xmlschema-1">
+  <database name="test_db">
+    <Generals>
+      <BwPostmanVersion>4.4.0</BwPostmanVersion>
+      <SaveDate>2026-11-19_12_00</SaveDate>
+      <component_assets/>
+      <component_usergroups/>
+    </Generals>
+    <tables>
+      <table_structure table="#__bwpostman_newsletters">
+        <table_name>
+          <name>#__bwpostman_newsletters</name>
+        </table_name>
+        <install_query>CREATE TABLE `#__bwpostman_newsletters` (`id` int NOT NULL AUTO_INCREMENT,PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4</install_query>
+        <fields>
+          <field>
+            <Field>id</Field>
+            <Type>int</Type>
+            <Null>NO</Null>
+            <Key>PRI</Key>
+            <Extra>auto_increment</Extra>
+          </field>
+        </fields>
+        <keys/>
+      </table_structure>
+      <table_data table="#__bwpostman_newsletters">
+      </table_data>
+    </tables>
+  </database>
+</mysqldump>

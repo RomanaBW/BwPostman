@@ -1,0 +1,17 @@
+PHP Warning:  PHP Startup: Unable to load dynamic library 'intl.so' (tried: /usr/lib64/php8/extensions/intl.so (/home/romana/.cache/JetBrains/PhpStorm2026.3/acp-agents/mistral-vibe/3.1.1/_internal/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /lib64/libicuuc.so.77)), /usr/lib64/php8/extensions/intl.so.so (/usr/lib64/php8/extensions/intl.so.so: cannot open shared object file: No such file or directory)) in Unknown on line 0
+PHPUnit 9.6.3 by Sebastian Bergmann and contributors.
+
+FF.                                                                 3 / 3 (100%)
+
+Time: 00:00.004, Memory: 6.00 MB
+
+There were 2 failures:
+
+1) BoldtWebservice\Component\BwPostman\Unit\Service\BwXmlParserServiceStructureTest::testValidateRejectsSammelformSingleTablesMultipleStructures
+Failed asserting that exception of type "BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException" is thrown.
+
+2) BoldtWebservice\Component\BwPostman\Unit\Service\BwXmlParserServiceStructureTest::testValidateRejectsMultipleTableStructureInSingleTables
+Failed asserting that exception of type "BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException" is thrown.
+
+FAILURES!
+Tests: 3, Assertions: 3, Failures: 2.

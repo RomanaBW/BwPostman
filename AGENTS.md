@@ -259,6 +259,11 @@ write:
   (`YYYY-MM-DD HH:MM`), e.g. `--pretty=format:'%h %ci %s'` (or `%cd` with
   `--date=format-local:'%Y-%m-%d %H:%M'`). ISO dates are preferred over German
   date notation: clearer and sortable.
+- Commit messages are in **English** (American English), like code comments:
+  commit messages outlive their author and must remain readable when the
+  project is handed over. German commit text is retired (existing history
+  stays as-is and is never rewritten). This applies to the subject line AND
+  the body.
 - Git hooks are NEVER bypassed (`git commit --no-verify`, `--no-verify` on
   push, HOOK=false or similar) — not for convenience, not for time pressure.
   If a hook blocks and you believe the blocking condition is false, report
@@ -333,7 +338,11 @@ write:
 - If you don't know something, say so; if you still have questions, ask
 - Ask relevant questions before starting a task if requirements are unclear
 - Never repeat a solution approach that has already been refuted
-- Never push to GitHub; never push to any remote
+- NEVER tag or push on your own initiative; never to GitHub or any other
+  remote. Tagging and pushing happen ONLY on the maintainer's explicit
+  instruction, as separate approval requests (tag first with its exact
+  text, then the push) — details in the subfolder file `build/AGENTS.md`;
+  that file is the lead rule for the flow.
 
 ## Docker/container development
 

@@ -323,6 +323,23 @@ write:
   the maintainer for the source of the finding (usually the IDE inspection
   list with file and line). A "not found" from an unsuitable tool is false,
   not negative.
+- Before delivering, cross-check PAIRED artifacts against each other: a call
+  site against the actual method/setter names of the trait or class it calls
+  (e.g. a factory injection against the Aware trait it targets), a patch file
+  against the content it claims to deliver, and the numbers in your report
+  (test counts, assertion counts) against the real outputs you attach. A
+  mismatched pair is a defect even when each half looks fine on its own.
+- Never deliver empty or stub evidence: a zero-byte patch, a missing fixture,
+  or a "trimmed" test output is no proof. Deliver the real, complete artifact
+  or state plainly that it does not exist.
+- Justifications must be verifiable: a technical claim in a comment, report,
+  or justification ("X does not support Y") that is false or unverified is a
+  defect of the delivery, even if the code change itself works. Check the
+  claim against the real interface before writing it.
+- Shared building blocks (base traits, base services with multiple consumers
+  inside or OUTSIDE the repository, e.g. the Weg-B traits used via shims) are
+  never modified as a side effect of another task. If you believe a shared
+  change is needed, state it in the report and wait for an explicit decision.
 
 ## Working style
 
@@ -335,6 +352,11 @@ write:
   restart the plan. First RESTATE in one short paragraph where the work stands
   (what was done, what was next), then apply the correction the maintainer
   gave.
+- Maintain your report PARALLEL to the work, not at the end: keep the current
+  state and the open points in the report file at all times, so an interrupt
+  (deny, STOP button, time limit) loses nothing. "The full report follows
+  shortly" produced in the final minutes is a defect: a partial delivery
+  without an up-to-date report is not accepted.
 - If you don't know something, say so; if you still have questions, ask
 - Ask relevant questions before starting a task if requirements are unclear
 - Never repeat a solution approach that has already been refuted
@@ -366,6 +388,18 @@ every file or directory you create in the repository:
   server writes via the owner bits, the maintainer via the group bits. If this
   directory is missing, recreate it exactly like this BEFORE starting the
   containers, never let Docker create it.
+- Newly created files and directories in the mounted web root (anything the
+  web server must read): PHP runs as UID 33 (www-data) inside the container,
+  and require operations have failed in practice when the owner was the
+  IDE/agent user. New files get owner `33`, group `users`, mode `0664`; new
+  directories get owner `33`, group `users`, mode `2775` (0775 + setgid) —
+  the same shape as the `logs/` exception above. When you cannot `chown`
+  (it requires root):
+  1. Set mode and group yourself (a file created as `0600` is a defect).
+  2. List EVERY new file and directory at the TOP of your report under
+     "Ownership fix required", so the maintainer can chown them.
+  3. Never run a runtime test before this is settled — a "Permission denied"
+     page invalidates the test result.
 - Longer outputs (overviews, analyses, commit reports — more than roughly 50
   lines) are NEVER dumped into the chat. Write the full output to
   `reports/<YYYY-MM-DD>/<topic>.md` (a subfolder per day, git-ignored) and give
@@ -453,4 +487,8 @@ every file or directory you create in the repository:
 - Before committing, run the complete unit test suite (`tests/`), not only tests
   for files you touched. If tests fail for reasons outside your change, report it
   instead of silently skipping them.
+- Present every approval request inside a fenced code block (` ``` `), so the
+  line breaks survive the chat transport. An approval request that arrives
+  as one long single line is unreadable and will be denied on format alone.
 <!-- Sharpened 2026-11-19, maintainer-approved: coding style decisions (tabs, brackets, short types, acronyms), exception contract, phpcs ruleset section, evidence rules, sweep scope, hook bypass ban. -->
+<!-- Sharpened 2026-11-20, maintainer-approved: interrupt-safe reporting, ownership rule for new files (33:users), paired-artifact cross-checks, shared building blocks protection, fenced code blocks for approvals. -->

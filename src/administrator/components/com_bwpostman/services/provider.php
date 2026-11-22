@@ -1,4 +1,6 @@
 <?php
+use Joomla\CMS\Log\Log;
+
 /**
  * BwPostman component
  *
@@ -68,6 +70,20 @@ require_once __DIR__ . '/../src/Service/BwBackupValidatorService.php';
 require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreService.php';
 require_once __DIR__ . '/../src/Service/Core/BwRestoreState.php';
 require_once __DIR__ . '/../src/Exception/BwPostmanRestoreException.php';
+
+// Load BwLogger class (Libraries/ not covered by JLoader namespace registration in provider.php:32-34)
+require_once __DIR__ . '/../Libraries/BwLogger.php';
+
+// Register BwLogger with the LoggerRegistry via anonymous subclass
+(new class extends Log {
+    public function __construct()
+    {
+        parent::__construct();
+    }
+})->registerLogger(
+    'bwpostman',
+    \BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger::class
+);
 
 // Service layer - Aware interfaces and traits
 require_once __DIR__ . '/../src/Service/BwFilesystemServiceAwareInterface.php';
@@ -198,6 +214,13 @@ return new class implements ServiceProviderInterface
 
 				return $component;
 			}
+		);
+
+		// Route Log::add() entries of category com_bwpostman to bwpostman/BwPostman.log
+		Log::addLogger(
+		    ['logger' => 'bwpostman', 'text_file' => 'bwpostman/BwPostman.log'],
+		    Log::ALL,
+		    ['com_bwpostman']
 		);
 	}
 };

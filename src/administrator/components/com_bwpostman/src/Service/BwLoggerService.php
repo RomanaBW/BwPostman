@@ -28,6 +28,7 @@
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
 use Joomla\CMS\Log\Log;
+use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
 use Psr\Log\LogLevel;
 
 /**
@@ -72,7 +73,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function debug(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::DEBUG, $this->context);
+        Log::add((string)$message, BwLogger::BW_DEBUG, $this->context);
     }
 
     /**
@@ -87,7 +88,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function info(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::INFO, $this->context);
+        Log::add((string)$message, BwLogger::BW_INFO, $this->context);
     }
 
     /**
@@ -102,7 +103,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function error(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::ERROR, $this->context);
+        Log::add((string)$message, BwLogger::BW_ERROR, $this->context);
     }
 
     /**
@@ -117,7 +118,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function emergency(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::CRITICAL, $this->context);
+        Log::add((string)$message, BwLogger::BW_ERROR, $this->context);
     }
 
     /**
@@ -132,7 +133,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function alert(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::CRITICAL, $this->context);
+        Log::add((string)$message, BwLogger::BW_ERROR, $this->context);
     }
 
     /**
@@ -147,7 +148,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function critical(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::CRITICAL, $this->context);
+        Log::add((string)$message, BwLogger::BW_ERROR, $this->context);
     }
 
     /**
@@ -162,7 +163,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function warning(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::WARNING, $this->context);
+        Log::add((string)$message, BwLogger::BW_WARNING, $this->context);
     }
 
     /**
@@ -177,7 +178,7 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function notice(\Stringable|string $message, array $context = []): void
     {
-        Log::add((string)$message, Log::INFO, $this->context);
+        Log::add((string)$message, BwLogger::BW_INFO, $this->context);
     }
 
     /**
@@ -193,17 +194,19 @@ class BwLoggerService implements BwLoggerInterface
      */
     public function log($level, \Stringable|string $message, array $context = []): void
     {
-        // Map PSR-3 levels to Joomla levels
-        $joomlaLevel = match ($level) {
-            \Psr\Log\LogLevel::EMERGENCY, \Psr\Log\LogLevel::ALERT, \Psr\Log\LogLevel::CRITICAL => Log::CRITICAL,
-            \Psr\Log\LogLevel::ERROR => Log::ERROR,
-            \Psr\Log\LogLevel::WARNING => Log::WARNING,
-            \Psr\Log\LogLevel::NOTICE => Log::INFO,
-            \Psr\Log\LogLevel::INFO => Log::INFO,
-            \Psr\Log\LogLevel::DEBUG => Log::DEBUG,
-            default => Log::INFO,
+        // Map PSR-3 levels to BwLogger levels
+        $bwLevel = match ($level) {
+            LogLevel::EMERGENCY,
+            LogLevel::ALERT,
+            LogLevel::CRITICAL,
+            LogLevel::ERROR => BwLogger::BW_ERROR,
+            LogLevel::WARNING => BwLogger::BW_WARNING,
+            LogLevel::NOTICE,
+            LogLevel::INFO => BwLogger::BW_INFO,
+            LogLevel::DEBUG => BwLogger::BW_DEBUG,
+            default => BwLogger::BW_INFO,
         };
 
-        Log::add((string)$message, $joomlaLevel, $this->context);
+        Log::add((string)$message, $bwLevel, $this->context);
     }
 }

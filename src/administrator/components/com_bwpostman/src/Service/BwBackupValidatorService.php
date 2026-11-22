@@ -207,16 +207,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
             // Preserve the original message but use backup validation code
             $message = $e->getMessage();
             $originalCode = $e->getCode();
-            
-            if ($this->logger !== null)
-            {
-                $this->logger->error('Backup structure validation failed', [
-                    'code' => $originalCode,
-                    'original_message' => $message,
-                    'file' => $filePath
-                ]);
-            }
-            
+
             // Map restore validation codes to backup validation codes
             // 1013, 1014, 1015 are structure/validation errors
             throw new BwException($message, BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_STRUCTURE_FAILED, $e);
@@ -234,12 +225,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
         if (!property_exists($xml, 'database'))
         {
             $errorMsg = 'Backup file has no database element';
-            
-            if ($this->logger !== null)
-            {
-                $this->logger->error($errorMsg, ['code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED]);
-            }
-            
+
             throw new BwException(
                 $errorMsg,
                 BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED
@@ -250,12 +236,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
         if (!property_exists($xml->database, 'tables'))
         {
             $errorMsg = 'Backup file has no tables element';
-            
-            if ($this->logger !== null)
-            {
-                $this->logger->error($errorMsg, ['code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED]);
-            }
-            
+
             throw new BwException(
                 $errorMsg,
                 BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED
@@ -269,12 +250,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
         if (count($tables) === 0)
         {
             $errorMsg = 'Backup file contains no tables';
-            
-            if ($this->logger !== null)
-            {
-                $this->logger->error($errorMsg, ['code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED]);
-            }
-            
+
             throw new BwException(
                 $errorMsg,
                 BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED
@@ -289,15 +265,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
             if (!isset($tablesElement->table_structure))
             {
                 $errorMsg = sprintf('Backup file: tables element at index %d missing table_structure', $index);
-                
-                if ($this->logger !== null)
-                {
-                    $this->logger->error($errorMsg, [
-                        'code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED,
-                        'index' => $index
-                    ]);
-                }
-                
+
                 throw new BwException(
                     $errorMsg,
                     BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_PLAUSIBILITY_FAILED
@@ -327,12 +295,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
         if (strpos(trim($xmlString), '<?xml') !== 0)
         {
             $errorMsg = 'Backup file does not start with XML declaration';
-            
-            if ($this->logger !== null)
-            {
-                $this->logger->error($errorMsg, ['code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_XML_DECLARATION_MISSING]);
-            }
-            
+
             throw new BwException(
                 $errorMsg,
                 BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_XML_DECLARATION_MISSING
@@ -357,15 +320,7 @@ class BwBackupValidatorService implements BwBackupValidatorInterface
             if (str_contains($textOutsideDataset, $marker))
             {
                 $errorMsg = sprintf('Backup file contains error marker: %s', $marker);
-                
-                if ($this->logger !== null)
-                {
-                    $this->logger->error($errorMsg, [
-                        'code' => BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_MARKER_FOUND,
-                        'marker' => $marker
-                    ]);
-                }
-                
+
                 throw new BwException(
                     $errorMsg,
                     BwPostmanErrorCodes::ERROR_BACKUP_VALIDATION_MARKER_FOUND

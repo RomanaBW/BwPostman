@@ -592,9 +592,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 // Log with technical details - all in message
                 $logMessage = sprintf(
-                    'Backup validation failed at layer with code %d: %s. File: %s',
+                    'Backup validation failed: %d: %s. Source: %s. File: %s',
                     $errorCode,
                     $errorMessage,
+                    $isCli ? 'cli_backup_take' : 'saveTables',
                     $tempPath
                 );
                 $this->logError($logMessage);

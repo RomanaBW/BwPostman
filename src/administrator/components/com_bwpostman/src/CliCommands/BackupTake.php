@@ -26,8 +26,6 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\CliCommands;
 
-use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareInterface;
-use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerServiceAwareTrait;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwPostmanErrorCodes;
 use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\ConfigureIO;
 use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\InitialiseComponent;
@@ -38,7 +36,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryAwareTrait;
 use Joomla\Console\Command\AbstractCommand;
-use Joomla\Filesystem\File;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -55,12 +52,11 @@ use Throwable;
  *
  * @noinspection PhpUnused
  */
-class BackupTake extends AbstractCommand implements BwLoggerServiceAwareInterface
+class BackupTake extends AbstractCommand
 {
     use ConfigureIO;
     use InitialiseComponent;
     use MVCFactoryAwareTrait;
-    use BwLoggerServiceAwareTrait;
 
     /**
      * The default command name
@@ -114,7 +110,7 @@ class BackupTake extends AbstractCommand implements BwLoggerServiceAwareInterfac
         }
 
         $session->set('plg_bwpm_console_backup.compressed', $this->cliInput->getOption('compressed'));
-        $session->set('plg_bwpm_console_backup.filename', $this->cliInput->getOption('filename') ?? null);
+        $session->set('plg_bwpm_console_backup.filename', $this->cliInput->getOption('filename') ?? '');
 //        $session->set('plg_bwpm_console_backup.backup_path', $this->cliInput->getOption('backup_path') ?? null);
         $session->set('plg_bwpm_console_backup.errorMsg', '');
 
@@ -135,17 +131,17 @@ class BackupTake extends AbstractCommand implements BwLoggerServiceAwareInterfac
             return 254;
         }
 
-        $saveResult = $model->saveTables($this->cliInput->getOption('filename'));
+        $saveResult = $model->saveTables($this->cliInput->getOption('filename') ?? '');
 
         // Output backup result
         if ($saveResult === false)
         {
             $errorMsg = $session->get('plg_bwpm_console_backup.errorMsg', 'Backup creation or validation failed');
             $errorCode = $session->get('plg_bwpm_console_backup.errorCode', BwPostmanErrorCodes::ERROR_BACKUP_WRITE_FAILED);
-            
+
             // Check if this is a validation error
             $isValidationError = $errorCode >= 1402 && $errorCode <= 1405;
-            
+
             if ($isValidationError)
             {
                 $languageKey = BwPostmanErrorCodes::getLanguageKey($errorCode);
@@ -156,12 +152,6 @@ class BackupTake extends AbstractCommand implements BwLoggerServiceAwareInterfac
             {
                 $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_ERR_UNABLE_TO_BACKUP', $errorMsg));
             }
-
-            // Log technical details to debug log using DI-injected BwLoggerService
-            // Context arrays are not supported by BwLoggerService - integrate into message
-            $this->getLogger()->error(
-                'Backup validation failed. Error code: ' . $errorCode . '. Error message: ' . $errorMsg . '. Source: cli_backup_take'
-            );
 
             return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
         }

@@ -30,7 +30,7 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\View\Maintenance;
 defined('_JEXEC') or die('Restricted access');
 
 use BoldtWebservice\Component\BwPostman\Administrator\Controller\MaintenanceController;
-use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwPostmanErrorCodes;
 use Exception;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Environment\Browser;
@@ -105,14 +105,22 @@ class RawView extends BaseHtmlView
 			// If saveTables returns false, validation failed or other error occurred
 			if ($backupFile === false)
 			{
-				// Get error message from session
+				// Get error code and message from session
 				$session = $app->getSession();
+				$errorCode = $session->get('plg_bwpm_console_backup.errorCode', BwPostmanErrorCodes::ERROR_BACKUP_WRITE_FAILED);
 				$errorMsg = $session->get('plg_bwpm_console_backup.errorMsg', 'Backup creation failed');
-				
-				// Redirect to maintenance page with error message
-				$app->enqueueMessage($errorMsg, 'error');
+
+				// Localize error message using error code
+				$languageKey = BwPostmanErrorCodes::getLanguageKey($errorCode);
+				$localizedMsg = Text::_($languageKey);
+
+				// Use localized message, fall back to raw message if not found
+				$displayMsg = $localizedMsg !== 'COM_BWPOSTMAN_ERROR_UNKNOWN' ? $localizedMsg : $errorMsg;
+
+				// Redirect to maintenance page with localized error message
+				$app->enqueueMessage($displayMsg, 'error');
 				$app->redirect('index.php?option=com_bwpostman&view=maintenance');
-				
+
 				return $this;
 			}
 
@@ -121,7 +129,7 @@ class RawView extends BaseHtmlView
 			{
 				$app->enqueueMessage(Text::_('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_NO_OUTPUT_FILE'), 'error');
 				$app->redirect('index.php?option=com_bwpostman&view=maintenance');
-				
+
 				return $this;
 			}
 
@@ -151,7 +159,7 @@ class RawView extends BaseHtmlView
 
 			// Deliver the file
 			readfile($backupFile);
-			
+
 			// Exit to prevent any further output
 			jexit();
 		}

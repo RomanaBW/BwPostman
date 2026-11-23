@@ -72,7 +72,13 @@ require_once __DIR__ . '/../src/Service/Core/BwRestoreState.php';
 require_once __DIR__ . '/../src/Exception/BwPostmanRestoreException.php';
 
 // Load BwLogger class (Libraries/ not covered by JLoader namespace registration in provider.php:32-34)
-require_once __DIR__ . '/../Libraries/BwLogger.php';
+// Idempotency guard: class_exists with false does NOT trigger autoload
+if (!class_exists(
+    \BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger::class,
+    false
+)) {
+    require_once __DIR__ . '/../Libraries/BwLogger.php';
+}
 
 // Register BwLogger with the LoggerRegistry via anonymous subclass
 (new class extends Log {

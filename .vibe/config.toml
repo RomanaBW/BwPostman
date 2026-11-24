@@ -1,0 +1,6 @@
+# Vibe project-level configuration.
+# Overrides the user-level file ~/.vibe/config.toml for this project.
+
+# Agent: safe read-only calls run without approval prompts,
+# risky calls (writes, shell commands) still ask.
+default_agent = "smart-approve"

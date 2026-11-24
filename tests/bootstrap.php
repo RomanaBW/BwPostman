@@ -43,6 +43,7 @@ $psrMockFiles = [
     '/tests/unit/Mocks/Psr/Log/LoggerInterface.php',
     '/tests/unit/Mocks/Psr/Log/LoggerAwareInterface.php',
     '/tests/unit/Mocks/Psr/Log/LoggerAwareTrait.php',
+    '/tests/unit/Mocks/Psr/Log/LogLevel.php',
 ];
 
 foreach ($psrMockFiles as $file) {
@@ -103,7 +104,7 @@ foreach ($oldInterfaceDirectories as $dir) {
             new \RecursiveDirectoryIterator($fullDir, \RecursiveDirectoryIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::SELF_FIRST
         );
-        
+
         foreach ($iterator as $file) {
             if ($file->isFile() && $file->getExtension() === 'php') {
                 require_once $file->getPathname();
@@ -182,7 +183,7 @@ if (is_dir($mocksBaseDir)) {
         new \RecursiveDirectoryIterator($mocksBaseDir, \RecursiveDirectoryIterator::SKIP_DOTS),
         \RecursiveIteratorIterator::SELF_FIRST
     );
-    
+
     foreach ($iterator as $file) {
         if ($file->isFile() && $file->getExtension() === 'php') {
             // Skip files already loaded
@@ -228,24 +229,24 @@ spl_autoload_register(function ($class) {
     }
 
     $relativeClass = substr($class, $len);
-    
+
     // Convert namespace to file path
     $filePath = $baseDir . str_replace('\\', '/', $relativeClass) . '.php';
-    
+
     // Replace 'Unit' with 'unit' in the path
     $normalizedPath = str_replace('/Unit/', '/unit/', $filePath);
-    
+
     if (file_exists($normalizedPath)) {
         require $normalizedPath;
         return;
     }
-    
+
     // Fallback: try original path
     if (file_exists($filePath)) {
         require $filePath;
         return;
     }
-    
+
     // Fallback: try with all lowercase
     $lowerFile = $baseDir . str_replace('\\', '/', strtolower($relativeClass)) . '.php';
     if (file_exists($lowerFile)) {

@@ -23,6 +23,26 @@ This is a JOOMLA project. Every piece of code lives inside the Joomla CMS framew
    readability".
 5. **Longer outputs go to `reports/`, never into the chat.** Details in
    "Docker/container development" and "Scratch area `tmp/`".
+6. **Only the maintainer commits, tags, and closes an acceptance.**
+   Never self-commit, never `git add -A`; staging is explicit by path,
+   only the files belonging to the current request. The agent never
+   reports "acceptance completed" — it may only request it.
+   (escalated 23 Nov 2026, observed during the log restoration week)
+7. **Before every command and every proposal, answer four questions:**
+   Where does this physically run? Where does the number or fact come
+   from? Is this asserted or evidenced? Who closes the acceptance
+   (only the maintainer)?
+   (escalated 23 Nov 2026, observed during the log restoration week)
+8. **Before changing any class loading mechanism or initialization,
+   present a lifecycle inventory** (install/update/uninstall/GUI/CLI,
+   all loading sites, as a table). A solution counts as understood only
+   with a complete inventory.
+   (escalated 23 Nov 2026, observed: smoke tier fatal — the installer
+   had loaded the tmp copy of a class, the provider loaded the final
+   copy in the same process)
+9. Every response starts with the line CONFIRMED AGENTS.md.
+   (introduced 24 Nov 2026 as canary: the file is not auto-loaded at
+   session start; this line proves and maintains rule visibility)
 
 Rules of thumb:
 
@@ -140,6 +160,12 @@ Rules of thumb:
 - Unit tests in `tests/` with PHPUnit; always provide matching mock objects for interfaces, no live Joomla installation needed
 - Test classes use namespaces mirroring the tested classes
 - Acceptance tests (Codeception) also live in `tests/` and require a running Joomla instance; run them only when explicitly asked, not as part of code-change verification
+- **Acceptance ensemble** (escalated 23 Nov 2026, log restoration week):
+  CLI fault-injection run in the FAST Joomla container, GUI fault-injection
+  run performed manually by the maintainer, log proof via `tail` on the
+  component log. The final acceptance seal belongs exclusively to the
+  maintainer; the agent never reports "acceptance completed", it may only
+  request it.
 
 ## Context awareness (mandatory)
 
@@ -158,6 +184,14 @@ Before editing:
   check, repair) are to be available via CLI exactly as they already are in the
   backend GUI.
 - If a Joomla core class is involved, look at how the core itself uses it.
+- **Class loading and initialization: inventory before change** (escalated
+  23 Nov 2026). Before any change to a class loading mechanism or
+  initialization: inventory of ALL loading sites and lifecycle contexts
+  (install, update, uninstall, GUI, CLI) across the whole package, presented
+  as a table (location, mechanism, path, context). A `require_once` guards
+  one path, not a class: two physical copies of a class in one process are
+  a fatal error, and only the lifecycle inventory reveals the second loading
+  site. A solution counts as understood only with a complete inventory.
 
 A change is DONE only when:
 
@@ -252,6 +286,11 @@ write:
 
 ## Git conventions
 
+- **Git discipline** (escalated 23 Nov 2026, log restoration week): commits,
+  tags, and history changes are made exclusively by the maintainer. No
+  self-initiated commit, no `git reset`, no history rewriting without
+  explicit approval. `git add -A` is forbidden; staging is done explicitly
+  by path, only the files belonging to the current request.
 - "Commits after date X" ALWAYS means after the END of day X: filter with
   `--since="<X+1 day> 00:00"` (e.g. "after 31.10.2026" → `--since="2026-11-01"`),
   never `--since=X`, which would include all of day X.
@@ -310,6 +349,16 @@ write:
   REAL execution output (e.g. the actual `list bwpostman` output from the
   container). A self-written script that pattern-matches source code is NOT a
   runtime proof; neither is an assertion without output.
+- **`php -l` for EVERY changed PHP file is part of the delivery** (escalated
+  23 Nov 2026). Evidence from the agent: actual `git diff` as text plus
+  `php -l` per changed file. Review by the maintainer: IDE split view.
+  Neither form replaces the other.
+- **Joomla facts are verified against the original source code, never
+  asserted from memory** (escalated 23 Nov 2026, observed: invented Joomla
+  Log priority values). API signatures, constant VALUES, and class
+  visibility are checked against the real source; cite it when quoting
+  values. A "fact" without its source is an assumption and must be labeled
+  as one.
 - Ad-hoc verification/check scripts belong in `tmp/` only: never committed,
   never left anywhere else in the repo tree, never presented as a substitute
   for the real thing.
@@ -343,6 +392,12 @@ write:
 
 ## Working style
 
+- **Four questions before every command and every proposal**
+  (escalated 23 Nov 2026, log restoration week):
+  1. Where does what I am invoking physically run?
+  2. Where does the number or fact I am using come from?
+  3. Is this asserted or evidenced?
+  4. Who closes the acceptance? (Only the maintainer.)
 - If the maintainer re-issues a task, ALWAYS actually run it again against the
   CURRENT requirements. NEVER declare an existing result sufficient without
   executing it anew or verifying every requirement of the current request;
@@ -492,3 +547,5 @@ every file or directory you create in the repository:
   as one long single line is unreadable and will be denied on format alone.
 <!-- Sharpened 2026-11-19, maintainer-approved: coding style decisions (tabs, brackets, short types, acronyms), exception contract, phpcs ruleset section, evidence rules, sweep scope, hook bypass ban. -->
 <!-- Sharpened 2026-11-20, maintainer-approved: interrupt-safe reporting, ownership rule for new files (33:users), paired-artifact cross-checks, shared building blocks protection, fenced code blocks for approvals. -->
+<!-- Sharpened 2026-11-23, maintainer-approved: log restoration week escalations — priority items 6-8 (maintainer-only commits/acceptance seal, four questions, lifecycle inventory), acceptance ensemble in Testing, loading-site inventory in Context awareness, git discipline in Git conventions, php -l + IDE review + verified Joomla facts in Evidence. -->
+<!-- Sharpened 2026-11-24, maintainer-approved: canary rule 9 — every RESPONSE starts with the CONFIRMED AGENTS.md line (was: report); response widens the prefix duty to every reply, not only reports. Wording per maintainer's manual repo edit ("starts", with canary annotation kept in the rule text); Vibe central copy synced to the repo wording — repo is the lead. -->

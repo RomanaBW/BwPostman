@@ -158,7 +158,18 @@ Rules of thumb:
 ## Testing
 
 - Unit tests in `tests/` with PHPUnit; always provide matching mock objects for interfaces, no live Joomla installation needed
-- Test classes use namespaces mirroring the tested classes
+- Test classes use namespaces mirroring the TESTED class's location, WITHOUT a Tests segment:
+  unit tests live under BoldtWebservice\Component\BwPostman\Unit\<Mirror>, e.g. a test for
+  src/.../Service/BwLoggerService.php in tests/unit/Service/ carries the namespace
+  BoldtWebservice\Component\BwPostman\Unit\Service. A test for a Libraries class
+  (e.g. Libraries/BwLogger.php) belongs in tests/unit/Libraries/ with namespace
+  ...\Unit\Libraries. This is the established repo convention; do NOT invent a
+  ...\Tests\Unit\... namespace.
+- Unit tests require no Joomla installation: they run against the mocks and real
+  service implementations loaded by tests/bootstrap.php (see its STEP comments). If a class
+  you need is neither mocked nor loaded there (e.g. a missing PSR value class), extend the
+  bootstrap in the same style as the existing STEP blocks instead of loading real
+  Joomla core classes.
 - Acceptance tests (Codeception) also live in `tests/` and require a running Joomla instance; run them only when explicitly asked, not as part of code-change verification
 - **Acceptance ensemble** (escalated 23 Nov 2026, log restoration week):
   CLI fault-injection run in the FAST Joomla container, GUI fault-injection

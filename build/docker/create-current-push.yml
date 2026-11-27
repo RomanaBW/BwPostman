@@ -42,9 +42,22 @@
       args:
         chdir: "{{ bwpm_base_path }}"
 
-    - name: Wait for push middleware to be completely up
-      pause:
-        seconds: 30
+#    - name: Wait for push middleware to be completely up
+#      pause:
+#        seconds: 30
+
+    - name: Wait until the web container serves HTTP
+      ansible.builtin.uri:
+        url: "http://{{ bwpm_joomla_ip }}"
+        status_code: [200]
+      retries: 10
+      delay: 3
+      register: web_ready
+
+    - name: Fail clearly if the web never became ready
+      ansible.builtin.fail:
+        msg: "Web container did not serve HTTP within 150s - check container logs"
+      when: web_ready is failed
 
     - name: Push push middleware
       shell: "{{ bwpm_base_path }}/push-bwpm-configured-images.sh"

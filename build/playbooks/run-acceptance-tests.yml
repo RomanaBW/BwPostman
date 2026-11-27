@@ -208,3 +208,17 @@
         src: "do-tests.sh.j2"
         dest: "/data/do-tests.sh"
         mode: 0775
+
+    - name: Wait until the web container serves HTTP
+      ansible.builtin.uri:
+        url: "http://{{ web_container_ip }}"
+        status_code: [200]
+      retries: 40
+      delay: 10
+      register: web_ready
+
+    - name: Fail clearly if the web never became ready
+      ansible.builtin.fail:
+        msg: "Web container did not serve HTTP within 150s - check container logs"
+      when: web_ready is failed
+

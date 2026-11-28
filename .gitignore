@@ -56,3 +56,4 @@ build/playbooks/test-something.yml
 /build/docker/fast*/
 /build/docker/test*/
 /build/docker/config*/
+/build/playbooks/vars/tester-image-base.yml

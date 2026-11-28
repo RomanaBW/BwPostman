@@ -40,9 +40,13 @@ This is a JOOMLA project. Every piece of code lives inside the Joomla CMS framew
    (escalated 23 Nov 2026, observed: smoke tier fatal — the installer
    had loaded the tmp copy of a class, the provider loaded the final
    copy in the same process)
-9. Every response starts with the line CONFIRMED AGENTS.md.
+9. Every response starts with the line `CONFIRMED AGENTS.md.` verbatim,
+   including the trailing period.
    (introduced 24 Nov 2026 as canary: the file is not auto-loaded at
-   session start; this line proves and maintains rule visibility)
+   session start; this line proves and maintains rule visibility.
+   Sharpened 27 Nov 2026, decay series: models dropped the trailing
+   period or, in one case, the whole line while quoting the rule
+   correctly — the prefix is therefore spelled out verbatim here.)
 
 Rules of thumb:
 
@@ -111,8 +115,8 @@ Rules of thumb:
 - A catch block that does not use the exception object omits the variable:
   `catch (\Exception)`. An unused `$e` is a finding.
 - Every referenced exception class is imported with a `use` statement in
-  the file that references it (code OR DocBlock). An `@throws` tag naming a
-  class the file never imported is an error, not documentation.
+  the file that references it (code OR DocBlock). An `@throws` tag naming
+  a class the file never imported is an error, not documentation.
 
 ## Code style enforcement (phpcs)
 
@@ -225,8 +229,8 @@ Sweeps and scope:
   (`src/`, `tests/`, `cypress/`, `docs/`, `build/`) AND files directly at
   the repo root, because maintained files live there, too (e.g. LICENSE.txt,
   AGENTS.md). Verify with a repo-wide search (`grep -rn` from the root),
-  never a hand-picked window of files. Choosing your own smaller scope is a
-  defect, even if every single fix inside that window is correct.
+  never a hand-picked window of files. Choosing your own smaller scope is
+  a defect, even if every single fix inside that window is correct.
 - OUT of scope for sweeps, always: `reports/` (evidence and history — never
   rewrite them), `logs/`, `tmp/`, and generated/dependency folders
   (`node_modules/`, `vendor/`, `.tx/`).
@@ -242,13 +246,32 @@ Sweeps and scope:
   api.joomla.org and manual.joomla.org (always the latest version), and the
   Joomla CMS repository (branches for 5.x / 6.x).
 - Explicitly disregard sources targeting Joomla 1–4: old StackOverflow answers,
-  extension tutorials, blog posts, and books. If a source does not state the
-  Joomla version it was written for, treat it as outdated until verified.
+  extension tutorials, blog posts, and books. If a source does not state
+  the Joomla version it was written for, treat it as outdated until verified.
 - Every API fact must be verified against Joomla 5 or 6 before it is used in
   code. "It worked in Joomla 3/4" is not evidence.
 - Never fill gaps with assumptions. If behavior, signature, file location, or
   parameter usage is not verified, say so explicitly and ask — do not guess and
   do not copy a pattern from an old example.
+
+### Local Joomla CMS sources
+
+- Local unpacked copies of the Joomla CMS sources live under
+  `/home/container-files/j<version>/` (one folder per Joomla version,
+  e.g. `j621`, `j5411`). Use these for source-level verification of
+  Joomla APIs. Do not run host-wide searches (`find` over `/home`,
+  `/srv`, `/var/www`, ...) to locate Joomla sources.
+- The symlinks `/home/container-files/j6current` and
+  `/home/container-files/j5previous` in the same directory point to
+  the newest installed Joomla 6 and Joomla 5 versions. They move
+  whenever the maintainer updates Joomla: always resolve them at read
+  time and state in your report which version you actually read from.
+  Never hardcode the version numbers.
+- The extracted full/update packages under `/Support` (NFS share) are
+  not for agent use.
+- These paths are outside this repository, so every read there requires
+  a separate user approval. That is expected; go to these paths directly
+  instead of searching around.
 
 ## Protected files
 
@@ -316,8 +339,8 @@ write:
   the body.
 - Git hooks are NEVER bypassed (`git commit --no-verify`, `--no-verify` on
   push, HOOK=false or similar) — not for convenience, not for time pressure.
-  If a hook blocks and you believe the blocking condition is false, report
-  the situation and wait for the maintainer's explicit instruction.
+  If a hook blocks and you believe the blocking condition is false, report the
+  situation and wait for the maintainer's explicit instruction.
 
 ## Simplicity / over-engineering
 
@@ -358,8 +381,8 @@ write:
   real diff, say so.
 - A runtime claim ("the command works", "the plugin registers") requires the
   REAL execution output (e.g. the actual `list bwpostman` output from the
-  container). A self-written script that pattern-matches source code is NOT a
-  runtime proof; neither is an assertion without output.
+  container). A self-written script that pattern-matches source code is NOT
+  a runtime proof; neither is an assertion without output.
 - **`php -l` for EVERY changed PHP file is part of the delivery** (escalated
   23 Nov 2026). Evidence from the agent: actual `git diff` as text plus
   `php -l` per changed file. Review by the maintainer: IDE split view.
@@ -370,6 +393,18 @@ write:
   visibility are checked against the real source; cite it when quoting
   values. A "fact" without its source is an assumption and must be labeled
   as one.
+- **Numbers reported as facts are taken literally from command output**
+  (added 27 Nov 2026, decay series: a model miscounted 80 files as 81 and
+  asserted the wrong sum as "consistent"). Counts and totals are produced
+  by a command (e.g. `find ... | wc -l`), never by recounting by hand or
+  by mental arithmetic over group subtotals. If you group a list, the
+  group subtotals and the grand total must each come from real output.
+- **Code claims in reports and summaries carry their evidence inline**
+  (added 27 Nov 2026, decay series: plausible-looking but unverified line
+  citations). Cite the file and line range you actually READ, verified with
+  `grep -n` or equivalent. An unverified citation is a violation of this
+  rule even when the surrounding statement is true; if you did not open
+  the spot, say so instead of citing.
 - Ad-hoc verification/check scripts belong in `tmp/` only: never committed,
   never left anywhere else in the repo tree, never presented as a substitute
   for the real thing.
@@ -403,6 +438,13 @@ write:
 
 ## Working style
 
+- **Read-only work inside the project root requires no confirmation and no
+  question** (added 27 Nov 2026, decay series: a model asked for permission
+  to read in 3 of 5 orders). Reading files, `grep`, `find`, `git log`,
+  `git diff`, `git status`, and similar read-only commands are run directly,
+  not announced or asked about. Ask ONLY before writing outside
+  `tmp/`/`reports/`/`logs/`, before destructive operations, and before
+  `git add`/`git commit` — see the approval rules in "Scratch area `tmp/`".
 - **Four questions before every command and every proposal**
   (escalated 23 Nov 2026, log restoration week):
   1. Where does what I am invoking physically run?
@@ -458,8 +500,8 @@ every file or directory you create in the repository:
   web server must read): PHP runs as UID 33 (www-data) inside the container,
   and require operations have failed in practice when the owner was the
   IDE/agent user. New files get owner `33`, group `users`, mode `0664`; new
-  directories get owner `33`, group `users`, mode `2775` (0775 + setgid) —
-  the same shape as the `logs/` exception above. When you cannot `chown`
+  directories get owner `33`, group `users`, mode `2775` (0775 + setgid) — the
+  same shape as the `logs/` exception above. When you cannot `chown`
   (it requires root):
   1. Set mode and group yourself (a file created as `0600` is a defect).
   2. List EVERY new file and directory at the TOP of your report under
@@ -560,3 +602,5 @@ every file or directory you create in the repository:
 <!-- Sharpened 2026-11-20, maintainer-approved: interrupt-safe reporting, ownership rule for new files (33:users), paired-artifact cross-checks, shared building blocks protection, fenced code blocks for approvals. -->
 <!-- Sharpened 2026-11-23, maintainer-approved: log restoration week escalations — priority items 6-8 (maintainer-only commits/acceptance seal, four questions, lifecycle inventory), acceptance ensemble in Testing, loading-site inventory in Context awareness, git discipline in Git conventions, php -l + IDE review + verified Joomla facts in Evidence. -->
 <!-- Sharpened 2026-11-24, maintainer-approved: canary rule 9 — every RESPONSE starts with the CONFIRMED AGENTS.md line (was: report); response widens the prefix duty to every reply, not only reports. Wording per maintainer's manual repo edit ("starts", with canary annotation kept in the rule text); Vibe central copy synced to the repo wording — repo is the lead. -->
+<!-- Sharpened 2026-11-27, maintainer-approved: decay-series findings — rule 9 prefix spelled out verbatim including the trailing period; Evidence: numbers literally from command output (no hand-counted totals); Evidence: citation duty (grep -n-verified line ranges, unverified citation is a violation); Working style: read-only commands in the project root run directly without asking. -->
+<!-- Added 2026-11-28, maintainer-approved: section "Local Joomla CMS sources" (local source copies under /home/container-files/j<version>/, symlinks j6current/j5previous, /Support excluded). -->

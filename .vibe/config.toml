@@ -4,3 +4,7 @@
 # Agent: safe read-only calls run without approval prompts,
 # risky calls (writes, shell commands) still ask.
 default_agent = "smart-approve"
+
+[tools.bash]
+permission = "ask"
+allowlist = ["grep", "rg", "head", "ls", "pwd", "cat", "mkdir -p", "git status", "git log", "git diff"]

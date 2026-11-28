@@ -1,10 +1,51 @@
-# Vibe project-level configuration.
-# Overrides the user-level file ~/.vibe/config.toml for this project.
-
-# Agent: safe read-only calls run without approval prompts,
-# risky calls (writes, shell commands) still ask.
 default_agent = "smart-approve"
+applied_migrations = [
+    "bash_read_only_defaults_v1",
+]
 
 [tools.bash]
 permission = "ask"
-allowlist = ["grep", "rg", "head", "ls", "pwd", "cat", "mkdir -p", "git status", "git log", "git diff"]
+allowlist = [
+    "basename",
+    "cat",
+    "comm",
+    "cut",
+    "date",
+    "diff",
+    "dirname",
+    "du",
+    "file",
+    "find",
+    "fmt",
+    "fold",
+    "git diff",
+    "git log",
+    "git status",
+    "grep",
+    "head",
+    "join",
+    "less",
+    "ls",
+    "md5sum",
+    "mkdir -p",
+    "more",
+    "nl",
+    "od",
+    "paste",
+    "pwd",
+    "readlink",
+    "rg",
+    "sha1sum",
+    "sha256sum",
+    "shasum",
+    "sort",
+    "stat",
+    "sum",
+    "tac",
+    "tail",
+    "tr",
+    "uname",
+    "uniq",
+    "wc",
+    "which",
+]

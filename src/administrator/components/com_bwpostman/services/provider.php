@@ -102,6 +102,8 @@ require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwXmlParserServiceAwareTrait.php';
 require_once __DIR__ . '/../src/Service/BwBackupValidatorServiceAwareInterface.php';
 require_once __DIR__ . '/../src/Service/BwBackupValidatorServiceAwareTrait.php';
+require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreServiceAwareInterface.php';
+require_once __DIR__ . '/../src/Service/Core/BwMaintenanceRestoreCoreServiceAwareTrait.php';
 
 // Load traits
 

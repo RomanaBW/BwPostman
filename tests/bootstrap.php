@@ -141,9 +141,12 @@ $joomlaMockFiles = [
     '/tests/unit/Mocks/Joomla/CMS/Application/CMSApplication.php',
     '/tests/unit/Mocks/Joomla/CMS/Factory.php',
     '/tests/unit/Mocks/Joomla/CMS/Language/Text.php',
+    '/tests/unit/Mocks/Joomla/CMS/MVC/Model/ModelInterface.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/BaseDatabaseModel.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/AdminModel.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/ListModel.php',
+    '/tests/unit/Mocks/Joomla/CMS/MVC/Factory/MVCFactory.php',
+    '/tests/unit/Mocks/Joomla/DI/Container.php',
     '/tests/unit/Mocks/Joomla/CMS/Component/ComponentHelper.php',
     '/tests/unit/Mocks/Joomla/CMS/Log/Log.php',
     '/tests/unit/Mocks/Joomla/CMS/Log/Logger/W3cLogger.php',
@@ -310,6 +313,13 @@ foreach ($traitFiles as $traitFile) {
         require_once $filePath;
     }
 }
+
+// ============================================================================
+// STEP 7b: Load the custom MVC factory. Its namespace has no Administrator
+// segment, so the composer autoload-dev mapping does not cover it; the real
+// services/provider.php loads it via require_once as well.
+// ============================================================================
+require_once $adminBasePath . 'MVC/BwPostmanMVCFactory.php';
 
 // ============================================================================
 // STEP 8: Load Models used in tests

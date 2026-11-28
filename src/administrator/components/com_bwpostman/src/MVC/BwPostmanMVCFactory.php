@@ -36,6 +36,8 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
 use Exception;
 use Joomla\CMS\MVC\Factory\MVCFactory;
 use Joomla\CMS\MVC\Model\ModelInterface;
@@ -132,6 +134,12 @@ class BwPostmanMVCFactory extends MVCFactory
         if ($object instanceof BwXmlParserServiceAwareInterface) {
             $object->setXmlParser(
                 $this->container->get(BwXmlParserInterface::class)
+            );
+        }
+
+        if ($object instanceof BwMaintenanceRestoreCoreServiceAwareInterface) {
+            $object->setRestoreCoreService(
+                $this->container->get(BwMaintenanceRestoreCoreServiceInterface::class)
             );
         }
 

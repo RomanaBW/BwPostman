@@ -1,7 +1,7 @@
 <?php
 namespace Joomla\CMS\MVC\Model;
 
-class BaseDatabaseModel
+class BaseDatabaseModel implements ModelInterface
 {
     protected mixed $db = null;
     

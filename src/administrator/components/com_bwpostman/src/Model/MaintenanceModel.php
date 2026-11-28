@@ -37,6 +37,8 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorS
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwBackupValidatorServiceAwareTrait;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareTrait;
 use DOMDocument;
 use DOMElement;
 use Exception;
@@ -71,11 +73,12 @@ use stdClass;
  *
  * @since         1.0.1
  */
-class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAwareInterface, BwBackupValidatorServiceAwareInterface
+class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAwareInterface, BwBackupValidatorServiceAwareInterface, BwMaintenanceRestoreCoreServiceAwareInterface
 {
     use BwLoggerTrait;
     use BwXmlParserServiceAwareTrait;
     use BwBackupValidatorServiceAwareTrait;
+    use BwMaintenanceRestoreCoreServiceAwareTrait;
     /**
      * Array to hold table names of tables used by BwPostman.
      * Needed, because multiple shapes of names are necessary.

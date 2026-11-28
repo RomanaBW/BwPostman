@@ -26,6 +26,10 @@
 
 namespace BoldtWebservice\Component\BwPostman\Administrator\Service;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Exception\BwPostmanRestoreException;
+use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException;
+use Throwable;
+
 /**
  * Central error code definitions for BwPostman.
  *
@@ -353,6 +357,41 @@ final class BwPostmanErrorCodes
 
         // Unknown codes default to functional error
         return self::EXIT_FUNCTIONAL_ERROR;
+    }
+
+    /**
+     * Map a thrown exception to a CLI exit code.
+     *
+     * Expected domain errors (BwPostmanRestoreException 3100-3199, BwException
+     * with internal codes 1000-2999) map to EXIT_FUNCTIONAL_ERROR. Everything
+     * else maps to EXIT_FATAL_ERROR, because an unhandled throwable would land
+     * at the process as exit code 1 (Joomla console maps 0 to 1), so the driver
+     * must catch fatal cases itself and return 255 explicitly.
+     *
+     * @param   Throwable  $throwable  The thrown exception
+     *
+     * @return  int  The CLI exit code
+     *
+     * @since   4.4.0
+     */
+    public static function toExitCodeForThrowable(Throwable $throwable): int
+    {
+        if ($throwable instanceof BwPostmanRestoreException)
+        {
+            return self::EXIT_FUNCTIONAL_ERROR;
+        }
+
+        if ($throwable instanceof BwException)
+        {
+            $code = $throwable->getCode();
+
+            if (($code >= 1000 && $code < 3000) || ($code >= 3100 && $code <= 3199))
+            {
+                return self::EXIT_FUNCTIONAL_ERROR;
+            }
+        }
+
+        return self::EXIT_FATAL_ERROR;
     }
 
     // =========================================================================

@@ -33,8 +33,10 @@ use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\Configu
 use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\InitialiseComponent;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwPostmanErrorCodes;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwRestoreState;
 use Exception;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryAwareTrait;
 use Joomla\Console\Command\AbstractCommand;
@@ -61,6 +63,17 @@ class BackupRestore extends AbstractCommand
     use MVCFactoryAwareTrait;
 
     /**
+     * Highest restore step implemented by the core service. Steps above this
+     * one are still stubs (implemented in task 2c); the driver guard in
+     * doExecute() stops after this step and never reports success beyond it.
+     *
+     * @var    int
+     *
+     * @since  4.4.0
+     */
+    private const LAST_IMPLEMENTED_STEP = 3;
+
+    /**
      * The default command name
      *
      * @var    string
@@ -83,8 +96,6 @@ class BackupRestore extends AbstractCommand
      */
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
-        $session = Factory::getApplication()->getSession();
-
         $this->configureSymfonyIO($input, $output);
         $title = Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_HEAD');
 
@@ -103,7 +114,7 @@ class BackupRestore extends AbstractCommand
                 $e->getMessage(),
             ]);
 
-            return 255;
+            return BwPostmanErrorCodes::EXIT_FATAL_ERROR;
         }
 
         $filename = $this->cliInput->getOption('filename');
@@ -112,14 +123,14 @@ class BackupRestore extends AbstractCommand
         if (empty($filename) || !is_string($filename))
         {
             $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_EMPTY'));
-            return 1;
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
         }
         
         // Prevent path traversal
         if (strpos($filename, '../') !== false || strpos($filename, '..\\') !== false)
         {
             $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_INVALID'));
-            return 1;
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
         }
         
         // Ensure BWPM_BACKUP ends with directory separator
@@ -130,11 +141,8 @@ class BackupRestore extends AbstractCommand
         if (!file_exists($restorePath))
         {
             $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILE_NOT_FOUND', $restorePath));
-            return 1;
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
         }
-
-        $session->set('plg_bwpm_console_restore.filename', $filename);
-        $session->set('plg_bwpm_console_restore.errorMsg', '');
 
         $this->ioStyle->text(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_MAINTENANCE_MODEL'));
 
@@ -150,7 +158,7 @@ class BackupRestore extends AbstractCommand
                 $e->getMessage(),
             ]);
 
-            return 254;
+            return BwPostmanErrorCodes::EXIT_INIT_ERROR;
         }
 
         $restoreFile      = $filename;
@@ -161,59 +169,77 @@ class BackupRestore extends AbstractCommand
             $restorePath = BwPostmanMaintenanceHelper::decompressBackupFile($restorePath, $restoreFile);
         }
 
-        // Execute step 1: Restore: Read and parse data for restoring...
+        // Execute the restore steps via the restore core service, sequentially in one process (no Ajax, no session)
         $this->ioStyle->createProgressBar(12);
         $this->ioStyle->progressStart(12);
-        // parse table data
-        // initialise session to prevent memory overflow
-        $session->set('crestore_content', '');
-        $session->set('ccheck_content', '');
-        $session->set('crestore_i', 0);
-        $session->set('crestore_tablenames', '');
-        $session->set('ccheck_needTa', '');
-        $session->set('ccheck_inTaNa', '');
-//        $app->setUserState('com_bwpostman.maintenance.modifiedAssets', []);
 
-        $table_names = $model->parseTablesData($restorePath);
-
-        if (!is_array($table_names))
+        try
         {
-            $error = Text::_('COM_BWPOSTMAN_CLI_RESTORE_TABLES_NO_TABLES_ERROR');
-            $this->ioStyle->error($error);
+            // Parse the backup file; its table names are the input for the core's step 2
+            $tableNames = $model->parseTablesData($restorePath);
 
-            return 2010;
+            if (!is_array($tableNames))
+            {
+                $this->ioStyle->error(Text::_(BwPostmanErrorCodes::getLanguageKey(BwPostmanErrorCodes::ERROR_RESTORE_NO_TABLES)));
+
+                return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
+            }
+
+            /** @var BwMaintenanceRestoreCoreServiceInterface $restoreCore */
+            $restoreCore = $model->getRestoreCoreService();
+            $restoreCore->setProgressCallback(
+                function (array $progressData): void
+                {
+                    if (($progressData['context'] ?? '') === 'step_complete')
+                    {
+                        $this->ioStyle->progressAdvance();
+                    }
+
+                    if (($progressData['type'] ?? 'info') === 'error')
+                    {
+                        $this->ioStyle->warning($progressData['message']);
+                    }
+                }
+            );
+
+            $state = new BwRestoreState();
+            $state->parsedTableNames = $tableNames;
+
+            for ($step = 1; $step <= 12; $step++)
+            {
+                // Guard: core steps above LAST_IMPLEMENTED_STEP are still stubs (task 2c).
+                // 2c implements them and removes this guard; until then no success may be reported.
+                if ($step > self::LAST_IMPLEMENTED_STEP)
+                {
+                    $this->ioStyle->warning(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_NOT_IMPLEMENTED'));
+
+                    return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
+                }
+
+                $state = $restoreCore->runStep($step, $state);
+            }
+
+            $this->ioStyle->progressFinish();
+            $this->ioStyle->success(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_LBL_COMPLETE'));
+
+            return BwPostmanErrorCodes::EXIT_SUCCESS;
         }
+        catch (Throwable $e)
+        {
+            // Fatal cases must be caught here: an unhandled throwable would land
+            // at the process as exit code 1, not 255 (Joomla console maps 0 to 1)
+            $exitCode    = BwPostmanErrorCodes::toExitCodeForThrowable($e);
+            $languageKey = BwPostmanErrorCodes::getLanguageKey((int) $e->getCode());
+            $message     = $languageKey !== 'COM_BWPOSTMAN_ERROR_UNKNOWN'
+                ? Text::_($languageKey)
+                : $e->getMessage();
 
-        $session->set('crestore_tablenames', $table_names);
+            $this->ioStyle->error(
+                sprintf('[%d] %s', $e->getCode(), $message)
+            );
 
-        // Execute step 2: Restore: Process general data...
-
-        // Execute step 3: Check: Get information from install file...
-
-        // Execute step 4: Restore: Revise the formerly used user groups...
-
-        // Execute step 5: Restore: Create restore point. .
-
-        // Execute step 6:Restore: Delete access rights of BwPostman...
-
-        // Execute step 7: Restore: Restore distinct tables and access rights...
-
-        // Execute step 8: Check: Check installed tables...
-
-        // Execute step 9: Check: Check table names and table settings...
-
-        // Execute step 10: Check: Check table columns...
-
-        // Execute step 11: Check: Check asset ids and user ids...
-
-        // Execute step 12:Restore: Delete restore point...
-
-
-
-
-        // TODO: Implement actual restore logic - currently not implemented
-        $this->ioStyle->warning(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_NOT_IMPLEMENTED'));
-        return 1;
+            return $exitCode;
+        }
     }
 
     /**

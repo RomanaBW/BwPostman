@@ -19,6 +19,7 @@ Improvement
 ~ Added bootComponent() calls in modules to ensure namespace registration
 ~ Removed redundant JLoader::registerNamespace for Traits in plugins
 ~ Removed manual require_once for trait in provider.php
+~ Removed the never-initialized private $container field and getContainer() from BwPostmanComponent (the method threw an Error on every call and had no callers in src or tests)
 
 Bugfix
 # Logged-in users, which are not also subscribers of BwPostman, are only displayed public mailing lists for registration.

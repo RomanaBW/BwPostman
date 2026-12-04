@@ -75,6 +75,10 @@ services:
         - type: bind
           source: {{ bwpm_base_path }}/logs
           target: /var/www/html/administrator/logs
+      # persistent Joomla cache (autoloader, media_version, languages)
+        - type: bind
+          source: {{ bwpm_base_path }}/cache
+          target: /var/www/html/administrator/cache
         # mount extension BE component
         - type: bind
           source: /home/romana/PhpstormProjects/BwPostman_J4/src/administrator/components/com_bwpostman
@@ -87,6 +91,10 @@ services:
         - type: bind
           source: /home/romana/PhpstormProjects/BwPostman_J4/src/components/com_bwpostman
           target: /var/www/html/components/com_bwpostman
+        # mount images folder of component
+        - type: bind
+          source: {{ bwpm_base_path }}/backup_tables
+          target: /var/www/html/images/com_bwpostman/backup_tables
         # mount extension media
         - type: bind
           source: /home/romana/PhpstormProjects/BwPostman_J4/src/media/com_bwpostman

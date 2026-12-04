@@ -33,6 +33,7 @@ use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\Configu
 use BoldtWebservice\Component\BwPostman\Administrator\Traits\CliCommands\InitialiseComponent;
 use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanMaintenanceHelper;
 use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLogText;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwPostmanErrorCodes;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwRestoreState;
@@ -40,6 +41,7 @@ use Exception;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryAwareTrait;
 use Joomla\Console\Command\AbstractCommand;
+use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -61,17 +63,6 @@ class BackupRestore extends AbstractCommand
     use ConfigureIO;
     use InitialiseComponent;
     use MVCFactoryAwareTrait;
-
-    /**
-     * Highest restore step implemented by the core service. Steps above this
-     * one are still stubs (implemented in task 2c); the driver guard in
-     * doExecute() stops after this step and never reports success beyond it.
-     *
-     * @var    int
-     *
-     * @since  4.4.0
-     */
-    private const LAST_IMPLEMENTED_STEP = 3;
 
     /**
      * The default command name
@@ -97,11 +88,11 @@ class BackupRestore extends AbstractCommand
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
         $this->configureSymfonyIO($input, $output);
-        $title = Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_HEAD');
+        $title = BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_HEAD'));
 
         $this->ioStyle->title($title);
 
-        $this->ioStyle->text(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_BWPOSTMAN_COMPONENT'));
+        $this->ioStyle->text(BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_BWPOSTMAN_COMPONENT')));
 
         try
         {
@@ -110,7 +101,7 @@ class BackupRestore extends AbstractCommand
         catch (Throwable $e)
         {
             $this->ioStyle->error([
-                Text::_('COM_BWPOSTMAN_CLI_BACKUP_ERR_CANNOT_LOAD_BWPOSTMAN_COMPONENT'),
+                BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_ERR_CANNOT_LOAD_BWPOSTMAN_COMPONENT')),
                 $e->getMessage(),
             ]);
 
@@ -118,33 +109,33 @@ class BackupRestore extends AbstractCommand
         }
 
         $filename = $this->cliInput->getOption('filename');
-        
+
         // Validate filename: not empty, no path traversal
         if (empty($filename) || !is_string($filename))
         {
-            $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_EMPTY'));
-            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
-        }
-        
-        // Prevent path traversal
-        if (strpos($filename, '../') !== false || strpos($filename, '..\\') !== false)
-        {
-            $this->ioStyle->error(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_INVALID'));
-            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
-        }
-        
-        // Ensure BWPM_BACKUP ends with directory separator
-        $backupPath = rtrim(BWPM_BACKUP, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        $restorePath = $backupPath . $filename;
-        
-        // Check if file exists
-        if (!file_exists($restorePath))
-        {
-            $this->ioStyle->error(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILE_NOT_FOUND', $restorePath));
+            $this->ioStyle->error(BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_EMPTY')));
             return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
         }
 
-        $this->ioStyle->text(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_MAINTENANCE_MODEL'));
+        // Prevent path traversal
+        if (strpos($filename, '../') !== false || strpos($filename, '..\\') !== false)
+        {
+            $this->ioStyle->error(BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILENAME_INVALID')));
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
+        }
+
+        // Ensure BWPM_BACKUP ends with directory separator
+        $backupPath = rtrim(BWPM_BACKUP, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $restorePath = $backupPath . $filename;
+
+        // Check if file exists
+        if (!file_exists($restorePath))
+        {
+            $this->ioStyle->error(BwLogText::prepareTextMessage(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_FILE_NOT_FOUND', $restorePath)));
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
+        }
+
+        $this->ioStyle->text(BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_LOAD_MAINTENANCE_MODEL')));
 
         try
         {
@@ -154,7 +145,7 @@ class BackupRestore extends AbstractCommand
         catch (Throwable $e)
         {
             $this->ioStyle->error([
-                Text::_('COM_BWPOSTMAN_CLI_BACKUP_ERR_CANNOT_LOAD_MAINTENANCE_MODEL'),
+                BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_ERR_CANNOT_LOAD_MAINTENANCE_MODEL')),
                 $e->getMessage(),
             ]);
 
@@ -164,9 +155,35 @@ class BackupRestore extends AbstractCommand
         $restoreFile      = $filename;
         $restoreFileParts = explode('.', $restoreFile);
 
+        // Work on a temporary copy of the source file only: the copy lives at the
+        // same temp location the buffer file uses (config tmp_path, see
+        // MaintenanceModel::getBufferFile()), so the source file in the backup
+        // folder is never modified or deleted on any path. The model unlinks
+        // state->dest itself at the last table (reWriteTablesNeutral), the
+        // finally block below disposes of whatever still exists afterwards.
+        $tmpPath = (string) $this->getApplication()->getConfig()->get('tmp_path');
+        $tmpCopy = $tmpPath . '/bwpostman_restore_src_' . uniqid() . '_' . basename($restorePath);
+
+        if (!copy($restorePath, $tmpCopy))
+        {
+            $this->ioStyle->error(BwLogText::prepareTextMessage(Text::sprintf('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_ERR_TMP_COPY', $restorePath, $tmpCopy)));
+
+            return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
+        }
+
+        $workFile = $tmpCopy;
+
         if (end($restoreFileParts) === 'zip')
         {
-            $restorePath = BwPostmanMaintenanceHelper::decompressBackupFile($restorePath, $restoreFile);
+            // Decompress the COPY: the helper deletes the copied ZIP itself
+            // (BwPostmanMaintenanceHelper::decompressBackupFile(), File::delete($srcFileName))
+            // and returns the extracted XML inside tmp_path/bwpm_unzipped
+            $extracted = BwPostmanMaintenanceHelper::decompressBackupFile($tmpCopy, $restoreFile);
+
+            if (is_string($extracted))
+            {
+                $workFile = $extracted;
+            }
         }
 
         // Execute the restore steps via the restore core service, sequentially in one process (no Ajax, no session)
@@ -175,18 +192,45 @@ class BackupRestore extends AbstractCommand
 
         try
         {
-            // Parse the backup file; its table names are the input for the core's step 2
-            $tableNames = $model->parseTablesData($restorePath);
-
-            if (!is_array($tableNames))
+            try
             {
-                $this->ioStyle->error(Text::_(BwPostmanErrorCodes::getLanguageKey(BwPostmanErrorCodes::ERROR_RESTORE_NO_TABLES)));
+                /** @var BwMaintenanceRestoreCoreServiceInterface $restoreCore */
+                $restoreCore = $model->getRestoreCoreService();
+            }
+            catch (RuntimeException $e)
+            {
+                // Init error: the core was not injected into the model (wiring problem)
+                $this->ioStyle->progressFinish();
+                $this->ioStyle->error([
+                    BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_ERR_CANNOT_LOAD_MAINTENANCE_MODEL')),
+                    $e->getMessage(),
+                ]);
+
+                return BwPostmanErrorCodes::EXIT_INIT_ERROR;
+            }
+
+            // Parse the backup file session-free via the neutral model variant; the
+            // parsed backup context (generals, backupVersion, comAssets, userGroups,
+            // tmpFile) travels in the state, not in UserState. The call goes through
+            // the core's output-buffering wrapper so the model's residual GUI echo
+            // never reaches the CLI console; the return value is passed through as-is.
+            $state = new BwRestoreState();
+            // dest is the temporary working copy, never the source file in the backup folder
+            $state->dest = $workFile;
+
+            $parseResult = $restoreCore->callModelNeutral(
+                fn () => $model->parseTablesDataNeutral($workFile, $state)
+            );
+            $state->parsedTableNames = $parseResult['tableNames'] ?? [];
+
+            if (empty($state->parsedTableNames))
+            {
+                $this->ioStyle->progressFinish();
+                $this->ioStyle->error(BwLogText::prepareTextMessage(Text::_(BwPostmanErrorCodes::getLanguageKey(BwPostmanErrorCodes::ERROR_RESTORE_NO_TABLES))));
 
                 return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
             }
 
-            /** @var BwMaintenanceRestoreCoreServiceInterface $restoreCore */
-            $restoreCore = $model->getRestoreCoreService();
             $restoreCore->setProgressCallback(
                 function (array $progressData): void
                 {
@@ -197,30 +241,22 @@ class BackupRestore extends AbstractCommand
 
                     if (($progressData['type'] ?? 'info') === 'error')
                     {
-                        $this->ioStyle->warning($progressData['message']);
+                        $this->ioStyle->warning(BwLogText::prepareTextMessage((string) $progressData['message']));
+                    }
+                    elseif (($progressData['type'] ?? 'info') === 'warning')
+                    {
+                        $this->ioStyle->warning(BwLogText::prepareTextMessage((string) $progressData['message']));
                     }
                 }
             );
 
-            $state = new BwRestoreState();
-            $state->parsedTableNames = $tableNames;
-
             for ($step = 1; $step <= 12; $step++)
             {
-                // Guard: core steps above LAST_IMPLEMENTED_STEP are still stubs (task 2c).
-                // 2c implements them and removes this guard; until then no success may be reported.
-                if ($step > self::LAST_IMPLEMENTED_STEP)
-                {
-                    $this->ioStyle->warning(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_NOT_IMPLEMENTED'));
-
-                    return BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR;
-                }
-
                 $state = $restoreCore->runStep($step, $state);
             }
 
             $this->ioStyle->progressFinish();
-            $this->ioStyle->success(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_LBL_COMPLETE'));
+            $this->ioStyle->success(BwLogText::prepareTextMessage(Text::_('COM_BWPOSTMAN_CLI_BACKUP_RESTORE_LBL_COMPLETE')));
 
             return BwPostmanErrorCodes::EXIT_SUCCESS;
         }
@@ -228,17 +264,33 @@ class BackupRestore extends AbstractCommand
         {
             // Fatal cases must be caught here: an unhandled throwable would land
             // at the process as exit code 1, not 255 (Joomla console maps 0 to 1)
+            $this->ioStyle->progressFinish();
+
             $exitCode    = BwPostmanErrorCodes::toExitCodeForThrowable($e);
             $languageKey = BwPostmanErrorCodes::getLanguageKey((int) $e->getCode());
-            $message     = $languageKey !== 'COM_BWPOSTMAN_ERROR_UNKNOWN'
+            $message     = BwLogText::prepareTextMessage($languageKey !== 'COM_BWPOSTMAN_ERROR_UNKNOWN'
                 ? Text::_($languageKey)
-                : $e->getMessage();
+                : $e->getMessage());
 
             $this->ioStyle->error(
                 sprintf('[%d] %s', $e->getCode(), $message)
             );
 
             return $exitCode;
+        }
+        finally
+        {
+            // Dispose of the temporary working copy if it still exists (on success the
+            // model already unlinked it as state->dest at the last table). This runs
+            // on the success path AND on every error/early-return path. The source
+            // file in the backup folder is never touched.
+            foreach (array_unique([$workFile, $tmpCopy]) as $fileToClean)
+            {
+                if (is_string($fileToClean) && $fileToClean !== '' && is_file($fileToClean))
+                {
+                    @unlink($fileToClean);
+                }
+            }
         }
     }
 

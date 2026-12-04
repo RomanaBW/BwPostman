@@ -81,13 +81,94 @@ class DatabaseDriver
     }
 
     /**
-     * Set the query to be executed
+     * Get the first column of the first row of a result set
      *
-     * @param   DatabaseQuery  $query  The query to be executed
+     * @return  mixed  The first column of the first row, or null
+     */
+    public function loadResult()
+    {
+        return null;
+    }
+
+    /**
+     * Get all rows of a result set as an array of associative arrays
+     *
+     * @return  array  The result set as an array of associative arrays
+     */
+    public function loadAssocList()
+    {
+        return [];
+    }
+
+    /**
+     * Escape a string for use in a query
+     *
+     * @param   string  $text  The string to escape
+     *
+     * @return  string  The escaped string
+     */
+    public function escape($text)
+    {
+        return $text;
+    }
+
+    /**
+     * Drops a table from the database
+     *
+     * @param   string  $table  The table to drop
+     * @param   bool    $ifExists  Not used in the mock
+     *
+     * @return  bool  True on success
+     */
+    public function dropTable($table, $ifExists = true)
+    {
+        return true;
+    }
+
+    /**
+     * Get the columns of a table
+     *
+     * @param   string  $table  The table name
+     *
+     * @return  array  Column objects with Field/Type/Null/Key/Default/Extra
+     */
+    public function getTableColumns($table, $typeOnly = true)
+    {
+        return [];
+    }
+
+    /**
+     * Get the keys of a table
+     *
+     * @param   string|array  $tables  The table name(s)
+     *
+     * @return  array  Key objects
+     */
+    public function getTableKeys($tables)
+    {
+        return [];
+    }
+
+    /**
+     * Get the CREATE statement(s) of a table
+     *
+     * @param   string|array  $tables  The table name(s)
+     *
+     * @return  array  Map of table name => CREATE statement
+     */
+    public function getTableCreate($tables)
+    {
+        return [];
+    }
+
+    /**
+     * Set the query to be executed (string or DatabaseQuery, like the real driver)
+     *
+     * @param   string|DatabaseQuery  $query  The query to be executed
      *
      * @return  DatabaseDriver  Returns this object to allow chaining
      */
-    public function setQuery(DatabaseQuery $query)
+    public function setQuery($query)
     {
         return $this;
     }
@@ -223,6 +304,90 @@ class DatabaseQuery
      * @return  DatabaseQuery  Returns this object to allow chaining
      */
     public function order($columns)
+    {
+        return $this;
+    }
+
+    /**
+     * Delete statement
+     *
+     * @param   string  $table  The table to delete from
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function delete($table = null)
+    {
+        return $this;
+    }
+
+    /**
+     * Update statement
+     *
+     * @param   string  $table  The table to update
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function update($table = null)
+    {
+        return $this;
+    }
+
+    /**
+     * Set statement
+     *
+     * @param   string  $condition  The set condition
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function set($condition)
+    {
+        return $this;
+    }
+
+    /**
+     * Insert statement
+     *
+     * @param   string  $table  The table to insert into
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function insert($table)
+    {
+        return $this;
+    }
+
+    /**
+     * Columns of an insert statement
+     *
+     * @param   array  $columns  The column names
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function columns($columns)
+    {
+        return $this;
+    }
+
+    /**
+     * Values of an insert statement
+     *
+     * @param   string  $values  The values
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function values($values)
+    {
+        return $this;
+    }
+
+    /**
+     * Group statement
+     *
+     * @param   string  $columns  The columns to group by
+     *
+     * @return  DatabaseQuery  Returns this object to allow chaining
+     */
+    public function group($columns)
     {
         return $this;
     }

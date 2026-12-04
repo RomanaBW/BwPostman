@@ -203,4 +203,105 @@ class BwRestoreStateTest extends TestCase
 		$state->currentStep = 12;
 		$this->assertEquals(12, $state->currentStep);
 	}
+
+	/**
+	 * Test that the backup context fields (steps 4-12) have correct defaults.
+	 *
+	 * @return  void
+	 *
+	 * @since   4.4.0
+	 */
+	public function testBackupContextDefaults(): void
+	{
+		$state = new BwRestoreState();
+
+		$this->assertIsArray($state->generals);
+		$this->assertEmpty($state->generals);
+		$this->assertEquals('', $state->backupVersion);
+		$this->assertIsArray($state->comAssets);
+		$this->assertEmpty($state->comAssets);
+		$this->assertIsArray($state->userGroups);
+		$this->assertEmpty($state->userGroups);
+		$this->assertIsArray($state->modifiedAssets);
+		$this->assertEmpty($state->modifiedAssets);
+		$this->assertIsArray($state->neededTableObjects);
+		$this->assertEmpty($state->neededTableObjects);
+		$this->assertIsArray($state->installedTableNames);
+		$this->assertEmpty($state->installedTableNames);
+		$this->assertFalse($state->restorePointCreated);
+	}
+
+	/**
+	 * Test setting the backup context fields (steps 4-12).
+	 *
+	 * @return  void
+	 *
+	 * @since   4.4.0
+	 */
+	public function testBackupContextProperties(): void
+	{
+		$state = new BwRestoreState();
+
+		$tableObject = new \stdClass();
+		$tableObject->name = '#__bwpostman_campaigns';
+
+		$state->generals = ['BwPostmanVersion' => '4.4.0', 'SaveDate' => '2026-11-28_10:00'];
+		$state->backupVersion = '4.4.0';
+		$state->comAssets = [['name' => 'com_bwpostman', 'rules' => '{}']];
+		$state->userGroups = [['id' => 8, 'title' => 'Administrator']];
+		$state->modifiedAssets = ['#__bwpostman_campaigns' => [['rules' => '{}']]];
+		$state->neededTableObjects = [$tableObject];
+		$state->installedTableNames = ['#__bwpostman_campaigns', '#__bwpostman_subscribers'];
+		$state->restorePointCreated = true;
+
+		$this->assertEquals('4.4.0', $state->generals['BwPostmanVersion']);
+		$this->assertEquals('2026-11-28_10:00', $state->generals['SaveDate']);
+		$this->assertEquals('4.4.0', $state->backupVersion);
+		$this->assertCount(1, $state->comAssets);
+		$this->assertCount(1, $state->userGroups);
+		$this->assertCount(1, $state->modifiedAssets);
+		$this->assertSame($tableObject, $state->neededTableObjects[0]);
+		$this->assertCount(2, $state->installedTableNames);
+		$this->assertTrue($state->restorePointCreated);
+	}
+
+	/**
+	 * Test that copy() also copies the backup context fields by value.
+	 *
+	 * @return  void
+	 *
+	 * @since   4.4.0
+	 */
+	public function testCopyIncludesBackupContext(): void
+	{
+		$state = new BwRestoreState();
+		$state->generals = ['BwPostmanVersion' => '4.4.0'];
+		$state->backupVersion = '4.4.0';
+		$state->comAssets = [['name' => 'com_bwpostman']];
+		$state->userGroups = [['id' => 8]];
+		$state->modifiedAssets = ['t' => ['a']];
+		$state->neededTableObjects = [new \stdClass()];
+		$state->installedTableNames = ['#__bwpostman_campaigns'];
+		$state->restorePointCreated = true;
+
+		$copy = $state->copy();
+
+		$this->assertEquals('4.4.0', $copy->backupVersion);
+		$this->assertEquals(['BwPostmanVersion' => '4.4.0'], $copy->generals);
+		$this->assertEquals([['name' => 'com_bwpostman']], $copy->comAssets);
+		$this->assertEquals([['id' => 8]], $copy->userGroups);
+		$this->assertEquals(['t' => ['a']], $copy->modifiedAssets);
+		$this->assertCount(1, $copy->neededTableObjects);
+		$this->assertEquals(['#__bwpostman_campaigns'], $copy->installedTableNames);
+		$this->assertTrue($copy->restorePointCreated);
+
+		// Modify copy, original must stay unchanged
+		$copy->comAssets[] = ['name' => 'other'];
+		$copy->installedTableNames[] = '#__bwpostman_subscribers';
+		$copy->restorePointCreated = false;
+
+		$this->assertCount(1, $state->comAssets);
+		$this->assertCount(1, $state->installedTableNames);
+		$this->assertTrue($state->restorePointCreated);
+	}
 }

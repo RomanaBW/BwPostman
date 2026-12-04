@@ -39,6 +39,7 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserService
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareTrait;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareTrait;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwRestoreState;
 use DOMDocument;
 use DOMElement;
 use Exception;
@@ -238,6 +239,42 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         parent::__construct();
 
         $this->db = $this->getDatabase();
+    }
+
+    /**
+     * Restore context for the neutral restore variants (*Neutral methods).
+     *
+     * Each neutral variant sets this from its BwRestoreState parameter, so the
+     * deep helpers (getBaseAsset(), getBaseAssetItem(), rewriteAssetUserGroups())
+     * read the backup context from here instead of UserState while a neutral
+     * variant runs. Outside neutral variants it is null and those helpers fall
+     * back to UserState, which keeps the installer and the backup path unchanged.
+     *
+     * @var BwRestoreState|null
+     *
+     * @since 4.4.0
+     */
+    private ?BwRestoreState $restoreState = null;
+
+    /**
+     * Set a value on the current restore state, mimicking the return contract of
+     * CMSApplication::setUserState(): it returns the PREVIOUS value (Registry::set()
+     * contract, Joomla 6.2.2 libraries/src/Application/CMSApplication.php:1233-1244;
+     * identical in 5.4.11). healAssetUserGroupsNeutral() relies on this quirk.
+     *
+     * @param   string  $property  Property name on BwRestoreState
+     * @param   mixed   $value     New value
+     *
+     * @return  mixed  The previous value, null if there was none
+     *
+     * @since 4.4.0
+     */
+    private function setRestoreStateValue(string $property, mixed $value): mixed
+    {
+        $previous = $this->restoreState->{$property} ?? null;
+        $this->restoreState->{$property} = $value;
+
+        return $previous;
     }
 
     /**
@@ -698,6 +735,24 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function getTableNamesFromDB(bool $restore = false): bool|array
     {
+        $result = $this->getTableNamesFromDBNeutral($restore, new BwRestoreState());
+
+        return $result['ok'] ? $result['tables'] : false;
+    }
+
+    /**
+     * Neutral variant of getTableNamesFromDB(): no echo, no UserState, no session.
+     * Also sets the list as property of all BwPostman tables with different variations of names.
+     *
+     * @param   bool            $restore  are we at restore mode?
+     * @param   BwRestoreState  $state    restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string, tables: array}
+     *
+     * @since  4.4.0
+     */
+    public function getTableNamesFromDBNeutral(bool $restore, BwRestoreState $state): array
+    {
         // Get database name
         $dbname = self::getDBName();
         $likeExp = $this->db->getPrefix() . 'bwpostman%';
@@ -715,7 +770,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         {
             BwPostmanHelper::logException($exception, 'MaintenanceModel BE');
 
-            return false;
+            return ['ok' => false, 'message' => $exception->getMessage(), 'tables' => []];
         }
 
         $tableArray      = [];
@@ -763,7 +818,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         $this->tableNames = $tableArray;
 
-        return $tableArray;
+        return ['ok' => true, 'message' => '', 'tables' => $tableArray];
     }
 
     /**
@@ -1044,6 +1099,23 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function getNeededTables(): false|array
     {
+        $result = $this->getNeededTablesNeutral(new BwRestoreState());
+
+        return $result['ok'] ? $result['tables'] : false;
+    }
+
+    /**
+     * Neutral variant of getNeededTables(): no UserState, no session. Residual echo
+     * from the body is kept for the GUI wrapper and buffered away by the core.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string, tables: array}
+     *
+     * @since  4.4.0
+     */
+    public function getNeededTablesNeutral(BwRestoreState $state): array
+    {
         // Import filesystem libraries. Perhaps not necessary, but does not hurt
         // get path to SQL install file of component
         $paths   = [];
@@ -1081,7 +1153,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 echo '<p class="text-danger">' . $message . '</p>';
 
-                return false;
+                return ['ok' => false, 'message' => $message, 'tables' => []];
             }
             else
             {
@@ -1295,7 +1367,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             } // end get file content
         } // end foreach file names
 
-        return $tables;
+        return ['ok' => true, 'message' => '', 'tables' => $tables];
     }
 
     /**
@@ -1330,6 +1402,27 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function checkTableNames(array $neededTables, array $genericTableNames, string $mode = 'check'): bool
     {
+        $result = $this->checkTableNamesNeutral($neededTables, $genericTableNames, $mode, new BwRestoreState());
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of checkTableNames(): no UserState, no session. Residual echo
+     * from the body and the private helpers is kept for the GUI wrapper and
+     * buffered away by the core.
+     *
+     * @param array          $neededTables       object list of table objects from sql install files
+     * @param array          $genericTableNames  names of tables, that are installed
+     * @param string         $mode               mode to check, "check( and repair)" or "restore"
+     * @param BwRestoreState $state              restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function checkTableNamesNeutral(array $neededTables, array $genericTableNames, string $mode, BwRestoreState $state): array
+    {
         $neededTableNames = [];
 
         // extract table names from table object list,
@@ -1346,19 +1439,19 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         {
             if (!$this->handleObsoleteTables($genericTableNames, $neededTableNames))
             {
-                return false;
+                return ['ok' => false, 'message' => 'handleObsoleteTables failed'];
             }
         }
 
         if (!$this->handleTableProperties($neededTables))
         {
-            return false;
+            return ['ok' => false, 'message' => 'handleTableProperties failed'];
         }
 
         $message = Text::_('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_KEYS_OK');
         echo '<p class="text-success">' . $message . '</p>';
 
-        return true;
+        return ['ok' => true, 'message' => $message];
     }
 
     /**
@@ -1817,7 +1910,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             if (!$modifyKey)
             {
                 $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_KEYS_INSTALL_ERROR', $table->name);
-                $this->logInfo($message);
+                // error path (GUI echoes this as text-danger): log with BW_ERROR, not BW_INFO
+                $this->logError($message);
 
                 echo '<p class="text-danger">' . $message . '</p>';
 
@@ -1939,6 +2033,30 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             return 0;
         }
 
+        $result = $this->checkTableColumnsNeutral($checkTable, new BwRestoreState());
+
+        return $result['ok'] ? 'Column check finished' : $result['message'];
+    }
+
+    /**
+     * Neutral variant of checkTableColumns(): no UserState, no session. Residual echo
+     * from the body and the private helpers is kept for the GUI wrapper and
+     * buffered away by the core.
+     *
+     * @param   object          $checkTable  object of table from installation file, that must be installed
+     * @param   BwRestoreState  $state       restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: int|string}
+     *
+     * @since  4.4.0
+     */
+    public function checkTableColumnsNeutral(object $checkTable, BwRestoreState $state): array
+    {
+        if (!is_object($checkTable))
+        {
+            return ['ok' => false, 'message' => 0];
+        }
+
         $neededColumns    = [];
 
         foreach ($checkTable->columns as $col)
@@ -1970,7 +2088,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         {
             BwPostmanHelper::logException($exception, 'MaintenanceModel BE');
 
-            return 'Get table columns error';
+            return ['ok' => false, 'message' => 'Get table columns error'];
         }
 
         foreach ($columnsObject as $col)
@@ -1992,13 +2110,13 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             // check for needed columns and add them if needed
             if($this->handleNeededColumns($neededColumns, $i, $search_cols_1, $checkTable) === false)
             {
-                return 'Needed Columns Error';
+                return ['ok' => false, 'message' => 'Needed Columns Error'];
             }
 
             // check for obsolete columns and remove them if needed
             if($this->handleObsoleteColumns($installedColumns[$i], $search_cols_2, $checkTable) === false)
             {
-                return  'Obsolete Columns Error';
+                return ['ok' => false, 'message' => 'Obsolete Columns Error'];
             }
         }
 
@@ -2012,7 +2130,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         if($attributesResult !== true)
         {
-            return 'Handle attributes error: ' . false;
+            return ['ok' => false, 'message' => 'Handle attributes error: ' . false];
         }
 
         $message = str_pad(strip_tags(Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_COLS_ATTRIBUTES_OK', $checkTable->name)), 4096);
@@ -2020,7 +2138,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         echo '<p class="text-success">' . $message . '</p>';
 
-        return 'Column check finished';
+        return ['ok' => true, 'message' => 'Column check finished'];
     }
 
 
@@ -2334,12 +2452,47 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function checkAssetId(): bool|string
     {
-        if($this->getTableNamesFromDB() === false)
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->comAssets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+
+        $result = $this->checkAssetIdNeutral($state);
+
+        if (!$result['ok'])
         {
             return false;
         }
 
         $returnMessage = '';
+
+        foreach ($result['messages'] as $message)
+        {
+            $returnMessage .= '<p class="text-success">' . $message . '</p>';
+        }
+
+        return $returnMessage;
+    }
+
+    /**
+     * Neutral variant of checkAssetId(): no echo, no UserState, no session.
+     * Returns plain success messages (the GUI wrapper wraps them in HTML).
+     *
+     * @param   BwRestoreState  $state  restore context (carries comAssets for the asset helpers)
+     *
+     * @return  array{ok: bool, message: string, messages: array<int, string>}
+     *
+     * @since  4.4.0
+     */
+    public function checkAssetIdNeutral(BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
+        if($this->getTableNamesFromDB() === false)
+        {
+            return ['ok' => false, 'message' => 'getTableNamesFromDB failed', 'messages' => []];
+        }
+
+        $messages = [];
 
         // Set tables that have column asset_id
         foreach ($this->tableNames as $table)
@@ -2351,7 +2504,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if ($hasAsset === -1)
             {
-                return false;
+                return ['ok' => false, 'message' => 'checkForAsset failed', 'messages' => []];
             }
 
             if ($hasAsset)
@@ -2361,7 +2514,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 if($itemAssetList === false)
                 {
-                    return false;
+                    return ['ok' => false, 'message' => 'getItemAssetList failed', 'messages' => []];
                 }
 
                 // The following array $itemIdsWithoutAssets holds ids of items, where the asset_id does not exist at
@@ -2388,7 +2541,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                         if ($assetExists === -1)
                         {
-                            return false;
+                            return ['ok' => false, 'message' => 'checkAssetIdExists failed', 'messages' => []];
                         }
 
                         if ($assetExists)
@@ -2398,7 +2551,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                             if (!$assetNameFits == -1)
                             {
-                                return false;
+                                return ['ok' => false, 'message' => 'checkAssetNameFits failed', 'messages' => []];
                             }
 
                             // If asset name not fits, we need a new asset (add to array $itemIdsWithoutAssets)
@@ -2431,7 +2584,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                         if ($assetId ===  -1)
                         {
-                            return false;
+                            return ['ok' => false, 'message' => 'getAssetIdByAssetName failed', 'messages' => []];
                         }
 
                         if (is_int($assetId) && $assetId > 0)
@@ -2449,7 +2602,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     if (!$itemIdsWithoutAssets)
                     {
-                        return false;
+                        return ['ok' => false, 'message' => 'getCompleteItemsWithoutAssetId failed', 'messages' => []];
                     }
 
                     if (is_array($itemsWithoutAsset) && count($itemsWithoutAsset) > 0)
@@ -2463,12 +2616,12 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                         if ($mapOldAssetIdsToNew === false)
                         {
-                            return false;
+                            return ['ok' => false, 'message' => 'insertAssets failed', 'messages' => []];
                         }
 
                         if (!$this->insertItems($itemsWithoutAsset, $table['tableNameGeneric'], $mapOldAssetIdsToNew))
                         {
-                            return  false;
+                            return ['ok' => false, 'message' => 'insertItems failed', 'messages' => []];
                         }
                     }
                 }
@@ -2479,14 +2632,14 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 {
                     if(!$this->healAssetsAtItemsTable($tableNameGeneric, $assetIdsByName))
                     {
-                        return false;
+                        return ['ok' => false, 'message' => 'healAssetsAtItemsTable failed', 'messages' => []];
                     }
                 }
 
                 $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_ASSET_OK', $tableNameGeneric);
                 $this->logInfo($message);
 
-                $returnMessage .= '<p class="text-success">' . $message . '</p>';
+                $messages[] = $message;
             }
         }
 
@@ -2495,10 +2648,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         if (!$assetRebuild)
         {
-            return false;
+            return ['ok' => false, 'message' => 'rebuildAssets failed', 'messages' => $messages];
         }
 
-        return $returnMessage;
+        return ['ok' => true, 'message' => '', 'messages' => $messages];
     }
 
     /**
@@ -2544,10 +2697,32 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function checkAssetParentId(): bool
     {
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->comAssets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+
+        $result = $this->checkAssetParentIdNeutral($state);
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of checkAssetParentId(): no echo, no UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (carries comAssets for getBaseAsset)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function checkAssetParentIdNeutral(BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
         // Set tables that has column asset_id
         if($this->getTableNamesFromDB() === false)
         {
-            return false;
+            return ['ok' => false, 'message' => 'getTableNamesFromDB failed'];
         }
 
         foreach ($this->tableNames as $table)
@@ -2558,7 +2733,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if ($hasAsset === -1)
             {
-                return false;
+                return ['ok' => false, 'message' => 'checkForAsset failed'];
             }
 
             if ($hasAsset)
@@ -2568,7 +2743,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 if ($sectionAsset === false)
                 {
-                    return  false;
+                    return ['ok' => false, 'message' => 'getBaseAsset failed'];
                 }
 
                 // Replace parent asset id of items with component as parent
@@ -2590,12 +2765,12 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                    return false;
+                    return ['ok' => false, 'message' => $message];
                 }
             }
         }
 
-        return true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -2607,6 +2782,22 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      * @since    1.0.1
      */
     public function checkUserIds(): bool
+    {
+        $result = $this->checkUserIdsNeutral(new BwRestoreState());
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of checkUserIds(): no echo, no UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function checkUserIdsNeutral(BwRestoreState $state): array
     {
         $query = $this->db->getQuery(true);
 
@@ -2647,10 +2838,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         {
             BwPostmanHelper::logException($exception, 'MaintenanceModel BE');
 
-            return false;
+            return ['ok' => false, 'message' => $exception->getMessage()];
         }
 
-        return true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -2947,12 +3138,43 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function healAssetUserGroups(array $table_names): bool
     {
-        $app = Factory::getApplication();
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->comAssets  = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+        $state->userGroups = $app->getUserState('com_bwpostman.maintenance.usergroups', []);
+        $state->tmpFile    = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
+
+        $result = $this->healAssetUserGroupsNeutral($table_names, $state);
+
+        // Write the backup context back to UserState for the GUI flow (same keys as before)
+        $app->setUserState('com_bwpostman.maintenance.modifiedAssets', $state->modifiedAssets);
+        $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
+        $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of healAssetUserGroups(): no echo at contract level, no
+     * UserState, no session — the backup context travels in BwRestoreState.
+     * Residual echo from deep helpers is kept for the GUI wrapper and buffered
+     * away by the core.
+     *
+     * @param   array           $table_names  names of tables
+     * @param   BwRestoreState  $state        restore context (comAssets, userGroups, tmpFile, modifiedAssets)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function healAssetUserGroupsNeutral(array $table_names, BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
 
         // process user groups, if they exist in backup
-        $com_assets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
-        $usergroups = $app->getUserState('com_bwpostman.maintenance.usergroups', []);
-        $tmp_file   = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
+        $com_assets = $state->comAssets;
+        $usergroups = $state->userGroups;
+        $tmp_file   = $state->tmpFile;
 
         $tables = [];
         if (!empty($tmp_file) && file_exists($tmp_file)) {
@@ -2981,7 +3203,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             }
         }
 
-        $app->setUserState('com_bwpostman.maintenance.modifiedAssets', $modifiedAssets);
+        $state->modifiedAssets = $modifiedAssets;
 
         if (count($usergroups))
         {
@@ -2989,7 +3211,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if ($groupsToReplace === -1)
             {
-                return false;
+                return ['ok' => false, 'message' => 'getCurrentUserGroups failed'];
             }
 
             if (is_array($groupsToReplace))
@@ -2997,10 +3219,12 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 // rewrite component asset user groups
                 if (!$this->rewriteAssetUserGroups('component', $com_assets, $groupsToReplace))
                 {
-                    return  false;
+                    return ['ok' => false, 'message' => 'rewriteAssetUserGroups component failed'];
                 }
 
-                $com_assets = $app->setUserState('com_bwpostman.maintenance.com_assets', $com_assets);
+                // CMSApplication::setUserState() returns the PREVIOUS value (Registry::set()
+                // contract) — keep that quirk: the local $com_assets gets the previous value
+                $com_assets = $this->setRestoreStateValue('comAssets', $com_assets);
 
                 // rewrite table asset user groups
                 foreach ($table_names as $table)
@@ -3012,14 +3236,16 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                         $assets = $tables[$table]['table_assets'];
                         if (!$this->rewriteAssetUserGroups($table, $assets, $groupsToReplace))
                         {
-                            return  false;
+                            return ['ok' => false, 'message' => 'rewriteAssetUserGroups table failed'];
                         }
                     }
                 }
             }
 
-            $app->setUserState('com_bwpostman.maintenance.com_assets', $com_assets);
-            $app->setUserState('com_bwpostman.maintenance.usergroups', '');
+            $this->setRestoreStateValue('comAssets', $com_assets);
+            // The GUI wrote '' here; an empty array is the output-invisible normalization
+            // (count('') would be a TypeError on PHP 8 if the method ran twice)
+            $state->userGroups = [];
 
             $message =  Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_PROCESS_USERGROUPS_PROCESSED');
 
@@ -3032,7 +3258,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $this->logInfo($message);
         echo '<p class="text-success">' . $message . '</p>';
 
-        return  true;
+        return ['ok' => true, 'message' => $message];
     }
 
     /**
@@ -3048,8 +3274,33 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function anewBwPostmanTables(array $tables): bool|string
     {
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->tmpFile   = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
+        $state->comAssets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+
+        $result = $this->anewBwPostmanTablesNeutral($tables, $state);
+
+        return $result['ok'] ? true : $result['message'];
+    }
+
+    /**
+     * Neutral variant of anewBwPostmanTables(): no echo at contract level, no
+     * UserState, no session — the buffer file path travels in BwRestoreState.
+     *
+     * @param   array           $tables  array of generic table names read from backup file
+     * @param   BwRestoreState  $state   restore context (tmpFile, comAssets for createBaseAssets)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function anewBwPostmanTablesNeutral(array $tables, BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
         // @ToDo: Check for process of plugin tables
-        $tmp_file      = Factory::getApplication()->getUserState('com_bwpostman.maintenance.tmp_file', '');
+        $tmp_file      = $state->tmpFile;
         $fp            = fopen($tmp_file, 'r');
         $tablesQueries = unserialize(fread($fp, filesize($tmp_file)));
         $tablePrefix   = $this->db->getPrefix();
@@ -3066,7 +3317,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if (!$tmpExists)
             {
-                return Text::sprintf('backup table %s does not exist! Perhaps second restore trial?', $realTmpTable, false);
+                return ['ok' => false, 'message' => Text::sprintf('backup table %s does not exist! Perhaps second restore trial?', $realTmpTable, false)];
             }
 
             // !!!Do this only, if restore point is valid (temporary table exists!)
@@ -3079,24 +3330,24 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                     $table = 'unknown';
                 }
 
-                return Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_DROP_TABLE_ERROR', $table, false);
+                return ['ok' => false, 'message' => Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_DROP_TABLE_ERROR', $table, false)];
             }
 
             $tableCreateResult = $this->createBwPostmanTableAnew($table, $tablesQueries);
 
             if ($tableCreateResult !== true)
             {
-                return Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_CREATE_TABLE_ERROR', $table, $tableCreateResult);
+                return ['ok' => false, 'message' => Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_CREATE_TABLE_ERROR', $table, $tableCreateResult)];
             }
         }
 
         // Update component asset and initialise section assets
         if (!$this->createBaseAssets(true))
         {
-            return Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_SAVE_ASSETS_COMPONENT_ERROR');
+            return ['ok' => false, 'message' => Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_SAVE_ASSETS_COMPONENT_ERROR')];
         }
 
-        return  true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -3114,10 +3365,46 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function reWriteTables(string $table, string &$currentContent, bool $lastTable = false): bool
     {
-        $tmp_file        = Factory::getApplication()->getUserState('com_bwpostman.maintenance.tmp_file', '');
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->tmpFile        = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
+        $state->dest           = $app->getUserState('com_bwpostman.maintenance.dest', '');
+        $state->modifiedAssets = $app->getUserState('com_bwpostman.maintenance.modifiedAssets', []);
+        $state->comAssets      = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+
+        $result = $this->reWriteTablesNeutral($table, $lastTable, $state);
+
+        if ($result['ok'])
+        {
+            $currentContent .= '<p class="text-success">' . $result['message'] . '</p>';
+        }
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of reWriteTables(): no echo at contract level, no UserState,
+     * no session, no reference parameter — the success message is returned in the
+     * result array (the GUI wrapper appends it to &$currentContent).
+     *
+     * @param   string          $table      generic name of table to rewrite
+     * @param   bool            $lastTable  is this the last table?
+     * @param   BwRestoreState  $state      restore context (tmpFile, dest, modifiedAssets, comAssets)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function reWriteTablesNeutral(string $table, bool $lastTable, BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
+        $tmp_file        = $state->tmpFile;
         $tmpFileExists   = file_exists($tmp_file);
-        $dest            = Factory::getApplication()->getUserState('com_bwpostman.maintenance.dest', '');
-        $assetsFromState = Factory::getApplication()->getUserState('com_bwpostman.maintenance.modifiedAssets', []);
+        $dest            = $state->dest;
+        $assetsFromState = $state->modifiedAssets;
+
+        $contentMessage  = '';
 
         if ($tmpFileExists)
         {
@@ -3141,7 +3428,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                     unlink($dest);
                 }
 
-                return false;
+                return ['ok' => false, 'message' => 'getBaseAsset failed'];
             }
 
             // Set some loop values (block size, …)
@@ -3166,7 +3453,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 {
                     BwPostmanHelper::logException($exception, 'MaintenanceModel BE');
 
-                    return false;
+                    return ['ok' => false, 'message' => 'getTableColumns #__assets failed'];
                 }
 
                 $asset_name = $base_asset['name'];
@@ -3194,7 +3481,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                             if (!$this->updateBaseAsset($update_asset))
                             {
-                                return false;
+                                return ['ok' => false, 'message' => 'updateBaseAsset failed'];
                             }
                         }
                         else
@@ -3220,7 +3507,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                                     // write collected assets to table
                                     if (!$this->writeLoopAssets($dataset, $s, $base_asset, $asset_transform))
                                     {
-                                        return false;
+                                        return ['ok' => false, 'message' => 'writeLoopAssets failed'];
                                     }
 
                                     //reset loop values
@@ -3296,7 +3583,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                         // write collected data sets to table
                         if (!$this->writeLoopDatasets($dataset, $table))
                         {
-                            return false;
+                            return ['ok' => false, 'message' => 'writeLoopDatasets failed'];
                         }
 
                         // reset loop values
@@ -3309,13 +3596,15 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             $message =  Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_STORE_SUCCESS', $table);
             $this->logInfo($message);
 
-            $currentContent .= '<p class="text-success">' . $message . '</p>';
+            $contentMessage = $message;
 
             if ($table == '#__bwpostman_subscribers')
             {
-                if (!$this->checkUserIds())
+                $userIdsResult = $this->checkUserIdsNeutral($state);
+
+                if (!$userIdsResult['ok'])
                 {
-                    return false;
+                    return ['ok' => false, 'message' => 'checkUserIds failed'];
                 }
             }
 
@@ -3334,7 +3623,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 unlink($dest);
             }
         }
-        return true;
+        return ['ok' => true, 'message' => $contentMessage];
     }
 
     /**
@@ -3402,6 +3691,36 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function parseTablesData(string $file): bool|array
     {
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+
+        $result = $this->parseTablesDataNeutral($file, $state);
+
+        // Write the parsed backup context back to UserState for the GUI flow (same keys as before)
+        $app->setUserState('com_bwpostman.maintenance.generals', $state->generals);
+        $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
+        $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
+        $app->setUserState('com_bwpostman.maintenance.tmp_file', $state->tmpFile);
+
+        return $result['tableNames'];
+    }
+
+    /**
+     * Neutral variant of parseTablesData(): no echo at contract level, no
+     * UserState, no session — the parsed backup context (generals, comAssets,
+     * userGroups, tmpFile) travels in BwRestoreState.
+     *
+     * @param   string          $file   backup file to parse
+     * @param   BwRestoreState  $state  restore context, filled by this method
+     *
+     * @return  array{ok: bool, message: string, tableNames: array}
+     *
+     * @throws  BwException  1011/1012/1015 on file/parse problems, 10199 on buffer file problems
+     *
+     * @since  4.4.0
+     */
+    public function parseTablesDataNeutral(string $file, BwRestoreState $state): array
+    {
         $memoryConsumption = memory_get_usage(true) / (1024.0 * 1024.0);
         $message =  sprintf('Memory   consumption before parsing:  %01.3f MB', $memoryConsumption);
         $this->logDebug($message);
@@ -3441,15 +3760,16 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         // Get general data
         $app = Factory::getApplication();
         $generals = $this->xmlParser->getGeneralData($xml);
-        $app->setUserState('com_bwpostman.maintenance.generals', $generals);
+        $state->generals = is_array($generals) ? $generals : [];
+        $state->backupVersion = (string) ($state->generals['BwPostmanVersion'] ?? '');
 
         // Get component asset
         $com_assets = $this->xmlParser->getComponentAssets($xml);
-        $app->setUserState('com_bwpostman.maintenance.com_assets', $com_assets);
+        $state->comAssets = is_array($com_assets) ? $com_assets : [];
 
         // Get backed up user groups
         $usergroups = $this->xmlParser->getUsergroups($xml);
-        $app->setUserState('com_bwpostman.maintenance.usergroups', $usergroups);
+        $state->userGroups = is_array($usergroups) ? $usergroups : [];
 
 
         // Get all tables from the xml file converted to arrays recursively, results in an array/list of table-arrays
@@ -3528,10 +3848,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         echo '<p class="text-success">' . $message . '</p><br />';
 
-        $app->setUserState('com_bwpostman.maintenance.tmp_file', $tmp_file);
+        $state->tmpFile = $tmp_file;
         fclose($fp);
 
-        return $table_names;
+        return ['ok' => true, 'message' => '', 'tableNames' => $table_names];
     }
 
     /**
@@ -3542,6 +3862,23 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      * @since    1.3.0
      */
     public function deleteSubAssets(): bool
+    {
+        $result = $this->deleteSubAssetsNeutral(new BwRestoreState());
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of deleteSubAssets(): no echo at contract level, no
+     * UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function deleteSubAssetsNeutral(BwRestoreState $state): array
     {
         $query = $this->db->getQuery(true);
         $query->delete($this->db->quoteName('#__assets'));
@@ -3561,7 +3898,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 $message =  Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_ASSET_DELETE_ERROR');
                 $this->logError($message);
 
-                return false;
+                return ['ok' => false, 'message' => $message];
             }
             else
             {
@@ -3577,10 +3914,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-            return false;
+            return ['ok' => false, 'message' => $message];
         }
 
-        return  true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -3595,10 +3932,33 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function healAssetsTable(): bool
     {
+        $app   = Factory::getApplication();
+        $state = new BwRestoreState();
+        $state->comAssets = $app->getUserState('com_bwpostman.maintenance.com_assets', []);
+
+        $result = $this->healAssetsTableNeutral($state);
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of healAssetsTable(): no echo at contract level, no
+     * UserState, no session — comAssets travels in BwRestoreState.
+     *
+     * @param   BwRestoreState  $state  restore context (carries comAssets)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function healAssetsTableNeutral(BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
         try
         {
             // com_assets are from state = from input file!
-            $com_assets = Factory::getApplication()->getUserState('com_bwpostman.maintenance.com_assets', []);
+            $com_assets = $state->comAssets;
             $query      = $this->db->getQuery(true);
 
             // first get lft from main asset com_bwpostman, This is the one already existing in table
@@ -3606,7 +3966,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if (!$base_asset)
             {
-                return  false;
+                return ['ok' => false, 'message' => 'getBaseAsset failed'];
             }
 
             // Calculate complete gap caused by BwPostman. Subtract 1 to provide space for right value of BwPostman
@@ -3656,7 +4016,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 $message =  Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_ASSET_REPAIR_ERROR');
                 $this->logError($message);
 
-                return false;
+                return ['ok' => false, 'message' => $message];
             }
             else
             {
@@ -3673,10 +4033,10 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-            return false;
+            return ['ok' => false, 'message' => $message];
         }
 
-        return  true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -3702,7 +4062,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         if (!$onlyHeal && $table != 'component')
         {
-            $stateAssetsRaw = Factory::getApplication()->getUserState('com_bwpostman.maintenance.com_assets', '');
+            // While a neutral restore variant runs, the backup context comes from
+            // BwRestoreState; otherwise (installer, GUI wrapper already seeded) from UserState
+            $stateAssetsRaw = $this->restoreState !== null
+                ? ($this->restoreState->comAssets ?? '')
+                : Factory::getApplication()->getUserState('com_bwpostman.maintenance.com_assets', '');
         }
 
         if (is_array($stateAssetsRaw) && count($stateAssetsRaw) > 0)
@@ -4202,7 +4566,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     private function rewriteAssetUserGroups(string $table, array &$assets, array $groupsToReplace): bool
     {
-        $modifiedAssets  = Factory::getApplication()->getUserState('com_bwpostman.maintenance.modifiedAssets', []);
+        $modifiedAssets  = $this->restoreState !== null
+            ? ($this->restoreState->modifiedAssets ?? [])
+            : Factory::getApplication()->getUserState('com_bwpostman.maintenance.modifiedAssets', []);
         $old_ids         = [];
 
         foreach ($groupsToReplace as $groupToReplace)
@@ -4259,7 +4625,15 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                             {
                                 // update table assets
                                 $modifiedAssets[$table][$i]['rules'] = json_encode($rules);
-                                Factory::getApplication()->setUserState('com_bwpostman.maintenance.modifiedAssets', $modifiedAssets);
+
+                                if ($this->restoreState !== null)
+                                {
+                                    $this->restoreState->modifiedAssets = $modifiedAssets;
+                                }
+                                else
+                                {
+                                    Factory::getApplication()->setUserState('com_bwpostman.maintenance.modifiedAssets', $modifiedAssets);
+                                }
                             }
                         }
                     }
@@ -4291,6 +4665,22 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function createRestorePoint(): bool
     {
+        $result = $this->createRestorePointNeutral(new BwRestoreState());
+
+        return $result['ok'];
+    }
+
+    /**
+     * Neutral variant of createRestorePoint(): no echo, no UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function createRestorePointNeutral(BwRestoreState $state): array
+    {
         $tables = $this->getAffectedTables();
 
         foreach ($tables as $table)
@@ -4311,7 +4701,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                return false;
+                return ['ok' => false, 'message' => $message];
             }
 
             // copy affected tables to temporary tables, structure part
@@ -4328,7 +4718,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                return false;
+                return ['ok' => false, 'message' => $message];
             }
 
             // copy affected tables to temporary tables, data set part
@@ -4345,11 +4735,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                return false;
+                return ['ok' => false, 'message' => $message];
             }
         }
 
-        return true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -4363,6 +4753,22 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      * @since    1.3.0
      */
     public function restoreRestorePoint(): bool|string
+    {
+        $result = $this->restoreRestorePointNeutral(new BwRestoreState());
+
+        return $result['ok'] ? true : $result['message'];
+    }
+
+    /**
+     * Neutral variant of restoreRestorePoint(): no echo, no UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function restoreRestorePointNeutral(BwRestoreState $state): array
     {
         $tables      = $this->getAffectedTables(true);
 
@@ -4381,7 +4787,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if (!$tmpExists)
             {
-                return Text::sprintf('backup table %s does not exist! Perhaps second restore trial?', $tableToCheck . '_tmp', false);
+                return ['ok' => false, 'message' => Text::sprintf('backup table %s does not exist! Perhaps second restore trial?', $tableToCheck . '_tmp', false)];
             }
 
             // !!!Do this only, if restore point is valid (temporary table exists!)
@@ -4399,7 +4805,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                return $message;
+                return ['ok' => false, 'message' => $message];
             }
 
             // rename temporary tables to real ones
@@ -4412,8 +4818,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 $this->db->setQuery($query);
                 $this->db->execute();
 
-                $message = Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_POINT_RESTORED_WARNING');
-                $this->logInfo($message);
+                // Rollback warning per table, table-specific like the success message
+                // (COM_BWPOSTMAN_MAINTENANCE_RESTORE_STORE_SUCCESS). This is the restore
+                // error path (rollback), so it logs with BW_ERROR, not BW_INFO.
+                $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_POINT_RESTORED_WARNING_TABLE', $table['tableNameGeneric']);
+                $this->logError($message);
             }
             catch (RuntimeException $exception)
             {
@@ -4421,11 +4830,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                return $message;
+                return ['ok' => false, 'message' => $message];
             }
         }
 
-        return true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -4440,11 +4849,27 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      */
     public function deleteRestorePoint(): bool|string
     {
+        $result = $this->deleteRestorePointNeutral(new BwRestoreState());
+
+        return $result['ok'] ? true : $result['message'];
+    }
+
+    /**
+     * Neutral variant of deleteRestorePoint(): no echo, no UserState, no session.
+     *
+     * @param   BwRestoreState  $state  restore context (unused here, kept for a uniform signature)
+     *
+     * @return  array{ok: bool, message: string}
+     *
+     * @since  4.4.0
+     */
+    public function deleteRestorePointNeutral(BwRestoreState $state): array
+    {
         $tables = $this->getAffectedTables();
 
         if (!$tables)
         {
-            return false;
+            return ['ok' => false, 'message' => 'getAffectedTables failed'];
         }
 
             foreach ($tables as $table)
@@ -4462,11 +4887,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     BwPostmanHelper::logException($exception, 'MaintenanceModel BE', BwLogger::BW_ERROR, $message);
 
-                    return $message;
+                    return ['ok' => false, 'message' => $message];
                 }
             }
 
-        return  true;
+        return ['ok' => true, 'message' => ''];
     }
 
     /**
@@ -4662,7 +5087,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
     private function getBaseAssetItem(array $table): bool|array
     {
         // If state is set, use this
-        $stateAssetsRaw = Factory::getApplication()->getUserState('com_bwpostman.maintenance.com_assets', []);
+        $stateAssetsRaw = $this->restoreState !== null
+            ? ($this->restoreState->comAssets ?? [])
+            : Factory::getApplication()->getUserState('com_bwpostman.maintenance.com_assets', []);
 
         if (is_array($stateAssetsRaw) && count($stateAssetsRaw) > 0)
         {

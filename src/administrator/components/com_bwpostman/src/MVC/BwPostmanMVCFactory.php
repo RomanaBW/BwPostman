@@ -36,6 +36,7 @@ use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLoggerInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwUserStateInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\BwXmlParserInterface;
+use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceAwareInterface;
 use BoldtWebservice\Component\BwPostman\Administrator\Service\Core\BwMaintenanceRestoreCoreServiceInterface;
 use Exception;
@@ -138,9 +139,16 @@ class BwPostmanMVCFactory extends MVCFactory
         }
 
         if ($object instanceof BwMaintenanceRestoreCoreServiceAwareInterface) {
-            $object->setRestoreCoreService(
-                $this->container->get(BwMaintenanceRestoreCoreServiceInterface::class)
-            );
+            $restoreCoreService = $this->container->get(BwMaintenanceRestoreCoreServiceInterface::class);
+            $object->setRestoreCoreService($restoreCoreService);
+
+            // Deliberate circular wiring model <-> core: the core's steps 4-12 delegate
+            // to the model's neutral variants, so the model hands itself to the core.
+            // Both directions are set in this one place, so GUI and CLI share the same
+            // pair and no second restore path can emerge.
+            if ($object instanceof MaintenanceModel) {
+                $restoreCoreService->setMaintenanceModel($object);
+            }
         }
 
         if ($object instanceof BwBackupValidatorServiceAwareInterface) {

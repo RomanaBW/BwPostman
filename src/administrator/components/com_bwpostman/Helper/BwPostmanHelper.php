@@ -30,6 +30,7 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\Helper;
 defined('_JEXEC') or die('Restricted access');
 
 use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwLogger;
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLogText;
 use Exception;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
@@ -1861,12 +1862,12 @@ class BwPostmanHelper
     /**
      * @param Throwable $exception
      * @param string    $category
-     * @param string    $severity
+     * @param int       $severity
      * @param string    $preMessage
      *
      * @since 4.3.0
      */
-    public static function logException(Throwable $exception, string $category, string $severity = BwLogger::BW_ERROR, $preMessage = ''): void
+    public static function logException(Throwable $exception, string $category, int $severity = BwLogger::BW_ERROR, $preMessage = ''): void
     {
         $log_options    = array();
         $logger   = BwLogger::getInstance($log_options);
@@ -1884,7 +1885,14 @@ class BwPostmanHelper
         $message .= $eType . ' ' . $exception->getMessage();
         $message .= ' in file ' . $exception->getFile();
         $message .= ' at line ' . $exception->getLine();
-        $message .= ' Trace: ' . $trace;
+
+        // The trace is only appended when the effective log level is at least BW_DEBUG.
+        // The level decision reads the same shared source as the gating in
+        // BwLogger::addEntry() (BwLogText::getLogLevel()), not a separate read.
+        if (BwLogText::isTraceLevel())
+        {
+            $message .= ' Trace: ' . $trace;
+        }
 
         $logger->addEntry(new LogEntry($message, $severity, $category));
     }

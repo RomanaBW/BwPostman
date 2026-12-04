@@ -116,4 +116,31 @@ class BwPostmanMVCFactoryRestoreCoreInjectionTest extends TestCase
 
 		$this->assertSame($plain, $this->factory->createModel('Whatever', 'Administrator'));
 	}
+
+	/**
+	 * The deliberate circular wiring model <-> core: the factory also hands the
+	 * MaintenanceModel itself to the core (setMaintenanceModel), so the core's
+	 * steps 4-12 can delegate to the model's neutral variants. Both directions
+	 * are set in this one branch.
+	 *
+	 * @return void
+	 *
+	 * @since 4.4.0
+	 */
+	public function testCreateModelSetsMaintenanceModelOnRestoreCore(): void
+	{
+		$captured = null;
+
+		$this->coreMock->expects($this->once())
+			->method('setMaintenanceModel')
+			->willReturnCallback(function ($model) use (&$captured) {
+				$captured = $model;
+			});
+
+		$this->factory->createModelCallback = static fn () => new MaintenanceModel();
+
+		$model = $this->factory->createModel('Maintenance', 'Administrator');
+
+		$this->assertSame($model, $captured, 'the core must receive the very model instance the factory created');
+	}
 }

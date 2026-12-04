@@ -81,6 +81,23 @@ class BwPostmanErrorCodesExitMappingTest extends TestCase
 	}
 
 	/**
+	 * BwException code 10199 (temp buffer file, thrown by MaintenanceModel::getBufferFile())
+	 * lies outside the 1000-2999 range but is a functional error -> exit 1.
+	 * The thrown code itself is NOT changed.
+	 *
+	 * @return void
+	 *
+	 * @since 4.4.0
+	 */
+	public function testBwExceptionBufferFileCode10199MapsToFunctionalError(): void
+	{
+		$this->assertSame(
+			BwPostmanErrorCodes::EXIT_FUNCTIONAL_ERROR,
+			BwPostmanErrorCodes::toExitCodeForThrowable(new BwException('buffer file not writable', 10199))
+		);
+	}
+
+	/**
 	 * Any other throwable -> exit 255. An unhandled throwable would land at the
 	 * process as exit 1 (Joomla console maps 0 to 1), so the driver must map
 	 * fatal cases to 255 itself.

@@ -385,7 +385,11 @@ final class BwPostmanErrorCodes
         {
             $code = $throwable->getCode();
 
-            if (($code >= 1000 && $code < 3000) || ($code >= 3100 && $code <= 3199))
+            // 10199 is thrown by MaintenanceModel::getBufferFile() when the temp
+            // buffer file cannot be opened/truncated. It lies OUTSIDE the
+            // 1000-2999 range but is a functional error, so it maps to
+            // EXIT_FUNCTIONAL_ERROR. The thrown code itself is NOT changed.
+            if (($code >= 1000 && $code < 3000) || $code === 10199 || ($code >= 3100 && $code <= 3199))
             {
                 return self::EXIT_FUNCTIONAL_ERROR;
             }

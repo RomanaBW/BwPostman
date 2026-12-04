@@ -70,8 +70,15 @@ class MockXmlParser implements BwXmlParserInterface
     {
         $table_names = [];
         foreach ($x_tables as $table) {
-            if (isset($table->attributes->table)) {
-                $table_names[] = (string) $table->attributes->table;
+            // Real backups carry the name in the table attribute of the <tables>
+            // wrapper; the property form ->attributes->table does not work on
+            // SimpleXMLElement, the method form ->attributes() does.
+            if (isset($table->attributes()->table)) {
+                $table_names[] = (string) $table->attributes()->table;
+            }
+            elseif (isset($table->table_structure->table_name->name)) {
+                // Same nested form as the real BwXmlParserService::extractTableNames()
+                $table_names[] = (string) $table->table_structure->table_name->name;
             }
         }
         return $table_names;

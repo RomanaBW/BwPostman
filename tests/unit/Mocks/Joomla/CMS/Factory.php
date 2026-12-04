@@ -3,6 +3,14 @@ namespace Joomla\CMS;
 
 class Factory
 {
+    /**
+     * Settable container for tests that need Factory::getContainer() to return
+     * a real (mock) container, e.g. for MaintenanceModel::getGenericTableName().
+     *
+     * @var \Joomla\DI\Container|null
+     */
+    public static $container = null;
+
     public static function getApplication($config = null)
     {
         static $app = null;
@@ -14,7 +22,7 @@ class Factory
 
     public static function getContainer()
     {
-        return null;
+        return self::$container;
     }
 
     public static function getDatabase($options = [])

@@ -29,9 +29,12 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\Service\Core;
 use Exception;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
+use RuntimeException;
 use stdClass;
 
 use BoldtWebservice\Component\BwPostman\Administrator\Exception\BwPostmanRestoreException;
+use BoldtWebservice\Component\BwPostman\Administrator\Libraries\BwException;
+use BoldtWebservice\Component\BwPostman\Administrator\Model\MaintenanceModel;
 
 /**
  * Core service for table restore operations.
@@ -65,6 +68,17 @@ class BwMaintenanceRestoreCoreService implements BwMaintenanceRestoreCoreService
 	private $progressCallback;
 
 	/**
+	 * The maintenance model the steps 4-12 delegate to (its neutral variants).
+	 * Set via setMaintenanceModel() in BwPostmanMVCFactory::injectServices() —
+	 * deliberate circular wiring model <-> core, see the interface docblock.
+	 *
+	 * @var   MaintenanceModel|null
+	 *
+	 * @since  4.4.0
+	 */
+	private ?MaintenanceModel $maintenanceModel = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param   DatabaseDriver $db  The database driver
@@ -87,7 +101,7 @@ class BwMaintenanceRestoreCoreService implements BwMaintenanceRestoreCoreService
 	 * - tablesDone: int - Number of tables processed
 	 * - tablesTotal: int - Total number of tables
 	 * - type: string - Message type (info|warning|error)
-	 * - context: string - Message context (step_start|step_complete|skipped_table|error)
+	 * - context: string - Message context (step_start|step_complete|table_progress|skipped_table|error)
 	 * - skippedTables: array - List of skipped tables (for skipped_table context)
 	 *
 	 * @param   callable $callback  The callback function
@@ -99,6 +113,20 @@ class BwMaintenanceRestoreCoreService implements BwMaintenanceRestoreCoreService
 	public function setProgressCallback(callable $callback): void
 	{
 		$this->progressCallback = $callback;
+	}
+
+	/**
+	 * Set the maintenance model the core delegates to for steps 4-12.
+	 *
+	 * @param   MaintenanceModel  $maintenanceModel  The maintenance model
+	 *
+	 * @return  void
+	 *
+	 * @since  4.4.0
+	 */
+	public function setMaintenanceModel(MaintenanceModel $maintenanceModel): void
+	{
+		$this->maintenanceModel = $maintenanceModel;
 	}
 
 	/**
@@ -149,6 +177,44 @@ class BwMaintenanceRestoreCoreService implements BwMaintenanceRestoreCoreService
 	 */
 	public function runStep(int $step, BwRestoreState $state): BwRestoreState
 	{
+		// Steps 6-11 change the database after the restore point was created (step 5).
+		// The CORE triggers the rollback here — not the driver — so the CLI path has
+		// the same rollback semantics as the GUI (MaintenancejsonController::
+		// handleBwException(): rollback for codes 1060-1200 and 1340-1399). On rollback
+		// failure the original fachliche exception is still rethrown (exit stays 1);
+		// only an unexpected error during the rollback itself (e.g. DB gone) escapes
+		// as-is and maps to exit 255 in the driver.
+		if ($step >= 6 && $step <= 11)
+		{
+			try
+			{
+				return $this->dispatchStep($step, $state);
+			}
+			catch (BwException $exception)
+			{
+				if ($state->restorePointCreated && $this->isRollbackCode((int) $exception->getCode()))
+				{
+					$this->performRollback($state);
+				}
+
+				throw $exception;
+			}
+		}
+
+		return $this->dispatchStep($step, $state);
+	}
+
+	/**
+	 * Dispatch a single restore step to its implementation.
+	 *
+	 * @param   int            $step   The step number to run (1-12)
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 *
+	 * @since  4.4.0
+	 */
+	private function dispatchStep(int $step, BwRestoreState $state): BwRestoreState
+	{
 		switch ($step)
 		{
 			case 1:
@@ -161,19 +227,31 @@ class BwMaintenanceRestoreCoreService implements BwMaintenanceRestoreCoreService
 				return $this->step3ReduceTables($state);
 
 			case 4:
-			case 5:
-			case 6:
-			case 7:
-			case 8:
-			case 9:
-			case 10:
-			case 11:
-			case 12:
-				// Steps 4-12: Not yet implemented for Phase 1
-				// Will be implemented in subsequent phases
-				$state->currentStep = $step + 1;
+				return $this->step4HealAssetUserGroups($state);
 
-return $state;
+			case 5:
+				return $this->step5CreateRestorePoint($state);
+
+			case 6:
+				return $this->step6DeleteSubAssetsAndHealAssets($state);
+
+			case 7:
+				return $this->step7RewriteTables($state);
+
+			case 8:
+				return $this->step8GetInstalledTableNames($state);
+
+			case 9:
+				return $this->step9CheckTableNames($state);
+
+			case 10:
+				return $this->step10CheckTableColumns($state);
+
+			case 11:
+				return $this->step11CheckAssetAndUserIds($state);
+
+			case 12:
+				return $this->step12DeleteRestorePoint($state);
 
 			default:
 				return $state;
@@ -390,6 +468,571 @@ return $state;
 		$state->currentStep = 4;
 
 		return $state;
+	}
+
+	/**
+	 * Step 4: Heal the user groups in the backed-up assets.
+	 *
+	 * Delegates to the neutral model variant with the table names from the state.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1040 if the model reports failure
+	 *
+	 * @since  4.4.0
+	 */
+	private function step4HealAssetUserGroups(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Healing asset user groups...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->healAssetUserGroupsNeutral($state->neededTables, $state)
+		);
+
+		if (!$result['ok'])
+		{
+			throw new BwException((string) ($result['message'] ?? '') ?: 'Healing asset user groups failed', 1040);
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => (string) ($result['message'] ?? ''),
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 5;
+
+		return $state;
+	}
+
+	/**
+	 * Step 5: Create the restore point (the _tmp table copies). On success the state
+	 * flags restorePointCreated, which anchors the rollback in steps 6-11 and step 12.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1360 if the model reports failure
+	 *
+	 * @since  4.4.0
+	 */
+	private function step5CreateRestorePoint(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Creating restore point...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->createRestorePointNeutral($state)
+		);
+
+		if (!$result['ok'])
+		{
+			throw new BwException((string) ($result['message'] ?? '') ?: 'Creating restore point failed', 1360);
+		}
+
+		$state->restorePointCreated = true;
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Restore point created',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 6;
+
+		return $state;
+	}
+
+	/**
+	 * Step 6: Delete the BwPostman sub assets and heal the assets table.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Codes 1060/1061 (model failure) or 1062 (unexpected), same as the GUI
+	 *
+	 * @since  4.4.0
+	 */
+	private function step6DeleteSubAssetsAndHealAssets(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Deleting sub assets and healing assets table...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		try
+		{
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->deleteSubAssetsNeutral($state)
+			);
+
+			if (!$result['ok'])
+			{
+				throw new BwException((string) ($result['message'] ?? '') ?: 'Deleting sub assets failed', 1060);
+			}
+
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->healAssetsTableNeutral($state)
+			);
+
+			if (!$result['ok'])
+			{
+				throw new BwException((string) ($result['message'] ?? '') ?: 'Healing assets table failed', 1061);
+			}
+		}
+		catch (BwException $exception)
+		{
+			throw $exception;
+		}
+		catch (Exception $exception)
+		{
+			throw new BwException($exception->getMessage(), 1062);
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Sub assets deleted, assets table healed',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 7;
+
+		return $state;
+	}
+
+	/**
+	 * Step 7: Create the BwPostman tables anew (once), then rewrite their content
+	 * from the backup table by table. Fires table_progress per table with
+	 * currentTable/tablesDone/tablesTotal from the state, and ONE step_complete
+	 * at the end of the step (per-table progress must not advance a step-level
+	 * progress bar, so the CLI driver sees exactly one step_complete per step).
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1015 (no tables), 1070 (anew failed), 1071 (rewrite failed)
+	 *
+	 * @since  4.4.0
+	 */
+	private function step7RewriteTables(BwRestoreState $state): BwRestoreState
+	{
+		$tables = $state->neededTables;
+
+		if (empty($tables))
+		{
+			throw new BwException(Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_NO_TABLES_ERROR'), 1015);
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Rewriting tables...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		// Create all tables anew first (GUI does this only when the table index is 0)
+		if ($state->currentTableIndex === 0)
+		{
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->anewBwPostmanTablesNeutral($tables, $state)
+			);
+
+			if (!$result['ok'])
+			{
+				throw new BwException((string) ($result['message'] ?? ''), 1070);
+			}
+		}
+
+		// Rewrite all tables one by one, with progress per table
+		while ($state->currentTableIndex < count($tables))
+		{
+			$i = $state->currentTableIndex;
+			$state->currentTable = $tables[$i];
+			$lastTable = ($i + 1 === count($tables));
+
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->reWriteTablesNeutral($state->currentTable, $lastTable, $state)
+			);
+
+			if (!$result['ok'])
+			{
+				throw new BwException((string) ($result['message'] ?? '') ?: 'Rewriting table failed', 1071);
+			}
+
+			$state->tablesDone++;
+			$state->currentTableIndex++;
+
+			$this->fireProgressCallback($state, [
+				'message'  => (string) ($result['message'] ?? '') ?: $state->currentTable,
+				'type'     => 'info',
+				'context'  => 'table_progress',
+			]);
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Tables rewritten',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 8;
+
+		return $state;
+	}
+
+	/**
+	 * Step 8: Get the names of the installed BwPostman tables into the state.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1080 if the model reports failure
+	 *
+	 * @since  4.4.0
+	 */
+	private function step8GetInstalledTableNames(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Reading installed table names...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->getTableNamesFromDBNeutral(false, $state)
+		);
+
+		if (!$result['ok'])
+		{
+			throw new BwException((string) ($result['message'] ?? '') ?: 'Reading installed table names failed', 1080);
+		}
+
+		$state->installedTableNames = array_values(
+			array_map(static fn ($table) => $table['tableNameGeneric'], $result['tables'])
+		);
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Found ' . count($state->installedTableNames) . ' installed tables',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 9;
+
+		return $state;
+	}
+
+	/**
+	 * Step 9: Check the table names (needed vs. installed, engine, charset, primary key).
+	 * The full needed table objects go into the state for step 10.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1090 on failure
+	 *
+	 * @since  4.4.0
+	 */
+	private function step9CheckTableNames(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Checking table names...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$neededResult = $this->callModelNeutral(
+			fn () => $this->requireModel()->getNeededTablesNeutral($state)
+		);
+
+		if (!$neededResult['ok'])
+		{
+			throw new BwException((string) ($neededResult['message'] ?? '') ?: 'Reading needed tables failed', 1090);
+		}
+
+		$state->neededTableObjects = $neededResult['tables'];
+
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->checkTableNamesNeutral($state->neededTableObjects, $state->installedTableNames, 'check', $state)
+		);
+
+		if (!$result['ok'])
+		{
+			throw new BwException((string) ($result['message'] ?? '') ?: 'Checking table names failed', 1090);
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => (string) ($result['message'] ?? ''),
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 10;
+
+		return $state;
+	}
+
+	/**
+	 * Step 10: Check the table columns of every needed table. Skipped with a warning
+	 * if the backup is newer than the installed version (same version gate as the GUI,
+	 * MaintenancejsonController::checkTableColumns()).
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 * @throws  BwException  Code 1100 on failure
+	 *
+	 * @since  4.4.0
+	 */
+	private function step10CheckTableColumns(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Checking table columns...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$versionOfBackup  = $state->backupVersion;
+		$installedVersion = $this->requireModel()->getBwPostmanVersion();
+		$doTableCheck     = version_compare($versionOfBackup, $installedVersion, 'le');
+
+		// Same dev override as the GUI: a variable version number always checks
+		if (str_contains($installedVersion, 'version_number'))
+		{
+			$doTableCheck = true;
+		}
+
+		// Do nothing if the backup version is newer than the installed version (data loss prevention)
+		if (!$doTableCheck)
+		{
+			$this->fireProgressCallback($state, [
+				'message'  => Text::_('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_NO_COLUMN_CHECK'),
+				'type'     => 'warning',
+				'context'  => 'step_complete',
+			]);
+
+			$state->currentStep = 11;
+
+			return $state;
+		}
+
+		foreach ($state->neededTableObjects as $checkTable)
+		{
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->checkTableColumnsNeutral($checkTable, $state)
+			);
+
+			if (!$result['ok'])
+			{
+				throw new BwException((string) ($result['message'] ?? '') ?: 'Checking table columns failed', 1100);
+			}
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Table columns checked',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 11;
+
+		return $state;
+	}
+
+	/**
+	 * Step 11: Check asset IDs, asset parent IDs and user IDs. Like the GUI these are
+	 * warnings, not errors — a failure is reported via callback and does not abort.
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 *
+	 * @since  4.4.0
+	 */
+	private function step11CheckAssetAndUserIds(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Checking asset and user IDs...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		foreach (['checkAssetIdNeutral', 'checkAssetParentIdNeutral', 'checkUserIdsNeutral'] as $method)
+		{
+			$result = $this->callModelNeutral(
+				fn () => $this->requireModel()->{$method}($state)
+			);
+
+			if (!$result['ok'])
+			{
+				// GUI parity: warning only, no exception
+				$this->fireProgressCallback($state, [
+					'message'  => (string) ($result['message'] ?? $method),
+					'type'     => 'warning',
+					'context'  => 'error',
+				]);
+			}
+		}
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Asset and user IDs checked',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 12;
+
+		return $state;
+	}
+
+	/**
+	 * Step 12: Delete the restore point (the _tmp table copies). Like the GUI a
+	 * failure here is only a warning — leftover _tmp tables are dropped by the next
+	 * createRestorePoint (DROP TABLE IF EXISTS).
+	 *
+	 * @param   BwRestoreState $state  The current restore state
+	 * @return  BwRestoreState  The updated state
+	 *
+	 * @since  4.4.0
+	 */
+	private function step12DeleteRestorePoint(BwRestoreState $state): BwRestoreState
+	{
+		$this->fireProgressCallback($state, [
+			'message'  => 'Deleting restore point...',
+			'type'     => 'info',
+			'context'  => 'step_start',
+		]);
+
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->deleteRestorePointNeutral($state)
+		);
+
+		if (!$result['ok'])
+		{
+			// GUI parity: warning only, no exception
+			$state->errors[] = ['code' => 1370, 'message' => (string) ($result['message'] ?? '')];
+
+			$this->fireProgressCallback($state, [
+				'message'  => (string) ($result['message'] ?? ''),
+				'type'     => 'warning',
+				'context'  => 'error',
+			]);
+		}
+
+		$state->restorePointCreated = false;
+
+		$this->fireProgressCallback($state, [
+			'message'  => 'Restore point deleted',
+			'type'     => 'info',
+			'context'  => 'step_complete',
+		]);
+
+		$state->currentStep = 13;
+
+		return $state;
+	}
+
+	/**
+	 * Get the maintenance model, or fail loudly if the wiring is missing.
+	 *
+	 * @return  MaintenanceModel
+	 *
+	 * @since  4.4.0
+	 */
+	private function requireModel(): MaintenanceModel
+	{
+		if ($this->maintenanceModel === null)
+		{
+			throw new RuntimeException('Maintenance model not set on the restore core service (wiring missing in BwPostmanMVCFactory::injectServices())');
+		}
+
+		return $this->maintenanceModel;
+	}
+
+	/**
+	 * Call a neutral model variant with output buffering: residual echo of the
+	 * delegated call is buffered and discarded, so no HTML ever reaches the state
+	 * or the CLI output. Public so the CLI driver can also route its direct parse
+	 * call through this wrapper; the return value is passed through unchanged.
+	 *
+	 * @param   callable  $call  The model call, returns the neutral result array
+	 * @return  array  The neutral result array
+	 *
+	 * @since  4.4.0
+	 */
+	public function callModelNeutral(callable $call): array
+	{
+		ob_start();
+
+		try
+		{
+			return $call();
+		}
+		finally
+		{
+			ob_end_clean();
+		}
+	}
+
+	/**
+	 * Whether the given fachliche code triggers a rollback — same ranges as the GUI
+	 * (MaintenancejsonController::handleBwException()).
+	 *
+	 * @param   int  $code  The exception code
+	 * @return  bool
+	 *
+	 * @since  4.4.0
+	 */
+	private function isRollbackCode(int $code): bool
+	{
+		return ($code >= 1060 && $code <= 1200) || ($code >= 1340 && $code <= 1399);
+	}
+
+	/**
+	 * Perform the rollback via the neutral restoreRestorePoint variant. The result
+	 * (success or failure) lands in state->errors and in an error callback; on
+	 * failure the message loudly says the database may be inconsistent and must be
+	 * checked manually. A thrown exception from the model itself (e.g. DB gone)
+	 * is NOT caught here — it escapes and maps to exit 255 in the driver.
+	 *
+	 * @param   BwRestoreState  $state  The current restore state
+	 * @return  void
+	 *
+	 * @since  4.4.0
+	 */
+	private function performRollback(BwRestoreState $state): void
+	{
+		$result = $this->callModelNeutral(
+			fn () => $this->requireModel()->restoreRestorePointNeutral($state)
+		);
+
+		if ($result['ok'])
+		{
+			$message = Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_POINT_RESTORED_WARNING');
+			$state->errors[] = ['code' => 0, 'message' => $message];
+
+			$this->fireProgressCallback($state, [
+				'message'  => $message,
+				'type'     => 'warning',
+				'context'  => 'error',
+			]);
+		}
+		else
+		{
+			$message = Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_RESTORE_RESTORE_POINT_ERROR_NOT_DONE')
+				. ' ' . Text::_('COM_BWPOSTMAN_MAINTENANCE_RESTORE_ROLLBACK_INCONSISTENT')
+				. ' ' . (string) ($result['message'] ?? '');
+
+			$state->errors[] = ['code' => 3102, 'message' => $message];
+
+			$this->fireProgressCallback($state, [
+				'message'  => $message,
+				'type'     => 'error',
+				'context'  => 'error',
+			]);
+		}
+
+		$state->restorePointCreated = false;
 	}
 
 	/**
@@ -632,7 +1275,7 @@ return $state;
 	private function isAbsolutePath(string $path): bool
 	{
 		// Windows: starts with drive letter and colon
-		if (preg_match('/^[a-zA-Z]:[\\\/]/', $path))
+        if (preg_match('#^[a-zA-Z]:[\\\\/]#', $path))
 		{
 			return true;
 		}

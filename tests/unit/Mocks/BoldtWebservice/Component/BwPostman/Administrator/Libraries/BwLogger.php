@@ -13,6 +13,18 @@ class BwLogger implements LoggerInterface
 
     private static $instance = null;
 
+    /**
+     * Recorded addEntry() calls for test assertions (last entry + all entries).
+     *
+     * @var mixed
+     */
+    public static $lastEntry = null;
+
+    /**
+     * @var array<int, mixed>
+     */
+    public static $entries = [];
+
     public static function getInstance()
     {
         if (self::$instance === null) {
@@ -23,7 +35,15 @@ class BwLogger implements LoggerInterface
 
     public function addEntry($entry)
     {
+        self::$lastEntry = $entry;
+        self::$entries[] = $entry;
         return true;
+    }
+
+    public static function resetEntries(): void
+    {
+        self::$lastEntry = null;
+        self::$entries = [];
     }
 
     public function emergency($message, array $context = []): void

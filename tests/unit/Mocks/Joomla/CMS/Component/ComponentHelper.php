@@ -3,6 +3,14 @@ namespace Joomla\CMS\Component;
 
 class ComponentHelper
 {
+    /**
+     * Test override for getParams(): when set, getParams() returns this registry
+     * (used to simulate a configured component parameter, e.g. "loglevel").
+     *
+     * @var \Joomla\Registry\Registry|null
+     */
+    public static $paramsOverride = null;
+
     public static function getComponent($name, $strict = false)
     {
         return (object)[
@@ -19,6 +27,10 @@ class ComponentHelper
 
     public static function getParams($name)
     {
+        if (self::$paramsOverride !== null) {
+            return self::$paramsOverride;
+        }
+
         return new \Joomla\Registry\Registry();
     }
 }

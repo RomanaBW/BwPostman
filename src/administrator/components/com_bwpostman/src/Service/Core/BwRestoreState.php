@@ -136,6 +136,86 @@ class BwRestoreState
 	 */
 	public string $dest = '';
 
+	// ========== Backup context (steps 4-12) ==========
+
+	/**
+	 * General information parsed from the backup file (Generals element),
+	 * at least BwPostmanVersion and SaveDate.
+	 *
+	 * @var   array<string, mixed>
+	 *
+	 * @since  4.4.0
+	 */
+	public array $generals = [];
+
+	/**
+	 * Version of BwPostman the backup was taken with (from generals,
+	 * used by the step 10 version gate).
+	 *
+	 * @var   string
+	 *
+	 * @since  4.4.0
+	 */
+	public string $backupVersion = '';
+
+	/**
+	 * Component assets read from the backup file (component_assets element).
+	 *
+	 * @var   array
+	 *
+	 * @since  4.4.0
+	 */
+	public array $comAssets = [];
+
+	/**
+	 * User groups read from the backup file (component_usergroups element).
+	 *
+	 * @var   array
+	 *
+	 * @since  4.4.0
+	 */
+	public array $userGroups = [];
+
+	/**
+	 * Table assets with rewritten user group rules (written in step 4,
+	 * read in step 7).
+	 *
+	 * @var   array
+	 *
+	 * @since  4.4.0
+	 */
+	public array $modifiedAssets = [];
+
+	/**
+	 * Full table objects (stdClass with name, install_query, columns, ...)
+	 * from the SQL install files, needed by steps 9 and 10.
+	 *
+	 * @var   array<int, object>
+	 *
+	 * @since  4.4.0
+	 */
+	public array $neededTableObjects = [];
+
+	/**
+	 * Generic names (#__ prefix) of the installed BwPostman tables,
+	 * result of step 8, input for step 9.
+	 *
+	 * @var   array<int, string>
+	 *
+	 * @since  4.4.0
+	 */
+	public array $installedTableNames = [];
+
+	/**
+	 * Whether the restore point (the _tmp table copies) was created in
+	 * step 5. Rollback anchor for the core's rollback in steps 6-11.
+	 *
+	 * @var   bool
+	 *
+	 * @since  4.4.0
+	 */
+	public bool $restorePointCreated = false;
+
 	// ========== Errors ==========
 
 	/**

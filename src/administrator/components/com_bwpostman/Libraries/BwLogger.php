@@ -28,8 +28,8 @@ namespace BoldtWebservice\Component\BwPostman\Administrator\Libraries;
 
 defined('_JEXEC') or die;
 
+use BoldtWebservice\Component\BwPostman\Administrator\Service\BwLogText;
 use Joomla\CMS\Log\LogEntry;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Psr\Log\LoggerAwareInterface;
@@ -166,9 +166,9 @@ class BwLogger extends W3cLogger implements LoggerAwareInterface
 	 */
 	public function addEntry(LogEntry $entry)
 	{
-		// Get component option loglevel
-		$param    = ComponentHelper::getParams('com_bwpostman');
-		$loglevel = $param->get('loglevel', self::BW_ERROR);
+		// Get component option loglevel — single shared read location (BwLogText::getLogLevel()),
+		// the same truth source the trace decision in BwPostmanHelper::logException() uses
+		$loglevel = BwLogText::getLogLevel();
 
 		// Rewrite Joomla default loglevel (Info) to the one of BwPostman (Info)
 		if ($entry->priority > 16)
@@ -250,6 +250,10 @@ class BwLogger extends W3cLogger implements LoggerAwareInterface
 
 			// Get a list of all the entry keys and make sure they are upper case.
 			$tmp = array_change_key_case(get_object_vars($entry), CASE_UPPER);
+
+			// Prepare the message for the text log: HTML contained in language strings is
+			// stripped here at the consumer (see BwLogText::prepareTextMessage())
+			$tmp['MESSAGE'] = BwLogText::prepareTextMessage((string) ($tmp['MESSAGE'] ?? ''));
 
 			// Decode the entry priority into an English string.
 			$tmp['PRIORITY'] = $this->priorities[$entry->priority];

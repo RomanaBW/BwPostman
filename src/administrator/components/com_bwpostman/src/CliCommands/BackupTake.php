@@ -81,12 +81,13 @@ class BackupTake extends AbstractCommand
      */
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
-        $session = Factory::getApplication()->getSession();
+        $session    = Factory::getApplication()->getSession();
+        $compressed = filter_var($input->getOption('compressed'), FILTER_VALIDATE_BOOLEAN);
 
         $this->configureSymfonyIO($input, $output);
         $title = Text::_('COM_BWPOSTMAN_CLI_BACKUP_TAKE_UNCOMPRESSED_HEAD');
 
-        if ($this->cliInput->getOption('compressed'))
+        if ($compressed)
         {
             $title = Text::_('COM_BWPOSTMAN_CLI_BACKUP_TAKE_COMPRESSED_HEAD');
         }
@@ -109,7 +110,7 @@ class BackupTake extends AbstractCommand
             return 255;
         }
 
-        $session->set('plg_bwpm_console_backup.compressed', $this->cliInput->getOption('compressed'));
+        $session->set('plg_bwpm_console_backup.compressed', $compressed);
         $session->set('plg_bwpm_console_backup.filename', $this->cliInput->getOption('filename') ?? '');
 //        $session->set('plg_bwpm_console_backup.backup_path', $this->cliInput->getOption('backup_path') ?? null);
         $session->set('plg_bwpm_console_backup.errorMsg', '');

@@ -9,11 +9,14 @@ Many thanks to all those people who have contributed bug reports and code fixes.
 Version 4.4.0 released (2026-11-25)----
 
 New
-- Adding CLI application to BwPostman to be able to do backup by command line
-- Added new BwLoggerTrait (PSR-4 compliant, DI-ready) for logging functionality
+- BwPostman 4.4.0 requires Joomla! 5.0.0 or later and PHP 8.1.0 or later. It does not work with Joomla! 4 any more.
+- Adding CLI application to BwPostman to be able to do backup and restore of tables by command line, optionally compressed as .xml.zip
+- New console plugin, which provides the CLI commands at the Joomla! console application. It is installed and enabled automatically together with the package, so the CLI commands work out of the box.
+- Added BwLoggerTrait (PSR-4 compliant, DI-ready) for logging functionality
 
 Improvement
 ~ Do additional check before writing XML to file, to ensure, XML is well-formed and contains some needed tags
+~ Backups are checked for accidental error messages inside the file and for a plausible number of backed up tables. If a check fails, the file is not offered for download and an error message is displayed. This applies to backups created at back end and via CLI.
 ~ User groups provided by backup file are created if not exists
 ~ Updated all direct trait consumers to use BwLoggerTrait
 ~ Added bootComponent() calls in modules to ensure namespace registration
@@ -22,7 +25,7 @@ Improvement
 ~ Removed the never-initialized private $container field and getContainer() from BwPostmanComponent (the method threw an Error on every call and had no callers in src or tests)
 
 Bugfix
-# Logged-in users, which are not also subscribers of BwPostman, are only displayed public mailing lists for registration.
+# For logged-in users, who are not also subscribers of BwPostman, only public mailing lists are displayed for registration.
 
 Deprecated
 - BwPostmanLoggerTrait deprecated (will be removed in v5.0.0)
@@ -881,4 +884,3 @@ Bugfix
 
 Apr-05-2013 Romana Boldt, Version 0.9.1
 ~ general changes to Joomla! 2.5
-

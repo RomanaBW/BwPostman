@@ -73,6 +73,10 @@ bwpm_accept7_db-6 ansible_connection=docker
 bwpm_accept7_web-6 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.11
 bwpm_accept7_tester-6 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.10
 
+bwpm_cli1_db-6 ansible_connection=docker
+bwpm_cli1_web-6 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.11
+bwpm_cli1_tester-6 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.10
+
 bwpm_accept1_db-4 ansible_connection=docker
 bwpm_accept1_web-4 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.11
 bwpm_accept1_tester-4 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.10
@@ -128,6 +132,10 @@ bwpm_accept6_tester-5 ansible_connection=docker ansible_python_interpreter=/usr/
 bwpm_accept7_db-5 ansible_connection=docker
 bwpm_accept7_web-5 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.9
 bwpm_accept7_tester-5 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.10
+
+bwpm_cli1_db-5 ansible_connection=docker
+bwpm_cli1_web-5 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.9
+bwpm_cli1_tester-5 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.10
 
 bwpm_acceptB2S_db-6 ansible_connection=docker
 bwpm_acceptB2S_web-6 ansible_connection=docker ansible_python_interpreter=/usr/bin/python3.11

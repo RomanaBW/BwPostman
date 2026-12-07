@@ -19,10 +19,12 @@ pipeline {
           DO_CURRENT_SMOKE  = 'true'
           DO_CURRENT_ACCEPT = 'true'
           DO_CURRENT_PERMS  = 'true'
+          DO_CURRENT_CLI    = 'true'
 
           DO_PREVIOUS_SMOKE  = 'true'
           DO_PREVIOUS_ACCEPT = 'true'
           DO_PREVIOUS_PERMS  = 'true'
+          DO_PREVIOUS_CLI    = 'true'
 
           PHP_VERSION_PREVIOUS = "{{ bw_php_version_previous }}"
           PHP_VERSION_CURRENT = "{{ bw_php_version_current }}"
@@ -34,6 +36,12 @@ pipeline {
 
           VERSIONS_EXTRA_VAR_PREVIOUS = "joomla_version=${JOOMLA_VERSION_PREVIOUS} bwpm_version=${BWPM_VERSION} php_selected_version=${PHP_VERSION_PREVIOUS}";
           VERSIONS_EXTRA_VAR_CURRENT = "joomla_version=${JOOMLA_VERSION_CURRENT} bwpm_version=${BWPM_VERSION} php_selected_version=${PHP_VERSION_CURRENT}";
+
+          J_MAIN_VERSION_PREVIOUS = "${JOOMLA_VERSION_PREVIOUS.substring(0,1)}";
+          J_MAIN_VERSION_CURRENT  = "${JOOMLA_VERSION_CURRENT.substring(0,1)}";
+
+          CLI_EXTRA_VAR_PREVIOUS = "j_main_version=${J_MAIN_VERSION_PREVIOUS} cli_db_host=bwpm_cli1_db-${J_MAIN_VERSION_PREVIOUS}";
+          CLI_EXTRA_VAR_CURRENT = "j_main_version=${J_MAIN_VERSION_CURRENT} cli_db_host=bwpm_cli1_db-${J_MAIN_VERSION_CURRENT}";
 
           DO_RECORD_SMOKE = "true";
           DO_RECORD_1 = "false";
@@ -104,6 +112,31 @@ pipeline {
       steps {
 //        echo "Dummy Smoke Remove"
         sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/remove-smoke-images.yml --extra-vars 'test_suite=accept1 ${VERSIONS_EXTRA_VAR_CURRENT}'"
+      }
+    }
+
+    stage('Run CLI tests current Joomla') {
+      when {
+        allOf {
+          expression {
+            return DO_CURRENT_CLI == 'true'
+          }
+          expression {
+            return DO_CURRENT_GENERAL == 'true'
+          }
+        }
+      }
+      steps {
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/run-cli-tests.yml --extra-vars 'project_base_dir=${WORKSPACE} test_suite=cli1 ${VERSIONS_EXTRA_VAR_CURRENT}'"
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars '${CLI_EXTRA_VAR_CURRENT}'"
+      }
+      post {
+        always {
+          sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/stop-acceptance-tests.yml --extra-vars 'test_suite=cli1 ${VERSIONS_EXTRA_VAR_CURRENT}'"
+        }
+        failure {
+          bwpmAcceptFailureContainer ("Suite_CLI", "${PROJECT_NAME_CURRENT}")
+        }
       }
     }
 
@@ -467,6 +500,31 @@ pipeline {
             }
     }
 
+    stage('Run CLI tests previous Joomla') {
+      when {
+        allOf {
+          expression {
+            return DO_PREVIOUS_CLI == 'true'
+          }
+          expression {
+            return DO_PREVIOUS_GENERAL == 'true'
+          }
+        }
+      }
+      steps {
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/run-cli-tests.yml --extra-vars 'project_base_dir=${WORKSPACE} test_suite=cli1 ${VERSIONS_EXTRA_VAR_PREVIOUS}'"
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars '${CLI_EXTRA_VAR_PREVIOUS}'"
+      }
+      post {
+        always {
+          sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/stop-acceptance-tests.yml --extra-vars 'test_suite=cli1 ${VERSIONS_EXTRA_VAR_PREVIOUS}'"
+        }
+        failure {
+          bwpmAcceptFailureContainer ("Suite_CLI_PREVIOUS", "${PROJECT_NAME_PREVIOUS}")
+        }
+      }
+    }
+
     stage('Run acceptance previous Joomla') {
       when {
           allOf {
@@ -716,4 +774,3 @@ pipeline {
 
   }
 }
-

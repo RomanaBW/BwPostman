@@ -1,0 +1,61 @@
+---
+# Vars for the cli1 CLI test suite (stage 2, design v4).
+
+webserver_name: Dev_6_Container
+
+cli_dir: "/var/www/html/cli"
+
+ide_export: export PHP_IDE_CONFIG="serverName={{ webserver_name }}"
+command_base: /usr/local/bin/php ./joomla.php
+
+# Target web container. Pipeline: bwpm_cli1_web-{{ j_main_version }} (from
+# acceptance_source.web_container_name, build/playbooks/vars/tester-image-vars.yml:249);
+# local FAST runs override with bwpm-fast-current-joomla / bwpm-fast-previous-joomla.
+# j_main_version is passed at invocation (never a literal here).
+target_container: "bwpm_cli1_web-{{ j_main_version }}"
+
+# Backup file provisioned by the suite itself (step 2 takes it, steps 3 and 5
+# restore from it). backup:take appends .xml when uncompressed (verified
+# empirically in the FAST runs: the take stores the base name plus .xml).
+backup_filename: "BwPostman_cli1_Tables"
+backup_file_xml: "BwPostman_cli1_Tables.xml"
+# Compressed counterpart with its own base name (step 2b takes it, step 2c
+# restores it). backup:take appends .xml.zip when compressed, matching the
+# GUI naming for compressed backups (verified empirically in the first FAST
+# run with the step 2b case: the take stores the base name plus .xml.zip),
+# so the take case passes the base name and the restore case passes the full
+# name including .xml.zip, analogous to the uncompressed pair above.
+backup_filename_zip: "BwPostman_cli1_Tables_c"
+backup_file_zip: "BwPostman_cli1_Tables_c.xml.zip"
+backup_dir_container: "/var/www/html/images/com_bwpostman/backup_tables"
+component_log_container: "/var/www/html/administrator/logs/bwpostman/BwPostman.log"
+
+# Case table for the shared task tests/CLI/tasks/cli-exec-task.yml.
+# expected_rc values: 0 = EXIT_SUCCESS, 1 = EXIT_FUNCTIONAL_ERROR
+# (src/.../Service/BwPostmanErrorCodes.php:69,78); markers [OK]/[ERROR] are the
+# Symfony ioStyle success/error lines (BackupTake.php:165, BackupRestore.php:259,275-277).
+cli1_cases:
+  backup_take:
+    command: "bwpostman:backup:take --compressed=false --filename={{ backup_filename }}"
+    expected_rc: 0
+    expected_marker: "[OK]"
+  restore_fresh:
+    command: "bwpostman:backup:restore --filename={{ backup_file_xml }}"
+    expected_rc: 0
+    expected_marker: "[OK]"
+  fault_restore:
+    command: "bwpostman:backup:restore --filename={{ backup_file_xml }}"
+    expected_rc: 1
+    expected_marker: "[ERROR]"
+  # Explicit --compressed=true instead of the bare flag exercises the
+  # FILTER_VALIDATE_BOOLEAN path instead of relying on VALUE_OPTIONAL
+  # bare-flag semantics.
+  backup_take_compressed:
+    command: "bwpostman:backup:take --compressed=true --filename={{ backup_filename_zip }}"
+    expected_rc: 0
+    expected_marker: "[OK]"
+  restore_compressed:
+    command: "bwpostman:backup:restore --filename={{ backup_file_zip }}"
+    expected_rc: 0
+    expected_marker: "[OK]"
+

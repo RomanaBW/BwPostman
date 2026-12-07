@@ -89,6 +89,7 @@ acceptance_j5_folders:
   - "{{ main_base_folder }}/accept4_j5"
   - "{{ main_base_folder }}/accept5_j5"
   - "{{ main_base_folder }}/acceptB2S_j5"
+  - "{{ main_base_folder }}/cli1_j5"
 
 acceptance_j6_folders:
   - "{{ main_base_folder }}/accept1_j6"
@@ -97,6 +98,7 @@ acceptance_j6_folders:
   - "{{ main_base_folder }}/accept4_j6"
   - "{{ main_base_folder }}/accept5_j6"
   - "{{ main_base_folder }}/acceptB2S_j6"
+  - "{{ main_base_folder }}/cli1_j6"
 
 # Webserver settings
 apache_host: joomla_web

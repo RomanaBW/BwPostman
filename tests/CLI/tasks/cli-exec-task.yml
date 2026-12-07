@@ -1,0 +1,41 @@
+---
+# Shared parameterized CLI exec task for the cli test suites (design v4, section 1.2).
+# Replaces the former per-command draft pattern
+# (those drafts stay untouched until the maintainer decides on migration).
+#
+# Expected vars:
+#   target_container_name  target web container (same var name as the existing drafts)
+#   ide_export            PHP_IDE_CONFIG export line (cf. tests/CLI/cli1/vars/vars.yml)
+#   command_base          e.g. /usr/local/bin/php ./joomla.php (cf. tests/CLI/cli1/vars/vars.yml)
+#   cli_dir               working dir inside the container, /var/www/html/cli
+#   test_command          e.g. bwpostman:backup:take --compressed=false
+#   expected_rc           asserted process exit code (0 success, 1 functional error)
+#   expected_marker       stdout marker to assert, e.g. "[OK]" or "[ERROR]"
+- name: Debug command for test
+  ansible.builtin.debug:
+    msg: "{{ ide_export }} && {{ command_base }} {{ test_command }}"
+
+- name: Run CLI command in web container
+  community.docker.docker_container_exec:
+    container: "{{ target_container_name }}"
+    argv:
+      - /bin/sh
+      - "-c"
+      - "{{ ide_export }} && {{ command_base }} {{ test_command }}"
+    chdir: "{{ cli_dir }}"
+  register: test_res
+  failed_when: false
+
+- name: Print test result
+  ansible.builtin.debug:
+    var: test_res
+
+- name: Fail if exit code differs from expected
+  fail:
+    msg: "Expected exit code {{ expected_rc }}, got {{ test_res.rc }} for command '{{ test_command }}'"
+  when: test_res.rc != expected_rc | int
+
+- name: Fail if expected marker is missing in output
+  fail:
+    msg: "Expected marker '{{ expected_marker }}' not found in output of '{{ test_command }}'"
+  when: expected_marker not in test_res.stdout

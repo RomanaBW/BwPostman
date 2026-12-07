@@ -218,3 +218,8 @@ test_suites:
     tests:
       - access5
 
+  # CLI suite cli1 is playbook-centered (tests/CLI/cli1, stage 2 of the roadmap)
+  # and has no Codeception test files, so its tests list stays empty
+  - name: cli1
+    tests: []
+

@@ -1,0 +1,315 @@
+---
+# cli1 CLI test suite - test playbook (stage 2 of 4, design v4 flow table steps 0-7).
+# Runs from the Ansible host. Required vars (asserted below, never hardcoded):
+# j_main_version, tester_db_prefix, test_db_user, test_db_password,
+# test_db_dbname, cli_db_host. The four DB vars come from the vars_files
+# below (tester-test-vars.yml, tester-image-vars.yml); j_main_version and
+# cli_db_host remain invocation vars (pipeline and local FAST alike).
+#   Pipeline: cli_db_host = cli1 db container name/IP (design v4 open point);
+#   local FAST: cli_db_host = database_ip (172.118.6.58), target_container =
+#   bwpm-fast-current-joomla / bwpm-fast-previous-joomla.
+# The DB access follows the established host-side mariadb pattern of
+# build/playbooks/tasks/rebase_middleware.yml:4,15-16 - no new credentials.
+- hosts: localhost
+  gather_facts: false
+  vars_files:
+    - vars/vars.yml
+    - ../../../build/playbooks/vars/tester-test-vars.yml
+    - ../../../build/playbooks/vars/tester-image-vars.yml
+  vars:
+    # Same shape as rebase_middleware.yml:4 (sql_rebase_command)
+    mariadb_base: "/usr/bin/mariadb --ssl=0 -u {{ test_db_user }} -p{{ test_db_password }} -h {{ cli_db_host }} {{ test_db_dbname }}"
+
+  pre_tasks:
+    - name: Ensure required invocation vars are set
+      fail:
+        msg: "Required invocation var missing: {{ item }}"
+      when: vars[item] is undefined
+      loop:
+        - j_main_version
+        - tester_db_prefix
+        - test_db_user
+        - test_db_password
+        - test_db_dbname
+        - cli_db_host
+
+    - name: Set db prefix from tester_db_prefix (never a literal)
+      set_fact:
+        db_prefix: "{{ tester_db_prefix }}"
+
+  tasks:
+    # ------------------------------------------------------------------
+    # Step 0 - create the backup folder in the web container via exec mkdir
+    # ------------------------------------------------------------------
+    - name: Step 0 - ensure backup folder exists in web container
+      community.docker.docker_container_exec:
+        container: "{{ target_container }}"
+        argv:
+          - /bin/sh
+          - "-c"
+          - "mkdir -p {{ backup_dir_container }}"
+      register: step0_res
+
+    - name: Step 0 - assert backup folder creation succeeded
+      fail:
+        msg: "mkdir -p {{ backup_dir_container }} failed with rc {{ step0_res.rc }}"
+      when: step0_res.rc != 0
+
+    # ------------------------------------------------------------------
+    # Step 1 - self-healing cleanup from the Ansible host (drops only cli1
+    # artifacts), then assert the clean state
+    # ------------------------------------------------------------------
+    - name: Step 1 - drop leftover cli1 fault trigger
+      ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TRIGGER IF EXISTS bwpm_rollback_test;"'
+
+    - name: Step 1 - collect leftover bwpostman restore-point tmp tables
+      ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TABLES LIKE ''{{ db_prefix }}bwpostman%_tmp'';"'
+      register: step1_tmp
+
+    - name: Step 1 - drop leftover bwpostman tmp tables
+      ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TABLE IF EXISTS {{ item }};"'
+      loop: "{{ step1_tmp.stdout_lines[1:] }}"
+      when: step1_tmp.stdout_lines | length > 1
+
+    - name: Step 1 - drop leftover core tmp tables (usergroups, assets)
+      ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TABLE IF EXISTS {{ db_prefix }}usergroups_tmp; DROP TABLE IF EXISTS {{ db_prefix }}assets_tmp;"'
+
+    - name: Step 1 - check triggers for cli1 leftover
+      ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TRIGGERS;"'
+      register: step1_triggers
+
+    - name: Step 1 - check tmp tables for cli1 leftovers
+      ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TABLES LIKE ''{{ db_prefix }}%_tmp'';"'
+      register: step1_tmp_clean
+
+    - name: Step 1 - assert clean pre-state
+      assert:
+        that:
+          - step1_triggers.stdout is not search('bwpm_rollback_test')
+          - step1_tmp_clean.stdout_lines | length <= 1
+        fail_msg: "Step 1 clean-state assertion failed (leftover cli1 trigger or tmp tables)"
+
+    # ------------------------------------------------------------------
+    # Steps 2-6 - backup, restore, trigger injection, fault restore, log
+    # verification. Teardown (step 7) runs in always so a failed or
+    # interrupted run cannot poison the next run on the shared middleware.
+    # ------------------------------------------------------------------
+    - name: Steps 2-6 - run cli1 flow
+      block:
+        # --------------------------------------------------------------
+        # Step 2 - backup take uncompressed via the shared task; assert
+        # rc 0 + [OK] + XML opening + no error markers; extract the expected
+        # table name set from the fresh backup file
+        # --------------------------------------------------------------
+        - name: Step 2 - backup take uncompressed via shared task
+          include_tasks: ../tasks/cli-exec-task.yml
+          vars:
+            test_command: "{{ cli1_cases.backup_take.command }}"
+            expected_rc: "{{ cli1_cases.backup_take.expected_rc }}"
+            expected_marker: "{{ cli1_cases.backup_take.expected_marker }}"
+            target_container_name: "{{ target_container }}"
+
+        - name: Step 2 - read XML opening of fresh backup file
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "head -c 60 {{ backup_dir_container }}/{{ backup_file_xml }}"
+          register: step2_head
+
+        - name: Step 2 - count error markers in fresh backup file
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "grep -ci 'error' {{ backup_dir_container }}/{{ backup_file_xml }} || true"
+          register: step2_err
+
+        - name: Step 2 - extract table names from fresh backup (table_structure table attributes)
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "grep -oE '<table_structure table=\"[^\"]*\"' {{ backup_dir_container }}/{{ backup_file_xml }}"
+          register: step2_names
+
+        - name: Step 2 - derive expected table set (backup names + usergroups + assets)
+          set_fact:
+            expected_table_set: "{{ ((step2_names.stdout_lines | map('regex_replace', '^<table_structure table=\"', '') | map('regex_replace', '\"$', '') | list) + ['#__usergroups', '#__assets']) | unique | sort | list }}"
+
+        - name: Step 2 - assert backup file checks
+          assert:
+            that:
+              - step2_head.rc == 0
+              - step2_head.stdout.startswith('<?xml')
+              - step2_err.stdout | trim | int == 0
+              - expected_table_set | length > 2
+            fail_msg: "Step 2 backup file assertion failed"
+
+        # --------------------------------------------------------------
+        # Step 3 - restore of the fresh file via the shared task, rc 0 + [OK]
+        # --------------------------------------------------------------
+        - name: Step 3 - restore of fresh backup via shared task
+          include_tasks: ../tasks/cli-exec-task.yml
+          vars:
+            test_command: "{{ cli1_cases.restore_fresh.command }}"
+            expected_rc: "{{ cli1_cases.restore_fresh.expected_rc }}"
+            expected_marker: "{{ cli1_cases.restore_fresh.expected_marker }}"
+            target_container_name: "{{ target_container }}"
+
+        # --------------------------------------------------------------
+        # Step 2b - backup take compressed via the shared task; assert
+        # rc 0 + [OK] + the zip file exists with zip magic bytes (PK).
+        # Explicit --compressed=true instead of the bare flag exercises
+        # the FILTER_VALIDATE_BOOLEAN path instead of relying on
+        # VALUE_OPTIONAL bare-flag semantics.
+        # --------------------------------------------------------------
+        - name: Step 2b - backup take compressed via shared task
+          include_tasks: ../tasks/cli-exec-task.yml
+          vars:
+            test_command: "{{ cli1_cases.backup_take_compressed.command }}"
+            expected_rc: "{{ cli1_cases.backup_take_compressed.expected_rc }}"
+            expected_marker: "{{ cli1_cases.backup_take_compressed.expected_marker }}"
+            target_container_name: "{{ target_container }}"
+
+        - name: Step 2b - read magic bytes of the compressed backup file
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "head -c 2 {{ backup_dir_container }}/{{ backup_file_zip }}"
+          register: step2b_head
+
+        - name: Step 2b - assert compressed backup file checks
+          assert:
+            that:
+              - step2b_head.rc == 0
+              - step2b_head.stdout == 'PK'
+            fail_msg: "Step 2b compressed backup assertion failed (file missing, empty or no zip magic bytes)"
+
+        # --------------------------------------------------------------
+        # Step 2c - restore of the compressed file via the shared task,
+        # rc 0 + [OK]. Observation point: if restore reports file not
+        # found, check whether BackupRestore expects the basename without
+        # extension instead and align the case var accordingly.
+        # --------------------------------------------------------------
+        - name: Step 2c - restore of compressed backup via shared task
+          include_tasks: ../tasks/cli-exec-task.yml
+          vars:
+            test_command: "{{ cli1_cases.restore_compressed.command }}"
+            expected_rc: "{{ cli1_cases.restore_compressed.expected_rc }}"
+            expected_marker: "{{ cli1_cases.restore_compressed.expected_marker }}"
+            target_container_name: "{{ target_container }}"
+
+        # --------------------------------------------------------------
+        # Step 4 - create fault-injection trigger on the prefixed assets
+        # table (design v4 R1); assert it is listed; then capture the
+        # component log line count before the fault run
+        # --------------------------------------------------------------
+        - name: Step 4 - create fault-injection trigger bwpm_rollback_test on assets table
+          ansible.builtin.shell: '{{ mariadb_base }} -e "CREATE TRIGGER bwpm_rollback_test BEFORE DELETE ON {{ db_prefix }}assets FOR EACH ROW SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT = ''bwpm_rollback_test fault injection'';"'
+
+        - name: Step 4 - assert trigger is listed on assets table
+          ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TRIGGERS LIKE ''{{ db_prefix }}assets'';"'
+          register: step4_triggers
+
+        - name: Step 4 - assert trigger bwpm_rollback_test present
+          assert:
+            that:
+              - step4_triggers.stdout is search('bwpm_rollback_test')
+            fail_msg: "Step 4 trigger assertion failed"
+
+        - name: Step 4 - capture component log line count before fault run
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "test -f {{ component_log_container }} && wc -l < {{ component_log_container }} || echo 0"
+          register: step4_logwc
+
+        - name: Step 4 - set log delta base
+          set_fact:
+            log_lines_before: "{{ step4_logwc.stdout | trim | int }}"
+
+        # --------------------------------------------------------------
+        # Step 5 - fault restore of the same file, rc 1 + [ERROR]
+        # --------------------------------------------------------------
+        - name: Step 5 - fault restore via shared task
+          include_tasks: ../tasks/cli-exec-task.yml
+          vars:
+            test_command: "{{ cli1_cases.fault_restore.command }}"
+            expected_rc: "{{ cli1_cases.fault_restore.expected_rc }}"
+            expected_marker: "{{ cli1_cases.fault_restore.expected_marker }}"
+            target_container_name: "{{ target_container }}"
+
+        # --------------------------------------------------------------
+        # Step 6 - all log assertions only on the appended delta
+        # (tail from captured line count + 1)
+        # --------------------------------------------------------------
+        - name: Step 6 - read appended component log delta only
+          community.docker.docker_container_exec:
+            container: "{{ target_container }}"
+            argv:
+              - /bin/sh
+              - "-c"
+              - "tail -n +{{ (log_lines_before | int) + 1 }} {{ component_log_container }}"
+          register: step6_delta
+
+        - name: Step 6 - derive warning table names from delta (prefix normalized to #__)
+          set_fact:
+            delta_lines: "{{ step6_delta.stdout_lines | list }}"
+            delta_error_lines: "{{ step6_delta.stdout_lines | select('search', 'BW_ERROR') | list }}"
+            delta_warning_names: "{{ step6_delta.stdout_lines | select('search', 'was set back to its initial state') | map('regex_replace', '^.*table `', '') | map('regex_replace', '`.*$', '') | map('replace', db_prefix, '#__') | unique | sort | list }}"
+
+        - name: Step 6 - assert log delta contents
+          assert:
+            that:
+              - delta_error_lines | length >= 1
+              - delta_error_lines | select('search', 'in file') | list | length >= 1
+              - delta_error_lines | select('search', 'at line') | list | length >= 1
+              - delta_lines | select('search', 'Trace:') | list | length == 0
+              - delta_warning_names == expected_table_set
+              - delta_lines | select('search', '<[a-zA-Z]+[ >/]') | list | length == 0
+              - delta_lines | select('search', 'BW_INFO') | list | length == 0
+              - delta_lines | select('search', 'BW_DEBUG') | list | length == 0
+            fail_msg: "Step 6 log delta assertion failed"
+
+      always:
+        # --------------------------------------------------------------
+        # Step 7 - teardown in always block: drop the trigger and the tmp
+        # leftovers, then assert the clean state
+        # --------------------------------------------------------------
+        - name: Step 7 (always) - drop fault trigger
+          ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TRIGGER IF EXISTS bwpm_rollback_test;"'
+
+        - name: Step 7 (always) - collect leftover bwpostman tmp tables
+          ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TABLES LIKE ''{{ db_prefix }}bwpostman%_tmp'';"'
+          register: step7_tmp
+
+        - name: Step 7 (always) - drop leftover bwpostman tmp tables
+          ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TABLE IF EXISTS {{ item }};"'
+          loop: "{{ step7_tmp.stdout_lines[1:] }}"
+          when: step7_tmp.stdout_lines | length > 1
+
+        - name: Step 7 (always) - drop leftover core tmp tables
+          ansible.builtin.shell: '{{ mariadb_base }} -e "DROP TABLE IF EXISTS {{ db_prefix }}usergroups_tmp; DROP TABLE IF EXISTS {{ db_prefix }}assets_tmp;"'
+
+        - name: Step 7 (always) - check triggers for cli1 leftover
+          ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TRIGGERS;"'
+          register: step7_triggers
+
+        - name: Step 7 (always) - check tmp tables for cli1 leftovers
+          ansible.builtin.shell: '{{ mariadb_base }} -e "SHOW TABLES LIKE ''{{ db_prefix }}%_tmp'';"'
+          register: step7_tmp_clean
+
+        - name: Step 7 (always) - assert clean state
+          assert:
+            that:
+              - step7_triggers.stdout is not search('bwpm_rollback_test')
+              - step7_tmp_clean.stdout_lines | length <= 1
+            fail_msg: "Step 7 clean-state assertion failed after teardown"

@@ -40,8 +40,9 @@ pipeline {
           J_MAIN_VERSION_PREVIOUS = "${JOOMLA_VERSION_PREVIOUS.substring(0,1)}";
           J_MAIN_VERSION_CURRENT  = "${JOOMLA_VERSION_CURRENT.substring(0,1)}";
 
-          CLI_EXTRA_VAR_PREVIOUS = "j_main_version=${J_MAIN_VERSION_PREVIOUS} cli_db_host=bwpm_cli1_db-${J_MAIN_VERSION_PREVIOUS}";
-          CLI_EXTRA_VAR_CURRENT = "j_main_version=${J_MAIN_VERSION_CURRENT} cli_db_host=bwpm_cli1_db-${J_MAIN_VERSION_CURRENT}";
+          // CLI extra vars are no longer defined here. The CLI stages resolve the IP address of
+          // the DB container at runtime: the SQL tasks of the CLI suite run on the controller,
+          // and container names are not resolvable from there.
 
           DO_RECORD_SMOKE = "true";
           DO_RECORD_1 = "false";
@@ -128,7 +129,10 @@ pipeline {
       }
       steps {
         sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/run-cli-tests.yml --extra-vars 'project_base_dir=${WORKSPACE} test_suite=cli1 ${VERSIONS_EXTRA_VAR_CURRENT}'"
-        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars '${CLI_EXTRA_VAR_CURRENT}'"
+        script {
+          CLI_DB_HOST_CURRENT = sh(returnStdout: true, script: "docker inspect -f '{% raw %}{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}{% endraw %}' bwpm_cli1_db-${J_MAIN_VERSION_CURRENT}").trim()
+        }
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars 'j_main_version=${J_MAIN_VERSION_CURRENT} cli_db_host=${CLI_DB_HOST_CURRENT}'"
       }
       post {
         always {
@@ -513,7 +517,10 @@ pipeline {
       }
       steps {
         sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/build/playbooks/run-cli-tests.yml --extra-vars 'project_base_dir=${WORKSPACE} test_suite=cli1 ${VERSIONS_EXTRA_VAR_PREVIOUS}'"
-        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars '${CLI_EXTRA_VAR_PREVIOUS}'"
+        script {
+          CLI_DB_HOST_PREVIOUS = sh(returnStdout: true, script: "docker inspect -f '{% raw %}{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}{% endraw %}' bwpm_cli1_db-${J_MAIN_VERSION_PREVIOUS}").trim()
+        }
+        sh "ansible-playbook -i ${WORKSPACE}/build/playbooks/inventory/hosts ${WORKSPACE}/tests/CLI/cli1/test-cli1.yml --extra-vars 'j_main_version=${J_MAIN_VERSION_PREVIOUS} cli_db_host=${CLI_DB_HOST_PREVIOUS}'"
       }
       post {
         always {

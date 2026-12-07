@@ -11,7 +11,10 @@
 	<description>PLG_BWPOSTMAN_CONSOLE_PLUGIN_DESCRIPTION</description>
 	<namespace path="src">BoldtWebservice\Plugin\Console\BwPostman</namespace>
 
+	<scriptfile>installscript.php</scriptfile>
+
 	<files>
+		<filename>installscript.php</filename>
 		<folder plugin="bwpostman">services</folder>
 		<folder>src</folder>
 	</files>
@@ -22,4 +25,9 @@
 		<language tag="en-GB">en-GB/en-GB.plg_console_bwpostman.ini</language>
 		<language tag="en-GB">en-GB/en-GB.plg_console_bwpostman.sys.ini</language>
 	</languages>
+
+	<compatibility>
+		<version>5</version>
+		<version>6</version>
+	</compatibility>
 </extension>

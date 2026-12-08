@@ -46,8 +46,6 @@ trait ConfigureIO
      */
     private SymfonyStyle $ioStyle;
 
-    public const MAX_LINE_LENGTH = 200;
-
     /**
      * @var   InputInterface
      *

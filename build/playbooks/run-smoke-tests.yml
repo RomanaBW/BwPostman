@@ -86,6 +86,18 @@
     - vars/codecept_paths.yml
 
   tasks:
+    - name: Read PHP version of web smoke container
+      ansible.builtin.command:
+        cmd: /usr/local/bin/php -r 'echo PHP_VERSION;'
+      register: web_php_version
+      changed_when: false
+
+    - name: Assert PHP version of web smoke container matches selected version
+      ansible.builtin.assert:
+        that:
+          - web_php_version.stdout | trim == php_selected_version
+        fail_msg: "PHP version mismatch in web smoke container {{ smoke_source.web_container_name }}: expected {{ php_selected_version }}, found '{{ web_php_version.stdout | trim }}'"
+
     - name: Show Joomla version
       debug:
         msg: "Joomla version {{ joomla_version }}"

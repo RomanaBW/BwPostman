@@ -6,7 +6,7 @@ This is the changelog for the Joomla!5.0.0+ component BwPostman 4.x
 Many thanks to all those people who have contributed bug reports and code fixes.
 
 
-Version 4.4.0 released (2026-11-25)----
+Version 4.4.0 released (2026-12-22)----
 
 New
 - BwPostman 4.4.0 requires Joomla! 5.0.0 or later and PHP 8.1.0 or later. It does not work with Joomla! 4 any more.

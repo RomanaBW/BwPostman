@@ -25,7 +25,7 @@ Improvement
 ~ Removed the never-initialized private $container field and getContainer() from BwPostmanComponent (the method threw an Error on every call and had no callers in src or tests)
 
 Bugfix
-# For logged-in users, who are not also subscribers of BwPostman, only public mailing lists are displayed for registration.
+# For logged-in users, who are not also subscribers of BwPostman, only public mailing lists were displayed for registration.
 
 Deprecated
 - BwPostmanLoggerTrait deprecated (will be removed in v5.0.0)

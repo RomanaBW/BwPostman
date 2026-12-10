@@ -41,8 +41,6 @@
 .phpunit.result.cache
 /docs/co-worker/
 /docs/api/
-/docs/BwPostman_manual.pdf
-/docs/Handbuch_BwPostman.pdf
 /docs/phpdoc.dist.xml
 
 /playground/*
@@ -57,3 +55,11 @@ build/playbooks/test-something.yml
 /build/docker/test*/
 /build/docker/config*/
 /build/playbooks/vars/tester-image-base.yml
+
+# Manuals: version everything except zip working folders and PDFs
+/docs/manual/*/zip/
+/docs/manual/*/*.pdf
+
+# Temporary editor files (never commit)
+.~lock.*
+*.bak

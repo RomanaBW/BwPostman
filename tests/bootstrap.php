@@ -146,6 +146,8 @@ $joomlaMockFiles = [
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/AdminModel.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Model/ListModel.php',
     '/tests/unit/Mocks/Joomla/CMS/MVC/Factory/MVCFactory.php',
+    '/tests/unit/Mocks/Joomla/CMS/MVC/Factory/MVCFactoryAwareTrait.php',
+    '/tests/unit/Mocks/Joomla/Console/Command/AbstractCommand.php',
     '/tests/unit/Mocks/Joomla/DI/Container.php',
     '/tests/unit/Mocks/Joomla/CMS/Component/ComponentHelper.php',
     '/tests/unit/Mocks/Joomla/CMS/Log/Log.php',

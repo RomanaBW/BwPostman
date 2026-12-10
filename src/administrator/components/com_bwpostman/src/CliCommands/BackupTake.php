@@ -82,7 +82,7 @@ class BackupTake extends AbstractCommand
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
         $session    = Factory::getApplication()->getSession();
-        $compressed = filter_var($input->getOption('compressed'), FILTER_VALIDATE_BOOLEAN);
+        $compressed = self::normalizeCompressedOption($input->getOption('compressed'));
 
         $this->configureSymfonyIO($input, $output);
         $title = Text::_('COM_BWPOSTMAN_CLI_BACKUP_TAKE_UNCOMPRESSED_HEAD');
@@ -167,6 +167,24 @@ class BackupTake extends AbstractCommand
 
             return 0;
         }
+    }
+
+    /**
+     * Normalize the raw --compressed option value to a bool.
+     *
+     * A bare --compressed without value makes getOption() return null, which
+     * means "compress". Every other value, including the option default (the
+     * component setting compress_backup), goes through filter_var.
+     *
+     * @param   mixed  $optionValue  The raw value of the --compressed option
+     *
+     * @return  bool
+     *
+     * @since   4.4.0
+     */
+    public static function normalizeCompressedOption(mixed $optionValue): bool
+    {
+        return $optionValue === null ? true : filter_var($optionValue, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

@@ -3133,6 +3133,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      * @return bool
      *
      * @throws Exception
+     * @throws RuntimeException   forwarded from the database helpers of healAssetUserGroupsNeutral on query failure
      *
      * @since    1.3.0
      */
@@ -3144,12 +3145,19 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $state->userGroups = $app->getUserState('com_bwpostman.maintenance.usergroups', []);
         $state->tmpFile    = $app->getUserState('com_bwpostman.maintenance.tmp_file', '');
 
-        $result = $this->healAssetUserGroupsNeutral($table_names, $state);
-
-        // Write the backup context back to UserState for the GUI flow (same keys as before)
-        $app->setUserState('com_bwpostman.maintenance.modifiedAssets', $state->modifiedAssets);
-        $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
-        $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
+        try
+        {
+            $result = $this->healAssetUserGroupsNeutral($table_names, $state);
+        }
+        finally
+        {
+            // Write the backup context back to UserState for the GUI flow (same keys as before),
+            // also when the Neutral call throws, so later restore steps do not see stale state.
+            // The exception itself propagates unchanged after the finally block.
+            $app->setUserState('com_bwpostman.maintenance.modifiedAssets', $state->modifiedAssets);
+            $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
+            $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
+        }
 
         return $result['ok'];
     }
@@ -3194,13 +3202,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $modifiedAssets = [];
         foreach ($table_names as $table_name)
         {
-            // table with assets?
-            if (key_exists('table_assets', $tables[$table_name]))
-            {
-                // get table assets
-                $modifiedAssets[$table_name] = $tables[$table_name]['table_assets'];
-
-            }
+            // Every table gets an entry: the buffered assets if present, an empty array otherwise.
+            // isset, not key_exists: key_exists throws a TypeError on a missing table dimension.
+            $modifiedAssets[$table_name] = isset($tables[$table_name]['table_assets']) ? $tables[$table_name]['table_assets'] : [];
         }
 
         $state->modifiedAssets = $modifiedAssets;
@@ -3229,8 +3233,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 // rewrite table asset user groups
                 foreach ($table_names as $table)
                 {
-                    // table with assets?
-                    if (key_exists('table_assets', $tables[$table]))
+                    // table with assets? (isset, not key_exists: key_exists throws a TypeError on a missing table dimension)
+                    if (isset($tables[$table]['table_assets']))
                     {
                         // get table assets
                         $assets = $tables[$table]['table_assets'];
@@ -3300,10 +3304,50 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $this->restoreState = $state;
 
         // @ToDo: Check for process of plugin tables
-        $tmp_file      = $state->tmpFile;
-        $fp            = fopen($tmp_file, 'r');
-        $tablesQueries = unserialize(fread($fp, filesize($tmp_file)));
-        $tablePrefix   = $this->db->getPrefix();
+        $tmp_file = $state->tmpFile;
+
+        if (empty($tmp_file) || !file_exists($tmp_file))
+        {
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_ERROR_NO_TMP_FILE', $tmp_file);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        $fp = fopen($tmp_file, 'r');
+
+        if ($fp === false)
+        {
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_TMPFILE_OPEN_ERROR', $tmp_file);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        $content = fread($fp, filesize($tmp_file));
+        fclose($fp);
+
+        if (empty($content))
+        {
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_TMPFILE_EMPTY_ERROR', $tmp_file);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        // Same guarded read as in healAssetUserGroupsNeutral: silenced unserialize plus
+        // the check that the content is not the serialized form of false
+        $tablesQueries = @unserialize($content);
+
+        if ($tablesQueries === false && $content !== serialize(false))
+        {
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_TMPFILE_UNSERIALIZE_ERROR', $tmp_file);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        $tablePrefix = $this->db->getPrefix();
 
         // @Todo: Ensure, only tables of BwPostman and its plugins are processed!
         // delete tables and create it anew
@@ -3438,7 +3482,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             $data_max      = 0;
             $asset_name    = '';
 
-            if (key_exists('table_data', $tables[$table]))
+            // isset, not key_exists: key_exists throws a TypeError when the table dimension is missing
+            if (isset($tables[$table]['table_data']))
             {
                 $data_max = count($tables[$table]['table_data']);
             }
@@ -3460,10 +3505,25 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 $asset_loop_max = 1000;
                 $asset_max      = 0;
+
+                // The buffer is authoritative: only a table that has table_assets in the
+                // buffer gets an asset overwrite. The state entry is only used inside that
+                // guard, so no table_assets element is created for tables without buffered
+                // assets and count() can never see null (the outer if guarantees the element).
                 if (isset($tables[$table]['table_assets']))
                 {
-                    $tables[$table]['table_assets'] = $assetsFromState[$table];
-                    $asset_max                      = count($tables[$table]['table_assets']);
+                    if (isset($assetsFromState[$table]))
+                    {
+                        $tables[$table]['table_assets'] = $assetsFromState[$table];
+                    }
+                    else
+                    {
+                        // Keep the buffered value and log a warning naming table and state key
+                        $warning = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_ASSET_STATE_MISSING', $table, 'com_bwpostman.maintenance.modifiedAssets');
+                        $this->logWarning($warning);
+                    }
+
+                    $asset_max = count($tables[$table]['table_assets']);
                 }
 
                 //Asset Inserting
@@ -3623,6 +3683,15 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 unlink($dest);
             }
         }
+        else
+        {
+            // No buffer file: fail visibly instead of reporting a silent success
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLES_ERROR_NO_TMP_FILE', $tmp_file);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
         return ['ok' => true, 'message' => $contentMessage];
     }
 
@@ -3686,6 +3755,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
      * @return  array|bool   $table_names      array of generic table names
      *
      * @throws Exception
+     * @throws BwException   1011/1012/1015/10199 on file/parse problems, forwarded from parseTablesDataNeutral
      *
      * @since    1.3.0
      */
@@ -3694,13 +3764,20 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         $app   = Factory::getApplication();
         $state = new BwRestoreState();
 
-        $result = $this->parseTablesDataNeutral($file, $state);
-
-        // Write the parsed backup context back to UserState for the GUI flow (same keys as before)
-        $app->setUserState('com_bwpostman.maintenance.generals', $state->generals);
-        $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
-        $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
-        $app->setUserState('com_bwpostman.maintenance.tmp_file', $state->tmpFile);
+        try
+        {
+            $result = $this->parseTablesDataNeutral($file, $state);
+        }
+        finally
+        {
+            // Write the parsed backup context back to UserState for the GUI flow (same keys as before),
+            // also when the Neutral call throws, so later restore steps do not see stale state.
+            // The exception itself propagates unchanged after the finally block.
+            $app->setUserState('com_bwpostman.maintenance.generals', $state->generals);
+            $app->setUserState('com_bwpostman.maintenance.com_assets', $state->comAssets);
+            $app->setUserState('com_bwpostman.maintenance.usergroups', $state->userGroups);
+            $app->setUserState('com_bwpostman.maintenance.tmp_file', $state->tmpFile);
+        }
 
         return $result['tableNames'];
     }

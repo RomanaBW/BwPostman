@@ -435,6 +435,10 @@ write:
   inside or OUTSIDE the repository, e.g. the Weg-B traits used via shims) are
   never modified as a side effect of another task. If you believe a shared
   change is needed, state it in the report and wait for an explicit decision.
+- Every report ends with a final section titled `**Open questions for the
+  product owner:**` (the title up to the colon rendered in bold, like other
+  report headings); when there are none, the section contains exactly the
+  word `none`.
 
 ## Working style
 

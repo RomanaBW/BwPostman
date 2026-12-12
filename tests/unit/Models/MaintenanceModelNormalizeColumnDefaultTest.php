@@ -123,8 +123,12 @@ class MaintenanceModelNormalizeColumnDefaultTest extends TestCase
 			'quoted empty literal'   => ["''", true, ''],
 			// Drifted default: six apostrophes literal is a two-apostrophe value
 			'drifted six apostrophes' => ["''''''", true, "''"],
-			// Raw two-apostrophe value from the server stays two apostrophes
-			'raw two apostrophes'    => ["''", false, "''"],
+			// Quoted value from the server is unwrapped one level as well (MySQL 8
+			// reports even numeric defaults quoted); MariaDB reports them raw
+			'quoted empty from server' => ["''", false, ''],
+			'quoted numeric from server' => ["'0'", false, '0'],
+			// Non-literal defaults pass through untouched
+			'current timestamp'     => ['CURRENT_TIMESTAMP', false, 'CURRENT_TIMESTAMP'],
 			// Plain values pass through
 			'plain raw'             => ['abc', false, 'abc'],
 			'quoted plain literal'  => ["'abc'", true, 'abc'],

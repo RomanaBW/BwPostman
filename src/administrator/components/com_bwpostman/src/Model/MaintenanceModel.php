@@ -7434,8 +7434,19 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             if (!array_key_exists($key, $installedColumn))
             {
                 $diffArray[$key] = $value;
+                continue;
             }
-            elseif ($installedColumn[$key] !== $value)
+
+            // Compare types with the integer display width normalized away: MySQL 8
+            // does not store display widths (int(11) is stored as int), so without
+            // this the comparison diffs on every integer column on every run
+            if ($key === 'Type')
+            {
+                $value = $this->normalizeColumnType((string) $value);
+                $installedColumn[$key] = $this->normalizeColumnType((string) $installedColumn[$key]);
+            }
+
+            if ($installedColumn[$key] !== $value)
             {
                 $diffArray[$key] = $value;
             }
@@ -7444,16 +7455,41 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
     }
 
     /**
+     * Normalize a column type for comparison: strip the display width of INTEGER
+     * types only (tinyint, smallint, mediumint, int, bigint), because MySQL 8 no
+     * longer stores integer display widths while the install SQL still declares
+     * them (int(11)). Lengths and precisions of all other types (varchar, char,
+     * decimal, ...) are kept untouched, so a real length drift still diffs.
+     *
+     * @param   string  $type  The column type as read from the source
+     *
+     * @return  string  The normalized type
+     *
+     * @since   4.4.0
+     */
+    protected function normalizeColumnType(string $type): string
+    {
+        if (preg_match('/^(tinyint|smallint|mediumint|int|bigint)\(\d+\)/i', trim($type), $matches))
+        {
+            return $matches[1] . substr($type, strlen($matches[0]));
+        }
+
+        return $type;
+    }
+
+    /**
      * Normalize a column default value to its canonical raw form.
      *
      * The server type is read from the database driver at runtime ('mysql' or
      * 'mariadb'). A SQL NULL default maps to null (SHOW FULL COLUMNS renders it as
-     * the string 'NULL' on both server families). Values from SQL literals (install
-     * file text, SHOW CREATE output, MariaDB information_schema) are unwrapped one
-     * quoting level, so a quoted empty default '' becomes the empty string while a
-     * drifted six-apostrophe default '''''' becomes the two-apostrophe value '' —
+     * the string 'NULL' on both server families). Quoted values are unwrapped one
+     * quoting level on BOTH sides: the needed side comes from SQL literal text
+     * (install file / XML), the installed side from the server, and MySQL 8
+     * reports even numeric defaults quoted ('0') while MariaDB reports them raw.
+     * Non-literal defaults (e.g. CURRENT_TIMESTAMP) pass through untouched. A
+     * quoted empty default '' becomes the empty string while a drifted
+     * six-apostrophe default '''''' becomes the two-apostrophe value '' —
      * a drifted default and an empty default never collapse to the same value.
-     * Raw server values from getTableColumns pass through unchanged.
      *
      * @param   mixed  $default        The default value as read from the source
      * @param   bool   $fromSqlLiteral True when the value comes from a SQL literal
@@ -7481,7 +7517,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         $isQuotedLiteral = strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'";
 
-        if ($fromSqlLiteral && $isQuotedLiteral)
+        // Unwrap one quoting level on both sides; the $isQuotedLiteral guard keeps
+        // non-literal defaults (e.g. CURRENT_TIMESTAMP) untouched
+        if ($isQuotedLiteral)
         {
             $inner = substr($value, 1, -1);
 

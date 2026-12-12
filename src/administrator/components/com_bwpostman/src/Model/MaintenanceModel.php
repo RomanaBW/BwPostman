@@ -2554,6 +2554,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 // wrong asset_id at items table. The assets for these items cannot be inserted at assets table, because
                 // they exist. So there is a counter-check necessary at the end of this check.
                 $itemIdsWithoutAssets = [];
+                $mismatches            = [];
 
                 foreach ($itemAssetList as $item)
                 {
@@ -2563,6 +2564,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                     {
                         // If so, we need a new asset (add to array $itemIdsWithoutAssets)
                         $itemIdsWithoutAssets[] = $item->id;
+                        $mismatches[]          = ['id' => $item->id, 'found' => $item->asset_id, 'expected' => $assetName];
                     }
                     else
                     {
@@ -2588,14 +2590,28 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                             if (!$assetNameFits)
                             {
                                 $itemIdsWithoutAssets[] = $item->id;
+                                $mismatches[]          = ['id' => $item->id, 'found' => $item->asset_id, 'expected' => $assetName];
                             }
                         }
                         else
                         {
                             // Else add to array
                             $itemIdsWithoutAssets[] = $item->id;
+                            $mismatches[]          = ['id' => $item->id, 'found' => $item->asset_id, 'expected' => $assetName];
                         }
                     }
+                }
+
+                // Log every concrete mismatch (table, row id, found value, expected asset),
+                // so a reported problem is reviewable in the log and not only in the GUI
+                foreach ($mismatches as $mismatch)
+                {
+                    $warning = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_ASSET_ID_MISMATCH',
+                        $tableNameGeneric,
+                        $mismatch['id'],
+                        $mismatch['found'] === null ? 'null' : (string) $mismatch['found'],
+                        $mismatch['expected']);
+                    $this->logWarning($warning);
                 }
 
                 // Counter check: See, if assets with an asset name matching item exists. If so, collect them to update
@@ -3554,8 +3570,20 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                         $warning = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_ASSET_STATE_MISSING', $table, 'com_bwpostman.maintenance.modifiedAssets');
                         $this->logWarning($warning);
                     }
+                }
 
+                if (isset($tables[$table]['table_assets']) && is_array($tables[$table]['table_assets']))
+                {
                     $asset_max = count($tables[$table]['table_assets']);
+                }
+                else
+                {
+                    // Missing table entry or asset section (e.g. a table without an asset
+                    // section in the backup buffer) or a non-array value: an empty list is
+                    // the safe fallback, count() must never see null (TypeError on PHP 8)
+                    $asset_max = 0;
+                    $warning   = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLE_ASSETS_MISSING', $table);
+                    $this->logWarning($warning);
                 }
 
                 //Asset Inserting

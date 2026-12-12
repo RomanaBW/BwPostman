@@ -252,8 +252,11 @@ class MaintenanceModelRestoreGuardsTest extends TestCase
 
 		$this->assertTrue($result['ok']);
 
+		// Buffer has no table_assets: the count() guard falls back to an empty list and
+		// logs a warning naming the table (no fatal, no table_assets element created)
 		$warningEntries = array_filter($this->logger->entries, fn ($e) => $e['type'] === 'warning');
-		$this->assertCount(0, $warningEntries, 'buffer has no table_assets, so the whole block is skipped and no warning is logged');
+		$this->assertCount(1, $warningEntries);
+		$this->assertSame('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLE_ASSETS_MISSING', (string) reset($warningEntries)['message']);
 	}
 
 	/**
@@ -286,8 +289,11 @@ class MaintenanceModelRestoreGuardsTest extends TestCase
 
 		$this->assertTrue($result['ok']);
 
+		// Buffer has no table_assets: nothing is written, and the count() guard logs
+		// the missing asset section as a warning naming the table
 		$warningEntries = array_filter($this->logger->entries, fn ($e) => $e['type'] === 'warning');
-		$this->assertCount(0, $warningEntries, 'buffer has no table_assets, so the whole block is skipped and no warning is logged');
+		$this->assertCount(1, $warningEntries);
+		$this->assertSame('COM_BWPOSTMAN_MAINTENANCE_RESTORE_TABLE_ASSETS_MISSING', (string) reset($warningEntries)['message']);
 	}
 
 	/**

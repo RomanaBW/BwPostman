@@ -92,7 +92,7 @@ class EditModel extends AdminModel
 		$user = $app->getIdentity();
 		$id   = 0;
 
-		if ($user->guest)
+		if ($user === null || $user->guest)
 		{
 			// Subscriber is guest
 			$session				= $app->getSession();
@@ -108,7 +108,12 @@ class EditModel extends AdminModel
 		{
 			// Subscriber is user
 			// Get the subscriber ID from the subscribers-table
-			$id	= $this->getTable()->getSubscriberIdByUserId($userid);
+			$userid = (int) $user->id;
+
+			if ($userid)
+			{
+				$id = $this->getTable()->getSubscriberIdByUserId($userid);
+			}
 		}
 
 		$this->setData($id);

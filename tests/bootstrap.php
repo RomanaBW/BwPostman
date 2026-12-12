@@ -156,6 +156,9 @@ $joomlaMockFiles = [
     '/tests/unit/Mocks/Joomla/Registry/Registry.php',
     '/tests/unit/Mocks/Joomla/Filesystem/File.php',
     '/tests/unit/Mocks/Joomla/Database/DatabaseDriver.php',
+    '/tests/unit/Mocks/Joomla/CMS/User/User.php',
+    '/tests/unit/Mocks/Joomla/Session/Session.php',
+    '/tests/unit/Mocks/Joomla/CMS/Table/Table.php',
 ];
 
 foreach ($joomlaMockFiles as $file) {
@@ -334,6 +337,20 @@ $modelFiles = [
 
 foreach ($modelFiles as $modelFile) {
     $filePath = $adminBasePath . $modelFile;
+    if (file_exists($filePath)) {
+        require_once $filePath;
+    }
+}
+
+// Site models used in tests (the composer autoload-dev mapping covers the
+// Administrator prefix only, so load the Site classes explicitly here)
+$siteBasePath = BWPOSTMAN_PROJECT_ROOT . '/src/components/com_bwpostman/src/';
+$siteModelFiles = [
+    'Model/EditModel.php',
+];
+
+foreach ($siteModelFiles as $modelFile) {
+    $filePath = $siteBasePath . $modelFile;
     if (file_exists($filePath)) {
         require_once $filePath;
     }

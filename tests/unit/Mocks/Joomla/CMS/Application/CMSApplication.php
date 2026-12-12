@@ -5,6 +5,32 @@ class CMSApplication implements CMSApplicationInterface
 {
     protected static $userState = [];
 
+    protected $identity = null;
+
+    protected $session = null;
+
+    public function setIdentity($identity)
+    {
+        $this->identity = $identity;
+        return $this;
+    }
+
+    public function getIdentity()
+    {
+        return $this->identity;
+    }
+
+    public function setSession($session)
+    {
+        $this->session = $session;
+        return $this;
+    }
+
+    public function getSession()
+    {
+        return $this->session;
+    }
+
     public function setUserState($key, $value)
     {
         self::$userState[$key] = $value;

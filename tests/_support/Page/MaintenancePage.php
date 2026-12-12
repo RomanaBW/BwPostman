@@ -525,6 +525,13 @@ class MaintenancePage
 	/**
 	 * @var string
 	 *
+	 * @since 4.4.0
+	 */
+	public static $warningTextTypeNew  = "The default value of column 'title' of table `#__bwpostman_campaigns` differs from the installation. Trying to repair the default...";
+
+	/**
+	 * @var string
+	 *
 	 * @since 3.1.3
 	 */
 	public static $repairTextType     = "Attribute 'Type' of column 'title' of table `#__bwpostman_campaigns` adjusted successfully";
@@ -577,6 +584,13 @@ class MaintenancePage
 	 * @since 4.0.4
 	 */
 	public static $warningTextDefault     = "The attribute(s) 'Default' of column 'created_date' of table `#__bwpostman_templates` is/are not as expected. Trying to adjust defective attribute(s)...";
+
+	/**
+	 * @var string
+	 *
+	 * @since 4.4.0
+	 */
+	public static $warningTextDefaultNew  = "The default value of column 'created_date' of table `#__bwpostman_templates` differs from the installation. Trying to repair the default...";
 
 	/**
 	 * @var string
@@ -801,6 +815,32 @@ class MaintenancePage
 	 *
 	 * @since 3.1.3
 	 */
+	/**
+	 * Returns the expected warning text for the installed BwPostman version.
+	 *
+	 * Since 4.4.0 the maintenance check emits the dedicated default warning
+	 * (COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_DIFF_COL_DEFAULT) when a
+	 * column diff contains the Default attribute. Before 4.4.0 the combined
+	 * attribute warning was emitted instead.
+	 *
+	 * @param   \AcceptanceTester  $I         the acceptance tester
+	 * @param   string             $oldText   expected text before 4.4.0
+	 * @param   string             $newText   expected text since 4.4.0
+	 *
+	 * @return  string  the expected warning text for the installed version
+	 *
+	 * @since   4.4.0
+	 */
+	private static function getExpectedWarningText(\AcceptanceTester $I, string $oldText, string $newText): string
+	{
+		if (version_compare($I->getBwPostmanVersion(), '4.4.0', '>='))
+		{
+			return $newText;
+		}
+
+		return $oldText;
+	}
+
 	private static function checkModifiedSimpleResult(\AcceptanceTester $I)
 	{
 		$I->waitForElementVisible(self::$step1Field, 30);
@@ -890,7 +930,7 @@ class MaintenancePage
 		$I->assertEquals($found, true);
 
 		codecept_debug('Check for type warnings');
-		$found = in_array(self::$warningTextType, $resultsWarn);
+		$found = in_array(self::getExpectedWarningText($I, self::$warningTextType, self::$warningTextTypeNew), $resultsWarn);
 		$I->assertEquals($found, true);
 
 		codecept_debug('Check for type okay');
@@ -922,7 +962,7 @@ class MaintenancePage
 		$I->assertEquals($found, true);
 
 		codecept_debug('Check for text default warnings');
-		$found = in_array(self::$warningTextDefault, $resultsWarn);
+		$found = in_array(self::getExpectedWarningText($I, self::$warningTextDefault, self::$warningTextDefaultNew), $resultsWarn);
 		$I->assertEquals($found, true);
 
 		codecept_debug('Check for text default okay');

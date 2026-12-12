@@ -1483,6 +1483,28 @@ class Acceptance extends Codeception\Module
 	}
 
 	/**
+	 * Method to get the installed version of com_bwpostman
+	 *
+	 * The version is read from the `version` property of the `manifest_cache`
+	 * JSON column of the extensions table, not from `params`. The database
+	 * source is preferred over the backend footer because the footer text is
+	 * localized and page state dependent.
+	 *
+	 * @return  string      $version      installed version string, e.g. "4.4.0"
+	 *
+	 * @throws Exception
+	 *
+	 * @since   4.4.0
+	 */
+	public function getBwPostmanVersion()
+	{
+		$credentials    = $this->getDbCredentials();
+		$criteria       = array();
+
+		return DbHelper::grabManifestVersionFromDatabase('com_bwpostman', $credentials, $criteria);
+	}
+
+	/**
 	 * Method to set a single option of specified extension
 	 *
 	 * @param   string            $extension      the extension to set the option for

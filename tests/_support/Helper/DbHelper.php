@@ -209,6 +209,49 @@ class DbHelper extends Module
 	}
 
 	/**
+	 * DbHelper method to get the installed version of an extension from the manifest cache
+	 *
+	 * Reads the `version` property of the `manifest_cache` JSON column of the
+	 * extensions table. This is NOT the `params` column, that one holds the
+	 * component options. The result is cached statically per extension.
+	 *
+	 * @param   string      $extension          component, module, plugin name (element name)
+	 * @param   array       $credentials        credentials of database
+	 * @param   array       $criteria           special criteria, i.e. WHERE
+	 *
+	 * @return  string      $version            installed version string, e.g. "4.4.0"
+	 *
+	 * @since   4.4.0
+	 *
+	 * @throws \Exception
+	 */
+	public static function grabManifestVersionFromDatabase($extension, array $credentials, $criteria = array())
+	{
+		static $versions = array();
+
+		if (isset($versions[$extension]))
+		{
+			return $versions[$extension];
+		}
+
+		$driver = self::getDbDriver($credentials);
+
+		$table_name = Generals::$db_prefix . 'extensions';
+		$where      = " WHERE `element` = '$extension'";
+		$n          = 0;
+
+		$query          = "SELECT `manifest_cache` FROM $table_name $where";
+		$sth            = $driver->executeQuery($query, $criteria);
+
+		$manifestCache  = $sth->fetchAll(\PDO::FETCH_ASSOC);
+		$manifest       = json_decode($manifestCache[$n]['manifest_cache']);
+
+		$versions[$extension] = $manifest->version;
+
+		return $versions[$extension];
+	}
+
+	/**
 	 * DbHelper method to set options of BwPostman extension from manifest
 	 *
 	 * @param   string      $extension          component, module, plugin name (element name)

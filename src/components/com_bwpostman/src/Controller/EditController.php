@@ -345,6 +345,20 @@ class EditController extends FormController
 			)
 		);
 
+		// Only a subscriber verified in the constructor is allowed to save changes
+		if (!$this->subscriberid)
+		{
+			BwPostmanSubscriberHelper::errorEditlink();
+			$itemid = BwPostmanSubscriberHelper::getMenuItemid('register');
+			$link   = Route::_('index.php?option=com_bwpostman&view=register&itemid=' . $itemid, false);
+			$this->setRedirect($link);
+
+			return;
+		}
+
+		// Bind the record to the verified subscriber id, a posted id is not trusted
+		$post['id'] = $this->subscriberid;
+
 		// @ToDo: Consider about correct action. Shouldn't we cancel? As a placeholder until then we only show a warning.
 		// Correct action is necessary because we send the confirmation mail to this mail address, if it has changed.
 		// Probably a full check (see import subscribers) is the better way…
@@ -504,10 +518,19 @@ class EditController extends FormController
 		// We come from the edit view
 		if ($id)
 		{
-			$subsTable       = $this->getModel('subscriber', 'Administrator')->getTable('Subscriber');
-			$unsubscribedata = $subsTable->getSubscriberState($id);
-			$email           = $unsubscribedata->email;
-			$editlink        = $unsubscribedata->editlink;
+			// Only the subscriber verified in the constructor may unsubscribe from the edit view
+			if ($id === $this->subscriberid)
+			{
+				$subsTable       = $this->getModel('subscriber', 'Administrator')->getTable('Subscriber');
+				$unsubscribedata = $subsTable->getSubscriberState($id);
+				$email           = $unsubscribedata->email;
+				$editlink        = $unsubscribedata->editlink;
+			}
+			else
+			{
+				$msg = 'COM_BWPOSTMAN_ERROR_WRONGUNSUBCRIBECODE';
+				BwPostmanSubscriberHelper::errorUnsubscribe($msg);
+			}
 
 			// We come from an unsubscribe-link
 		}

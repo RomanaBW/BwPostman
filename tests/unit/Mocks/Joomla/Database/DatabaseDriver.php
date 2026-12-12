@@ -34,6 +34,23 @@ class DatabaseDriver
     }
 
     /**
+     * Settable server type for tests (the real driver reports 'mysql' or 'mariadb')
+     *
+     * @var   string
+     */
+    public static $serverType = 'mysql';
+
+    /**
+     * Get the database server type
+     *
+     * @return  string  The server type ('mysql', 'mariadb', ...)
+     */
+    public function getServerType()
+    {
+        return self::$serverType;
+    }
+
+    /**
      * Get the connection's database prefix
      *
      * @return  string  The prefix of the database

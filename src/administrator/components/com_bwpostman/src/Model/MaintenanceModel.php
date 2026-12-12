@@ -2104,6 +2104,26 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             $search_cols_1[] = $col['Field'];
         }
 
+        // Normalize the default values on both sides before comparing: the needed side comes
+        // from the install SQL text (quoted literals), the installed side from the server
+        // (raw values via getTableColumns). A drifted default and an empty default must
+        // normalize to different values, otherwise the comparison is blind.
+        foreach ($neededColumns as $i => $col)
+        {
+            if (array_key_exists('Default', $col))
+            {
+                $neededColumns[$i]['Default'] = $this->normalizeColumnDefault($col['Default'], true);
+            }
+        }
+
+        foreach ($installedColumns as $i => $col)
+        {
+            if (array_key_exists('Default', $col))
+            {
+                $installedColumns[$i]['Default'] = $this->normalizeColumnDefault($col['Default']);
+            }
+        }
+
         // check for col names
         for ($i = 0; $i < count($neededColumns); $i++)
         {
@@ -2314,10 +2334,20 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if (!empty($diff))
             {
-                $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_DIFF_COL_ATTRIBUTES',
-                    implode(',', array_keys($diff)),
-                    $neededColumns[$i]['Field'],
-                    $checkTable->name);
+                if (array_key_exists('Default', $diff))
+                {
+                    $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_DIFF_COL_DEFAULT',
+                        $neededColumns[$i]['Field'],
+                        $checkTable->name);
+                }
+                else
+                {
+                    $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_CHECK_TABLES_COMPARE_DIFF_COL_ATTRIBUTES',
+                        implode(',', array_keys($diff)),
+                        $neededColumns[$i]['Field'],
+                        $checkTable->name);
+                }
+
                 $this->logWarning($message);
 
                 echo '<p class="text-warning">' . $message . '</p>';
@@ -2916,7 +2946,9 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 if (isset($field->Default))
                 {
-                    $keyXml = $this->xml->createElement('Default', $field->Default);
+                    $defaultValue = $this->normalizeColumnDefault($field->Default);
+
+                    $keyXml = $this->xml->createElement('Default', $defaultValue ?? 'NULL');
                     $fieldXml->appendChild($keyXml);
                 }
 
@@ -7381,6 +7413,57 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             }
         }
         return $diffArray;
+    }
+
+    /**
+     * Normalize a column default value to its canonical raw form.
+     *
+     * The server type is read from the database driver at runtime ('mysql' or
+     * 'mariadb'). A SQL NULL default maps to null (SHOW FULL COLUMNS renders it as
+     * the string 'NULL' on both server families). Values from SQL literals (install
+     * file text, SHOW CREATE output, MariaDB information_schema) are unwrapped one
+     * quoting level, so a quoted empty default '' becomes the empty string while a
+     * drifted six-apostrophe default '''''' becomes the two-apostrophe value '' —
+     * a drifted default and an empty default never collapse to the same value.
+     * Raw server values from getTableColumns pass through unchanged.
+     *
+     * @param   mixed  $default        The default value as read from the source
+     * @param   bool   $fromSqlLiteral True when the value comes from a SQL literal
+     *                                 (install file / XML), false for server values
+     *
+     * @return  string|null  The normalized default, null for a SQL NULL default
+     *
+     * @since   4.4.0
+     */
+    protected function normalizeColumnDefault(mixed $default, bool $fromSqlLiteral = false): ?string
+    {
+        if ($default === null)
+        {
+            return null;
+        }
+
+        $value      = (string) $default;
+        $serverType = $this->db->getServerType();
+
+        // SHOW FULL COLUMNS renders a SQL NULL default as the string 'NULL' on both families
+        if (strtoupper($value) === 'NULL')
+        {
+            return null;
+        }
+
+        $isQuotedLiteral = strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'";
+
+        if ($fromSqlLiteral && $isQuotedLiteral)
+        {
+            $inner = substr($value, 1, -1);
+
+            // MariaDB doubles apostrophes inside literals, MySQL may backslash-escape them
+            $value = $serverType === 'mariadb'
+                ? str_replace("''", "'", $inner)
+                : str_replace(["\\'", "''"], "'", $inner);
+        }
+
+        return $value;
     }
 
     /**

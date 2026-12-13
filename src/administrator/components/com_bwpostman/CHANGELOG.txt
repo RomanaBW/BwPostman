@@ -8,11 +8,14 @@ Many thanks to all those people who have contributed bug reports and code fixes.
 
 Version 4.4.0 released (2026-12-22)----
 
+Security
+! The front-end edit controller now checks on every save and unsubscribe request whether it is authorized for the current subscriber session. Unauthorized visitors can no longer change or delete subscriber records. We recommend updating all installations immediately. Thanks to kta1kri (https://github.com/kta1kri) for responsible disclosure.
+
 New
-- BwPostman 4.4.0 requires Joomla! 5.0.0 or later and PHP 8.1.0 or later. It does not work with Joomla! 4 any more.
-- Adding CLI application to BwPostman to be able to do backup and restore of tables by command line, optionally compressed as .xml.zip
-- New console plugin, which provides the CLI commands at the Joomla! console application. It is installed and enabled automatically together with the package, so the CLI commands work out of the box.
-- Added BwLoggerTrait (PSR-4 compliant, DI-ready) for logging functionality
++ BwPostman 4.4.0 requires Joomla! 5.0.0 or later and PHP 8.1.0 or later. Functionality under Joomla! 4 is no longer guaranteed and no longer tested.
++ Adding CLI application to BwPostman to be able to do backup and restore of tables by command line, optionally compressed as .xml.zip
++ New console plugin, which provides the CLI commands at the Joomla! console application. It is installed and enabled automatically together with the package, so the CLI commands work out of the box.
++ Added BwLoggerTrait (PSR-4 compliant, DI-ready) for logging functionality
 
 Improvement
 ~ Do additional check before writing XML to file, to ensure, XML is well-formed and contains some needed tags
@@ -23,9 +26,14 @@ Improvement
 ~ Removed redundant JLoader::registerNamespace for Traits in plugins
 ~ Removed manual require_once for trait in provider.php
 ~ Removed the never-initialized private $container field and getContainer() from BwPostmanComponent (the method threw an Error on every call and had no callers in src or tests)
+~ The table check now logs asset id mismatches in detail (table, record, found and expected asset).
 
 Bugfix
-# For logged-in users, who are not also subscribers of BwPostman, only public mailing lists were displayed for registration.
+# For logged-in users who are not also subscribers of BwPostman, registration showed only public mailing lists. Mailing lists released for their user groups were not displayed.
+# Restoring tables could fail when the Joomla asset entries of the component tables were missing. Restore now guards this case and logs a warning.
+# Single newsletter display at front end did not always use the content of the sent newsletter but perhaps the content of a test sending.
+# A fatal error occurred when a logged in front end user opened the subscriber edit view.
+# On MySQL 8 the maintenance check repaired integer columns on every run because MySQL 8 does not store display widths. The check is now idempotent on MySQL 8.
 
 Deprecated
 - BwPostmanLoggerTrait deprecated (will be removed in v5.0.0)
@@ -35,8 +43,6 @@ Version 4.3.5 released (2026-02-21)----
 
 Bugfix
 # SQL error produced by module overview, if all selected newsletters belongs to a campaign and the related mailing list is not published.
-# Single newsletter display at front end did not always use the content of the sent newsletter but perhaps the content of a test sending.
-
 
 Version 4.3.4 released (2025-11-13)----
 
@@ -49,8 +55,8 @@ Bugfix
 Version 4.3.3 released (2025-11-04)----
 
 New
-- BwPostman now works with Joomla! 6.
-- Add non-binary as gender.
++ BwPostman now works with Joomla! 6.
++ Add non-binary as gender.
 
 Bugfix
 # Correct plugin name at their internal provider for plugins UserAccount and User2Subscriber.
@@ -77,8 +83,8 @@ Improvement
 Version 4.3.1 released (2025-02-11)----
 
 New
-- Possibility added to use limited HTML at footer for provided newsletter templates.
-- Additional widths possible for sections at provided newsletter templates.
++ Possibility added to use limited HTML at footer for provided newsletter templates.
++ Additional widths possible for sections at provided newsletter templates.
 
 Bugfix
 # Typo corrected at language string for one item published.
@@ -97,7 +103,7 @@ Improvement
 Version 4.3.0 released (2024-03-12)----
 
 New
-- API and plugin Webservices added.
++ API and plugin Webservices added.
 
 Bugfix
 # At the plugin User2Subscriber the check, if a mailing list is selected, did not work properly, in worst case an error appeared.
@@ -233,7 +239,7 @@ Improvement
 ~ Use nulldate as default value for subscription dates and check against nulldate to prevent php deprecated messages
 
 New
-- Adaptions to meet php 8 needs
++ Adaptions to meet php 8 needs
 
 
 Version 4.1.2 released (2022-10-14)----

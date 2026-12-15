@@ -1,0 +1,37 @@
+---
+# bw-nl-link-check.yml
+#
+# Newsletter link targets of BwPostman. Lives in the BwPostman repo:
+# when the newsletter is written, this project's IDE is open, so the
+# links are maintained here. Vibe delivers and updates the list with
+# each BwPostman newsletter: new links in, dead links out, each with a
+# short description. URLs are never invented.
+
+bw_nl_link_check_bwpostman:
+  name: bwpostman
+  urls:
+    # --- Newsletter-Boilerplate und Anlaufstellen von BwPostman ---
+    - url: https://www.boldt-webservice.de/index.php/de/forum/forum/bwpostman.html
+      desc: DE-Forum BwPostman (Hilfeaufruf und P.S., jeder Newsletter)
+    - url: https://www.boldt-webservice.de/index.php/en/forum-en/forum/bwpostman.html
+      desc: EN-Forum BwPostman (Hilfeaufruf und P.S., jeder Newsletter)
+    - url: https://www.boldt-webservice.de/index.php/de/forum-de/anwenderstimmen.html
+      desc: DE Anwenderstimmen (P.S., jeder Newsletter)
+    - url: https://www.boldt-webservice.de/index.php/en/bw-forum/anwenderstimmen.html
+      desc: EN Anwenderstimmen (P.S., jeder Newsletter)
+    - url: https://www.boldt-webservice.de/index.php/de/forum/handb%C3%BCcher/changelog-bwpostman.html
+      desc: DE Web-Changelog (Dev-Notiz, seit 4.4.0)
+    - url: https://www.boldt-webservice.de/index.php/en/forum-en/manuals/changelog-bwpostman.html
+      desc: EN Web-Changelog (Dev-Notiz, seit 4.4.0)
+    - url: https://www.boldt-webservice.de/index.php/de/forum/handb%C3%BCcher/handbuch-zu-bwpostman/58-bwpostman-handbuch-wartung.html
+      desc: DE Handbuch-Kapitel Wartung (CLI- und Wartungs-Abschnitt, seit 4.4.0)
+    - url: https://www.boldt-webservice.de/index.php/en/forum-en/manuals/bwpostman-manual/71-bwpostman-manual-maintenance.html
+      desc: EN Manual chapter Maintenance (CLI- und Wartungs-Abschnitt, seit 4.4.0)
+    - url: https://extensions.joomla.org/extensions/extension/marketing/newsletter/bwpostman
+      desc: Joomla Extension Directory (P.S., Bewertungsaufruf)
+    - url: https://explore.transifex.com/boldt-webservice/bwpostman/
+      desc: Transifex-Projekt BwPostman (Hilfeaufruf, Übersetzer)
+    - url: https://github.com/kta1kri
+      desc: GitHub-Profil kta1kri (Credit, Security-Fix 4.4.0)
+    - url: https://www.boldt-webservice.de/images/stories/icon-48-bwpostman.png
+      desc: Icon ueber der Begruessung (Newsletter-Koerper)

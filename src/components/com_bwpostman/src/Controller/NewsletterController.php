@@ -31,6 +31,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use Exception;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
@@ -90,7 +91,39 @@ class NewsletterController extends FormController
 	 */
 	public function display($cachable = false, $urlparams = false)
 	{
-		Factory::getApplication()->input->set('view', 'newsletter');
+		$app = Factory::getApplication();
+		$app->input->set('view', 'newsletter');
+
+		// Single visibility gate for the HtmlView and the RawView alike: a
+		// newsletter may only be displayed when the record exists, is
+		// published, has been sent (mailing_date set) and its access level is
+		// one of the authorised view levels of the requesting user (guests get
+		// the guest levels automatically via User::getAuthorisedViewLevels(),
+		// the same API the site NewslettersModel uses). There is deliberately
+		// no archive criterion: published, sent and accessible archive items
+		// stay viewable. The record is loaded through the controller's own
+		// getModel() proxy (site NewsletterModel::getItem()).
+		$id         = $app->input->getInt('id', 0);
+		$newsletter = $this->getModel()->getItem($id);
+		$user       = $app->getIdentity();
+
+		$visible = is_object($newsletter)
+			&& (int) $newsletter->published === 1
+			&& !empty($newsletter->mailing_date)
+			&& in_array((int) $newsletter->access, $user->getAuthorisedViewLevels(), true);
+
+		if (!$visible)
+		{
+			// Joomla error path with the same language key the HtmlView uses
+			// for the not-available case. Nothing is rendered, so no
+			// newsletter body reaches the output (the raw format returns an
+			// exactly empty body) and the view never runs, so the hit counter
+			// of the newsletter is not raised. No explicit 403 status is set:
+			// the message-queue error path keeps the raw response empty.
+			$app->enqueueMessage(Text::_('COM_BWPOSTMAN_ERROR_NL_NOT_AVAILABLE'), 'error');
+
+			return;
+		}
 
 		parent::display();
 	}

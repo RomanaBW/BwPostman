@@ -1,4 +1,4 @@
-default_agent = "smart-approve"
+default_approval_policy = "smart-approve"
 applied_migrations = [
     "bash_read_only_defaults_v1",
 ]

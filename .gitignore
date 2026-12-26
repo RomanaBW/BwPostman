@@ -9,13 +9,11 @@
 
 # Docker dev environments: generated from Ansible templates (which ARE versioned),
 # ignore the generated instance files and their runtime logs
-/build/docker/dev/*/compose.yml
-/build/docker/dev/*/configuration.php
-/build/docker/dev/*/logs/
 /build/transifex/.tx/.transifexrc
 
 # Extension dev artifacts
-/src/components/com_bwpostman/assets/capimgdir
+/src/components/com_bwpostman/assets/capimgdir/*
+!/src/components/com_bwpostman/assets/capimgdir/index.html
 /src/plugins/extension/bwtimecontrol/
 /src/plugins/bwpostman/bwtimecontrol/
 
@@ -64,5 +62,5 @@ build/playbooks/test-something.yml
 .~lock.*
 *.bak
 
-# Tests: generated files
-/tests/_support/_generated/
+# Editor: lock files
+.#*

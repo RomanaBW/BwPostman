@@ -28,6 +28,8 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Session\Session;
@@ -1607,7 +1609,20 @@ class com_bwpostmanInstallerScript
 	 */
 	public function showFinished(bool $update)
 	{
-		$lang = Factory::getApplication()->getLanguage();
+		$app = Factory::getApplication();
+
+		// The finish screen is HTML output for the web clients only. In the api
+		// and cli clients it is skipped entirely: the api router has no
+		// build() method, so Route::_() below would abort the update there.
+		// (instanceof instead of $app->isClient(), because the unit test
+		// mocks mirror the real application class names but do not implement
+		// isClient().)
+		if (!($app instanceof SiteApplication) && !($app instanceof AdministratorApplication))
+		{
+			return;
+		}
+
+		$lang = $app->getLanguage();
 		//Load first english files
 		$lang->load('com_bwpostman.sys', JPATH_ADMINISTRATOR, 'en_GB', true);
 		$lang->load('com_bwpostman', JPATH_ADMINISTRATOR, 'en_GB', true);

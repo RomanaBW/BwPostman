@@ -1,7 +1,7 @@
 <?php
 namespace Joomla\CMS\Application;
 
-class SiteApplication
+class SiteApplication extends CMSApplication
 {
     public function __construct()
     {

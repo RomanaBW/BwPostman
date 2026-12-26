@@ -6,6 +6,12 @@ This is the changelog for the Joomla!5.0.0+ component BwPostman 4.x
 Many thanks to all those people who have contributed bug reports and code fixes.
 
 
+Version 4.4.1 released (2026-12-25)----
+
+Bugfix
+# Updating the package in the API or CLI application aborted with a fatal error in the finish screen, because the API router has no build() method. The finish screen is now skipped in the api and cli clients; in the site and administrator clients it is unchanged.
+
+
 Version 4.4.0 released (2026-12-22)----
 
 Security

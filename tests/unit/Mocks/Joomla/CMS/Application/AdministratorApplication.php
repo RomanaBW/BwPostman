@@ -1,7 +1,7 @@
 <?php
 namespace Joomla\CMS\Application;
 
-class AdministratorApplication
+class AdministratorApplication extends CMSApplication
 {
     public function __construct()
     {

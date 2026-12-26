@@ -28,6 +28,9 @@ class CMSApplication implements CMSApplicationInterface
 
     public function getSession()
     {
+        if ($this->session === null) {
+            $this->session = new \Joomla\CMS\Session\Session();
+        }
         return $this->session;
     }
 
@@ -45,6 +48,25 @@ class CMSApplication implements CMSApplicationInterface
     public function enqueueMessage($message, $type = 'message')
     {
         return true;
+    }
+
+    /**
+     * Web clients (site, administrator) route through the site router, which
+     * has a build() method.
+     *
+     * @return  \Joomla\CMS\Router\SiteRouter
+     */
+    public function getRouter()
+    {
+        return new \Joomla\CMS\Router\SiteRouter();
+    }
+
+    /**
+     * @return  \Joomla\CMS\Language\Language
+     */
+    public function getLanguage()
+    {
+        return new \Joomla\CMS\Language\Language();
     }
 
     public function getConfig()

@@ -11,8 +11,21 @@ class Factory
      */
     public static $container = null;
 
+    /**
+     * Settable application for tests that need Factory::getApplication() to
+     * return a specific client application mock (site, administrator, api or
+     * cli), e.g. for the installer script tests. When null, the default
+     * CMSApplication mock is returned as before.
+     *
+     * @var object|null
+     */
+    public static $application = null;
+
     public static function getApplication($config = null)
     {
+        if (self::$application !== null) {
+            return self::$application;
+        }
         static $app = null;
         if ($app === null) {
             $app = new \Joomla\CMS\Application\CMSApplication();

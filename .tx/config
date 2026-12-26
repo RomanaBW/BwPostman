@@ -1,107 +1,142 @@
 [main]
-host = https://www.transifex.com
+host     = https://www.transifex.com
 lang_map = en_GB: en-GB, de_DE: de-DE
-type = INI
 
-[bwpostman.admin-en-gb-com-bwpostman]
-file_filter = src/administrator/language/<lang>/<lang>.com_bwpostman.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-com-bwpostman]
+file_filter  = src/administrator/language/<lang>/<lang>.com_bwpostman.ini
+source_file  = src/administrator/language/en-GB/en-GB.com_bwpostman.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.com_bwpostman.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-com-bwpostman-sys]
-file_filter = src/administrator/language/<lang>/<lang>.com_bwpostman.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-com-bwpostman-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.com_bwpostman.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.com_bwpostman.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.com_bwpostman.sys.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-personalize]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_personalize.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-footerusedmailinglists]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_footerusedmailinglists.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_footerusedmailinglists.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_personalize.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-personalize-sys]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_personalize.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-footerusedmailinglists-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_footerusedmailinglists.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_footerusedmailinglists.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_personalize.sys.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-system-bwpm-user2subscriber]
-file_filter = src/administrator/language/<lang>/<lang>.plg_system_bwpm_user2subscriber.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-newslettercontent]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_newslettercontent.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_newslettercontent.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_system_bwpm_user2subscriber.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-system-bwpm-user2subscriber-sys]
-file_filter = src/administrator/language/<lang>/<lang>.plg_system_bwpm_user2subscriber.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-newslettercontent-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_newslettercontent.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_newslettercontent.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_system_bwpm_user2subscriber.sys.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-footerusedmailinglists]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_footerusedmailinglists.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-personalize]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_personalize.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_personalize.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_footerusedmailinglists.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-footerusedmailinglists-sys]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_footerusedmailinglists.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-personalize-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_bwpostman_personalize.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_bwpostman_personalize.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_footerusedmailinglists.sys.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-useraccount]
-file_filter = src/administrator/language/<lang>/<lang>.plg_system_bwpm_useraccount.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-useraccount]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bwpm_useraccount.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bwpm_useraccount.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_system_bwpm_useraccount.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-useraccount-sys]
-file_filter = src/administrator/language/<lang>/<lang>.plg_system_bwpm_useraccount.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-bwpostman-useraccount-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bwpm_useraccount.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bwpm_useraccount.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_system_bwpm_useraccount.sys.ini
-source_lang = en_GB
 
-[bwpostman.site-en-gb-com-bwpostman]
-file_filter = src/language/<lang>/<lang>.com_bwpostman.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-console-bwpostman]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_console_bwpostman.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_console_bwpostman.ini
+type         = INI
 minimum_perc = 0
-source_file = src/language/en-GB/en-GB.com_bwpostman.ini
-source_lang = en-GB
 
-[bwpostman.site-en-gb-mod-bwpostman]
-file_filter = src/language/<lang>/<lang>.mod_bwpostman.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-console-bwpostman-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_console_bwpostman.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_console_bwpostman.sys.ini
+type         = INI
 minimum_perc = 0
-source_file = src/language/en-GB/en-GB.mod_bwpostman.ini
-source_lang = en-GB
 
-[bwpostman.site-en-gb-mod-bwpostman-sys]
-file_filter = src/language/<lang>/<lang>.mod_bwpostman.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-system-bw-libregister]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bw_libregister.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bw_libregister.ini
+type         = INI
 minimum_perc = 0
-source_file = src/language/en-GB/en-GB.mod_bwpostman.sys.ini
-source_lang = en-GB
 
-[bwpostman.site-en-gb-mod-bwpostman-overview]
-file_filter = src/language/<lang>/<lang>.mod_bwpostman_overview.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-system-bw-libregister-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bw_libregister.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bw_libregister.sys.ini
+type         = INI
 minimum_perc = 0
-source_file = src/language/en-GB/en-GB.mod_bwpostman_overview.ini
-source_lang = en-GB
 
-[bwpostman.site-en-gb-mod-bwpostman-overview-sys]
-file_filter = src/language/<lang>/<lang>.mod_bwpostman_overview.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-system-bwpm-user2subscriber]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bwpm_user2subscriber.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bwpm_user2subscriber.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/language/en-GB/en-GB.mod_bwpostman_overview.sys.ini
-source_lang = en-GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-newslettercontent]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_newslettercontent.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-system-bwpm-user2subscriber-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_system_bwpm_user2subscriber.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_system_bwpm_user2subscriber.sys.ini
+source_lang  = en_GB
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_newslettercontent.ini
-source_lang = en_GB
 
-[bwpostman.admin-en-gb-plg-bwpostman-newslettercontent-sys]
-file_filter = src/administrator/language/<lang>/<lang>.plg_bwpostman_newslettercontent.sys.ini
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-webservices-bwpostman]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_webservices_bwpostman.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_webservices_bwpostman.ini
+type         = INI
 minimum_perc = 0
-source_file = src/administrator/language/en-GB/en-GB.plg_bwpostman_newslettercontent.sys.ini
-source_lang = en_GB
+
+[o:boldt-webservice:p:bwpostman:r:admin-en-gb-plg-webservices-bwpostman-sys]
+file_filter  = src/administrator/language/<lang>/<lang>.plg_webservices_bwpostman.sys.ini
+source_file  = src/administrator/language/en-GB/en-GB.plg_webservices_bwpostman.sys.ini
+type         = INI
+minimum_perc = 0
+
+[o:boldt-webservice:p:bwpostman:r:site-en-gb-com-bwpostman]
+file_filter  = src/language/<lang>/<lang>.com_bwpostman.ini
+source_file  = src/language/en-GB/en-GB.com_bwpostman.ini
+source_lang  = en-GB
+minimum_perc = 0
+
+[o:boldt-webservice:p:bwpostman:r:site-en-gb-mod-bwpostman]
+file_filter  = src/language/<lang>/<lang>.mod_bwpostman.ini
+source_file  = src/language/en-GB/en-GB.mod_bwpostman.ini
+source_lang  = en-GB
+minimum_perc = 0
+
+[o:boldt-webservice:p:bwpostman:r:site-en-gb-mod-bwpostman-overview]
+file_filter  = src/language/<lang>/<lang>.mod_bwpostman_overview.ini
+source_file  = src/language/en-GB/en-GB.mod_bwpostman_overview.ini
+source_lang  = en-GB
+minimum_perc = 0
+
+[o:boldt-webservice:p:bwpostman:r:site-en-gb-mod-bwpostman-overview-sys]
+file_filter  = src/language/<lang>/<lang>.mod_bwpostman_overview.sys.ini
+source_file  = src/language/en-GB/en-GB.mod_bwpostman_overview.sys.ini
+source_lang  = en-GB
+minimum_perc = 0
+
+[o:boldt-webservice:p:bwpostman:r:site-en-gb-mod-bwpostman-sys]
+file_filter  = src/language/<lang>/<lang>.mod_bwpostman.sys.ini
+source_file  = src/language/en-GB/en-GB.mod_bwpostman.sys.ini
+source_lang  = en-GB
+minimum_perc = 0
 

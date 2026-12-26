@@ -63,3 +63,6 @@ build/playbooks/test-something.yml
 # Temporary editor files (never commit)
 .~lock.*
 *.bak
+
+# Tests: generated files
+/tests/_support/_generated/

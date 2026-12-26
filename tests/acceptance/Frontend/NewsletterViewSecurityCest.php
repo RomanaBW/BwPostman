@@ -297,6 +297,11 @@ class NewsletterViewSecurityCest
 			'access'       => $this->viewLevelId($I, 'Public'),
 			'archive_flag' => 0,
 			'hits'         => 0,
+			// NOT NULL columns without default (install.sql), MariaDB strict mode rejects the insert without them
+			'intro_text'      => '',
+			'intro_text_text' => '',
+			'html_version'    => $body,
+			'text_version'    => $body,
 		), $fields);
 
 		$I->haveInDatabase($nlTable, $row);
@@ -304,6 +309,8 @@ class NewsletterViewSecurityCest
 		$this->lastSeededId = (int) $I->grabFromDatabase($nlTable, 'id', array('subject' => $subject));
 
 		$I->haveInDatabase($bodyTable, array(
+			// id has no auto increment in install.sql, the newsletter id keeps the PK (id, mode) unique per seeded row
+			'id'          => $this->lastSeededId,
 			'nl_id'       => $this->lastSeededId,
 			'mode'        => 1,
 			'subject'     => $subject,

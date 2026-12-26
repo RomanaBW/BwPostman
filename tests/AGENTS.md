@@ -27,6 +27,10 @@
   never BEND the structure (e.g. collecting several tables into one single
   `<tables>` element that real backups do not contain). When in doubt,
   derive fixtures from a real backup file and reduce it.
+- Acceptance tests, helpers, and page classes are documented by
+  `tests/acceptance-inventory.md`: when you add or change any of them under
+  `tests/`, register the file in the inventory in the same change. An
+  unregistered file is a defect (same rule as the unit fixtures above).
 - Browser-based tests (Codeception/Selenium, Xvfb, video) run in the
   Jenkins machinery (FAST / PIPELINE): the agent NEVER executes them —
   currently not in the FAST container either; execution is ALWAYS the

@@ -361,6 +361,19 @@ codecept run acceptance Frontend/SubscribeComponentCest::CheckDisclaimerContentP
 
 # !!!Following test don't work automated because of some technical reasons!!!
 ########codecept run acceptance Frontend/SubscribeComponentCest::SubscribeActivationNoSenderData "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_no_activation_mail.xml --html htmlreports/report_frontend_no_activation_mail.html
+
+codecept run acceptance Frontend/EditControllerSecurityCest::GuestSaveWithForeignIdIsRejected "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_subscribe_foreign_id_is_rejected.xml --html htmlreports/report_frontend_check_subscribe_foreign_id_is_rejected.html
+codecept run acceptance Frontend/EditControllerSecurityCest::GuestUnsubscribeWithForeignIdIsRejected "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_unsubscribe_foreign_id_is_rejected.xml --html htmlreports/report_frontend_check_unsubscribe_foreign_id_is_rejected.html
+codecept run acceptance Frontend/EditControllerSecurityCest::LegitSubscriberSaveWithReplacedIdBindsOwnRecord "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_replace_binds_own.xml --html htmlreports/report_frontend_check_replace_binds_own.html
+
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestRawRequestOfRestrictedNewsletterHasNoBody "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_raw_restricted_no_body.xml --html htmlreports/report_frontend_check_raw_restricted_no_body.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestRawRequestOfUnpublishedNewsletterHasNoBody "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_raw_unpublished_no_body.xml --html htmlreports/report_frontend_check_raw_unpublished_no_body.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestRawRequestOfUnsentNewsletterHasNoBody "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_raw_unsent_no_body.xml --html htmlreports/report_frontend_check_raw_unsent_no_body.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::UserWithMatchingAccessSeesRestrictedNewsletter "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_user_matching_access_sees.xml --html htmlreports/report_frontend_check_user_matching_access_sees.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestRawRequestOfPublishedSentPublicNewsletterShowsBody "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_raw_public_shows_body.xml --html htmlreports/report_frontend_check_raw_public_shows_body.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestRawRequestOfArchivedPublishedSentPublicNewsletterShowsBody "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_raw_archive_shows_body.xml --html htmlreports/report_frontend_check_raw_archive_shows_body.html
+codecept run acceptance Frontend/NewsletterViewSecurityCest::GuestSeesPublishedSentPublicNewsletterViaIframeOnSingleView "${BW_TEST_DEBUG}" --xml xmlreports/report_frontend_check_iframe_single_view_public.xml --html htmlreports/report_frontend_check_iframe_single_view_public.html
+
 fi
 
 ##############################

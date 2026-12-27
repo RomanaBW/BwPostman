@@ -52,7 +52,7 @@ class PlgBwPostmanFooterUsedMailinglistsInstallerScript
 	 *
 	 * @since       2.3.0
 	 */
-	var $minPhpRelease = '7.2.5';
+	var $minPhpRelease = '8.1.0';
 
 	/**
 	 * @var string minimum version of BwPostman

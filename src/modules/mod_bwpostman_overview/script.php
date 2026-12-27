@@ -135,7 +135,7 @@ class Mod_BwPostman_OverviewInstallerScript
 			return false;
 		}
 
-		if(version_compare(phpversion(), '7.2.5', 'lt'))
+		if(version_compare(phpversion(), '8.1.0', 'lt'))
 		{
 			$app->enqueueMessage(Text::_('MOD_BWPOSTMAN_OVERVIEW_USES_PHP7'), 'error');
 			return false;

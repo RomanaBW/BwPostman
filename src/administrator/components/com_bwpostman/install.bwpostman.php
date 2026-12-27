@@ -69,14 +69,14 @@ class com_bwpostmanInstallerScript
 	 *
 	 * @since       2.0.0
 	 */
-	private $minimum_joomla_release = "4.0.0";
+	private $minimum_joomla_release = "5.0.0";
 
 	/**
 	 * @var string $minimum_php_version
 	 *
 	 * @since       4.2.5
 	 */
-	private $minimum_php_version = "7.2.5";
+	private $minimum_php_version = "8.1.0";
 
 	/**
 	 * @var string release

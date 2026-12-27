@@ -267,7 +267,10 @@ class BwPostmanInstallHelper
 	 * log through the BwLoggerService.
 	 *
 	 * The chain is wrapped in a restore point bracket with GUI parity to
-	 * MaintenancejsonController::tCheck(): createRestorePointNeutral() runs first
+	 * MaintenancejsonController::tCheck(): saveTablesNeutral() runs first as step0
+	 * (the XML backup of the tables; on failure only a warning is logged and the
+	 * check continues, GUI precedent: tCheck step0 sets alertClass warning),
+	 * createRestorePointNeutral() runs next
 	 * (step1, BwException 1300 there — without the net no check runs), and
 	 * deleteRestorePointNeutral() runs after a fully successful chain (step7,
 	 * BwException 1370 there — a failed delete is only a warning, the repair is
@@ -303,6 +306,38 @@ class BwPostmanInstallHelper
 
 			/** @var BwLoggerInterface $logger */
 			$logger = $model->getLogger();
+
+			// Step0, GUI parity with tCheck step0: XML backup of the tables before
+			// the restore point and the chain. Soft layer: on failure the check
+			// continues with a warning (tCheck sets alertClass warning and
+			// proceeds there); the restore point below stays the hard gate.
+			$saveResult = self::callNeutralBuffered(static fn () => $model->saveTablesNeutral(new BwRestoreState()));
+			$result['steps']['saveTables'] = $saveResult;
+
+			if (!($saveResult['ok'] ?? false))
+			{
+				$result['warning'] = (string) ($saveResult['message'] ?? 'saveTablesNeutral failed');
+
+				try
+				{
+					$logger?->warning('BwPostman table backup before the table check failed, continuing with warning: ' . $result['warning']);
+				}
+				catch (Throwable)
+				{
+					// Logging must never break the installer either
+				}
+			}
+			else
+			{
+				try
+				{
+					$logger?->info('BwPostman table backup before the table check written to: ' . (string) ($saveResult['path'] ?? ''));
+				}
+				catch (Throwable)
+				{
+					// Logging must never break the installer either
+				}
+			}
 
 			// Restore point bracket, GUI parity with tCheck step1: no net, no check
 			$createResult = self::callNeutralBuffered(static fn () => $model->createRestorePointNeutral(new BwRestoreState()));

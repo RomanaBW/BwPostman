@@ -223,9 +223,11 @@ class InstallerScriptTableCheckTest extends TestCase
 			$script = $this->createScript($scriptKey);
 			$this->runAction($script, $scriptKey, $action);
 
-			// Exact ordered call set: the restore point bracket wraps the chain
+			// Exact ordered call set: step0 (XML backup of the tables) runs before
+			// the restore point bracket, the bracket wraps the chain
 			$this->assertSame(
 				[
+					'saveTablesNeutral',
 					'createRestorePointNeutral',
 					'getNeededTablesNeutral',
 					'getTableNamesFromDBNeutral',
@@ -237,7 +239,7 @@ class InstallerScriptTableCheckTest extends TestCase
 					'deleteRestorePointNeutral',
 				],
 				$spy->calls,
-				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must run the restore point bracket around the whole chain, in this order'
+				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must run step0 (saveTablesNeutral) before the restore point bracket around the whole chain, in this order'
 			);
 		}
 	}
@@ -272,9 +274,9 @@ class InstallerScriptTableCheckTest extends TestCase
 			$output = $this->runAction($script, $scriptKey, $action);
 
 			$this->assertSame(
-				['createRestorePointNeutral'],
+				['saveTablesNeutral', 'createRestorePointNeutral'],
 				$spy->calls,
-				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must run no chain method and no delete when the restore point fails'
+				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must run step0 and then no chain method and no delete when the restore point fails'
 			);
 
 			$errorEntries = array_filter(
@@ -462,6 +464,121 @@ class InstallerScriptTableCheckTest extends TestCase
 				$output,
 				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must not leak echo output'
 			);
+		}
+	}
+
+	/**
+	 * saveTablesNeutral (step0, the XML backup before the restore point and the
+	 * chain) returns ok=false: this is the soft layer with GUI parity to tCheck
+	 * step0 (alertClass warning, check proceeds) — a WARNING (not an error) with
+	 * the returned message is logged, the restore point is still created, the
+	 * whole chain and the delete still run, and install()/update() complete
+	 * without exception. The restore point stays the hard gate.
+	 *
+	 * @param   string  $scriptKey  component|package
+	 * @param   string  $action     install|update
+	 *
+	 * @return  void
+	 *
+	 * @since   %%version_number%%
+	 *
+	 * @dataProvider provideScriptsAndActions
+	 */
+	public function testSaveTablesFailureContinuesWithWarning(string $scriptKey, string $action): void
+	{
+		foreach (['api', 'cli'] as $client)
+		{
+			$app = $this->activateClient($client);
+			$spy = new TableCheckSpyModel();
+			$spy->saveTablesResult = ['ok' => false, 'message' => 'backup could not be written'];
+			$this->attachSpy($app, $spy);
+
+			$script = $this->createScript($scriptKey);
+
+			// Must not throw: the step0 failure is isolated from the install/update
+			$this->runAction($script, $scriptKey, $action);
+
+			// step0 first, then the restore point, the whole chain and the delete
+			$this->assertSame(
+				[
+					'saveTablesNeutral',
+					'createRestorePointNeutral',
+					'getNeededTablesNeutral',
+					'getTableNamesFromDBNeutral',
+					'checkTableNamesNeutral',
+					'checkTableColumnsNeutral',
+					'checkAssetIdNeutral',
+					'checkAssetParentIdNeutral',
+					'checkUserIdsNeutral',
+					'deleteRestorePointNeutral',
+				],
+				$spy->calls,
+				$scriptKey . ' ' . $action . '() with the ' . $client . ' client must continue with restore point, chain and delete after a step0 failure'
+			);
+
+			$warningEntries = array_filter(
+				$spy->logger->entries,
+				static fn (array $entry): bool => $entry['type'] === 'warning'
+			);
+
+			$this->assertNotEmpty($warningEntries, 'the failed step0 backup must be logged as warning');
+			$this->assertStringContainsString(
+				'backup could not be written',
+				(string) reset($warningEntries)['message']
+			);
+
+			$errorEntriesWithBackupMessage = array_filter(
+				$spy->logger->entries,
+				static fn (array $entry): bool => $entry['type'] === 'error' && str_contains((string) $entry['message'], 'backup could not be written')
+			);
+
+			$this->assertSame(
+				[],
+				array_values($errorEntriesWithBackupMessage),
+				'the step0 failure must be logged as warning, not as error'
+			);
+		}
+	}
+
+	/**
+	 * saveTablesNeutral (step0) returns ok=true: an info entry naming the backup
+	 * file path is logged and the chain runs as before.
+	 *
+	 * @param   string  $scriptKey  component|package
+	 * @param   string  $action     install|update
+	 *
+	 * @return  void
+	 *
+	 * @since   %%version_number%%
+	 *
+	 * @dataProvider provideScriptsAndActions
+	 */
+	public function testSaveTablesSuccessLogsInfoWithBackupPath(string $scriptKey, string $action): void
+	{
+		foreach (['api', 'cli'] as $client)
+		{
+			$app = $this->activateClient($client);
+			$spy = new TableCheckSpyModel();
+			$spy->saveTablesResult = ['ok' => true, 'message' => 'tables saved', 'path' => '/tmp/bwpm-spy/BwPostman_4_4_1_Tables_2026-12-27_13_00.xml'];
+			$this->attachSpy($app, $spy);
+
+			$script = $this->createScript($scriptKey);
+			$this->runAction($script, $scriptKey, $action);
+
+			$this->assertSame('saveTablesNeutral', $spy->calls[0], 'step0 must run first');
+			$this->assertContains('deleteRestorePointNeutral', $spy->calls, 'the chain and the delete must have run');
+
+			$infoEntries = array_filter(
+				$spy->logger->entries,
+				static fn (array $entry): bool => $entry['type'] === 'info'
+			);
+
+			$infoWithPath = array_filter(
+				$infoEntries,
+				static fn (array $entry): bool => str_contains((string) $entry['message'], '/tmp/bwpm-spy/BwPostman_4_4_1_Tables_2026-12-27_13_00.xml')
+			);
+
+			$this->assertNotEmpty($infoWithPath, 'a successful step0 backup must be logged as info naming the backup file path');
 		}
 	}
 

@@ -58,6 +58,14 @@ class TableCheckSpyModel
 	public MockLogger $logger;
 
 	/**
+	 * @var array  Configurable return value of saveTablesNeutral() (step0, the
+	 * XML backup of the tables before the restore point and the chain)
+	 *
+	 * @since %%version_number%%
+	 */
+	public array $saveTablesResult = ['ok' => true, 'message' => 'tables saved', 'path' => '/tmp/bwpm-spy/BwPostman_4_4_1_Tables_2026-12-27_13_00.xml'];
+
+	/**
 	 * @var array  Configurable return value of createRestorePointNeutral()
 	 *
 	 * @since %%version_number%%
@@ -115,6 +123,34 @@ class TableCheckSpyModel
 		}
 
 		return ['ok' => true, 'message' => $method . ' done', 'tables' => []];
+	}
+
+	/**
+	 * Spy for saveTablesNeutral() (step0): records the call in order, echoes
+	 * the marker and throws on request like the other neutral methods, and
+	 * returns the configurable saveTablesResult.
+	 *
+	 * @param   BwRestoreState  $state  The restore state
+	 *
+	 * @return  array
+	 *
+	 * @since %%version_number%%
+	 */
+	public function saveTablesNeutral(BwRestoreState $state): array
+	{
+		$this->calls[] = 'saveTablesNeutral';
+
+		if ($this->echoMarker !== '')
+		{
+			echo $this->echoMarker;
+		}
+
+		if ($this->throwIn === 'saveTablesNeutral')
+		{
+			throw new RuntimeException('simulated failure in saveTablesNeutral');
+		}
+
+		return $this->saveTablesResult;
 	}
 
 	/**

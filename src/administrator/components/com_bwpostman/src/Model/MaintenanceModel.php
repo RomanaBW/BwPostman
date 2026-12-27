@@ -447,7 +447,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
         $session    = $app->getSession();
         $compressed = $this->getCompressed($session, $isCli);
-        $backupFile = $this->getFilename($session, $isCli, $backupName);
+        $backupFile = (string) $this->getFilename($session, $isCli, $backupName);
         $backupPath = $this->getFilepath($session, $isCli, $update);
 
         if (!$backupPath)
@@ -455,6 +455,100 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             return false;
         }
 
+        // The writing itself lives in the shared core writeTablesBackup(), so
+        // saveTables() and saveTablesNeutral() cannot drift apart. The GUI/CLI
+        // behavior (session messages, echo in update mode) is injected via
+        // $session/$update/$isCli and stays bit-identical for these callers.
+        $result = $this->writeTablesBackup($backupFile, (string) $backupPath, $compressed, new BwRestoreState(), $session, $update, $isCli);
+
+        if (!$result['ok'])
+        {
+            return false;
+        }
+
+        return $update ? true : (string) $result['path'];
+    }
+
+    /**
+     * Neutral variant of saveTables(): no echo, no UserState, no session, no
+     * access check (the installer context is privileged, the GUI keeps its own
+     * check in saveTables()).
+     *
+     * Compression comes from the component params (compress_backup), the
+     * filename is auto-generated from the installed version and the date like
+     * the empty-name branch of getFilename(), the path is BWPM_BACKUP (created
+     * if needed) like getFilepath(). The writing itself is the shared core
+     * writeTablesBackup().
+     *
+     * @param   BwRestoreState  $state  restore context for the neutral core
+     *
+     * @return  array{ok: bool, message: string, path?: string}
+     *
+     * @throws Exception
+     *
+     * @since   4.4.1
+     */
+    public function saveTablesNeutral(BwRestoreState $state): array
+    {
+        $this->restoreState = $state;
+
+        $compressed = (bool) ComponentHelper::getParams('com_bwpostman')->get('compress_backup', true);
+
+        // Auto filename like the empty-name branch of getFilename()
+        $dottedVersion = BwPostmanHelper::getInstalledBwPostmanVersion();
+
+        if ($dottedVersion === false)
+        {
+            $message = Text::_('COM_BWPOSTMAN_CONSOLE_BACKUP_ERROR_NO_INSTALLED_VERSION');
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        $version    = str_replace('.', '_', $dottedVersion);
+        $backupFile = File::makeSafe('BwPostman_' . $version . '_Tables_' . Factory::getDate()->format('Y-m-d_H_i') . '.xml');
+
+        // BWPM_BACKUP path, created if needed, like getFilepath()
+        $backupPath = Folder::makeSafe(BWPM_BACKUP);
+
+        if (!Folder::exists($backupPath) && !Folder::create($backupPath))
+        {
+            $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_FOLDER_NOT_FOUND', $backupPath);
+            $this->logError($message);
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        return $this->writeTablesBackup($backupFile, $backupPath, $compressed, $state, null, false, false);
+    }
+
+    /**
+     * Shared core of saveTables() and saveTablesNeutral(): writes the XML
+     * backup to a temporary file first, validates through all three layers,
+     * then moves to the final location only if validation passes, and applies
+     * compression if requested.
+     *
+     * Cannot use File::write() because we want to append data.
+     *
+     * Session messages and GUI echo are only produced when $session/$update/
+     * $isCli are passed by saveTables(); the neutral variant passes null/false.
+     *
+     * @param   string              $backupFile  The backup file name
+     * @param   string              $backupPath  The backup folder
+     * @param   bool                $compressed  Compress the backup file?
+     * @param   BwRestoreState      $state       Restore context for the neutral table name lookup
+     * @param   SessionInterface|null  $session  Session for CLI/GUI messages, null in neutral mode
+     * @param   bool                $update      GUI update mode (echo + bool return contract)
+     * @param   bool                $isCli       CLI client flag
+     *
+     * @return  array{ok: bool, message: string, path?: string, errorCode?: int}
+     *
+     * @throws Exception
+     *
+     * @since   4.4.1
+     */
+    private function writeTablesBackup(string $backupFile, string $backupPath, bool $compressed, BwRestoreState $state, ?SessionInterface $session, bool $update, bool $isCli): array
+    {
         // Use temporary file path for atomic writing
         $finalPath = $backupPath . '/' . $backupFile;
         $tempPath = $backupPath . '/' . $backupFile . '.tmp';
@@ -465,25 +559,38 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
         {
             $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_FOLDER_NOT_WRITABLE', $backupPath);
             $this->logError($message);
-            $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+            if ($session !== null)
+            {
+                $session->set('plg_bwpm_console_backup.errorMsg', $message);
+            }
 
             if ($update && !$isCli)
             {
                 echo '<p class="text-danger">' . $message . '</p>';
             }
 
-            return false;
+            return ['ok' => false, 'message' => $message];
         }
 
         try
         {
             // get all names of installed BwPostman tables
-            if ($this->getTableNamesFromDB() === false)
+            $tableNamesResult = $this->getTableNamesFromDBNeutral(false, $state);
+
+            if (!$tableNamesResult['ok'])
             {
-                $session->set('plg_bwpm_console_backup.errorMsg', Text::_('COM_BWPOSTMAN_CONSOLE_BACKUP_ERROR_GETTNG_TABLE_NAMES'));
+                $message = Text::_('COM_BWPOSTMAN_CONSOLE_BACKUP_ERROR_GETTNG_TABLE_NAMES');
+
+                if ($session !== null)
+                {
+                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                }
+
                 fclose($handle);
                 File::delete($tempPath);
-                return false;
+
+                return ['ok' => false, 'message' => $message];
             }
 
             // Build file header XML
@@ -491,10 +598,17 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             if ($xmlHeader === false)
             {
-                $session->set('plg_bwpm_console_backup.errorMsg', Text::_('COM_BWPOSTMAN_CONSOLE_BACKUP_ERROR_BUILD_XML_HEADER'));
+                $message = Text::_('COM_BWPOSTMAN_CONSOLE_BACKUP_ERROR_BUILD_XML_HEADER');
+
+                if ($session !== null)
+                {
+                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                }
+
                 fclose($handle);
                 File::delete($tempPath);
-                return false;
+
+                return ['ok' => false, 'message' => $message];
             }
 
             foreach ($this->tableNames as $table)
@@ -513,7 +627,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 {
                     $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_WRITE_FILE_NAME', $finalPath);
                     $this->logError($message);
-                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+                    if ($session !== null)
+                    {
+                        $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                    }
 
                     if ($update && !$isCli)
                     {
@@ -522,7 +640,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     fclose($handle);
                     File::delete($tempPath);
-                    return false;
+
+                    return ['ok' => false, 'message' => $message];
                 }
                 else
                 {
@@ -540,7 +659,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 {
                     $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_WRITE_FILE_NAME', $finalPath);
                     $this->logError($message);
-                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+                    if ($session !== null)
+                    {
+                        $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                    }
 
                     if ($update && !$isCli)
                     {
@@ -549,7 +672,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     fclose($handle);
                     File::delete($tempPath);
-                    return false;
+
+                    return ['ok' => false, 'message' => $message];
                 }
 
                 // Build table assets XML
@@ -559,7 +683,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 {
                     $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_ASSETS_WRITE_FILE_ERROR', $finalPath);
                     $this->logError($message);
-                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+                    if ($session !== null)
+                    {
+                        $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                    }
 
                     if ($update && !$isCli)
                     {
@@ -568,7 +696,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                     fclose($handle);
                     File::delete($tempPath);
-                    return false;
+
+                    return ['ok' => false, 'message' => $message];
                 }
             }
 
@@ -583,7 +712,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             {
                 $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_WRITE_FILE_NAME', $finalPath);
                 $this->logError($message);
-                $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+                if ($session !== null)
+                {
+                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                }
 
                 if ($update && !$isCli)
                 {
@@ -592,7 +725,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 fclose($handle);
                 File::delete($tempPath);
-                return false;
+
+                return ['ok' => false, 'message' => $message];
             }
 
             fclose($handle);
@@ -642,8 +776,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
                 // Set session error message and CODE for CLI
                 // Transport the actual error code, not just the message
-                $session->set('plg_bwpm_console_backup.errorMsg', $errorMessage);
-                $session->set('plg_bwpm_console_backup.errorCode', $errorCode);
+                if ($session !== null)
+                {
+                    $session->set('plg_bwpm_console_backup.errorMsg', $errorMessage);
+                    $session->set('plg_bwpm_console_backup.errorCode', $errorCode);
+                }
 
                 // For GUI update mode, show error
                 if ($update && !$isCli)
@@ -656,7 +793,7 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 // Cleanup temporary file
                 File::delete($tempPath);
 
-                return false;
+                return ['ok' => false, 'message' => $errorMessage, 'errorCode' => $errorCode];
             }
 
             // =========================================================================
@@ -668,7 +805,11 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             {
                 $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_ERROR_MOVE_FILE', $finalPath);
                 $this->logError($message);
-                $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+                if ($session !== null)
+                {
+                    $session->set('plg_bwpm_console_backup.errorMsg', $message);
+                }
 
                 if ($update && !$isCli)
                 {
@@ -676,7 +817,8 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
                 }
 
                 File::delete($tempPath);
-                return false;
+
+                return ['ok' => false, 'message' => $message];
             }
 
             // Apply compression if requested
@@ -687,21 +829,18 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
 
             $message = Text::sprintf('COM_BWPOSTMAN_MAINTENANCE_SAVE_TABLES_WRITE_FILE_SUCCESS', $finalPath);
             $this->logInfo($message);
-            $session->set('plg_bwpm_console_backup.errorMsg', $message);
+
+            if ($session !== null)
+            {
+                $session->set('plg_bwpm_console_backup.errorMsg', $message);
+            }
 
             if ($update && !$isCli)
             {
                 echo '<p class="text-success">' . $message . '</p>';
             }
 
-            if ($update)
-            {
-                return true;
-            }
-            else
-            {
-                return $finalPath;
-            }
+            return ['ok' => true, 'message' => $message, 'path' => $finalPath];
         }
         catch (Exception $exception)
         {
@@ -713,9 +852,15 @@ class MaintenanceModel extends BaseDatabaseModel implements BwXmlParserServiceAw
             }
 
             File::delete($tempPath);
-            $session->set('plg_bwpm_console_backup.errorMsg', 'Backup creation failed');
 
-            return false;
+            $message = 'Backup creation failed';
+
+            if ($session !== null)
+            {
+                $session->set('plg_bwpm_console_backup.errorMsg', $message);
+            }
+
+            return ['ok' => false, 'message' => $message];
         }
     }
 

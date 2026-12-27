@@ -6,13 +6,17 @@ This is the changelog for the Joomla!5.0.0+ component BwPostman 4.x
 Many thanks to all those people who have contributed bug reports and code fixes.
 
 
-Version 4.4.1 released (2026-12-25)----
+Version 4.4.1 released (2026-12-30)----
 
 Security
-! The front-end newsletter single view now checks before display whether the requested newsletter is published, has been sent and its access level is authorized for the current visitor. Unpublished, unsent or access-restricted newsletters are no longer disclosed, and the raw preview returns an empty body for them. Thanks to Tran Do Duy Quang (github.com/dquangpt) for responsible disclosure.
+! Front-end newsletter previews (HTML and raw) no longer disclose unpublished, unsent or access-restricted newsletters. Thanks to Tran Do Duy Quang (https://github.com/dquangpt) for responsible disclosure.
+
+Improvement
+~ The preflight check now enforces Joomla! 5.0.0 and PHP 8.1.0, the minimum requirements that apply since BwPostman 4.4.0
 
 Bugfix
-# Updating the package in the API or CLI application aborted with a fatal error in the finish screen, because the API router has no build() method. The finish screen is now skipped in the api and cli clients; in the site and administrator clients it is unchanged.
+# Installation and update via the Joomla API or CLI clients ended with a fatal error and now complete regularly
+# The table check and repair documented in the manual now also runs after API and CLI updates
 
 
 Version 4.4.0 released (2026-12-22)----

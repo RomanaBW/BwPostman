@@ -45,4 +45,7 @@
   code until the maintainer decides otherwise.
 - Test outputs and suite evidence go to `reports/<date>/` with version
   suffixes on revision (root rule: the reports section applies to test
-  output, too).
+  output, too). 
+- - New acceptance tests (Cests) and fixture changes to existing Cests are smoke-tested in the fast tester before their first pipeline push. Only the affected suite category is required (for example `frontend_single`). Runs go through the parametrized Jenkins job, because Jenkins owns the browser acceptance machinery. When you add or change an acceptance test, add its `bwpm_test_runner.sh` entry in the same change, like the inventory registration above. Runner changes that add new entries are committed and pushed; plain comment toggles for skipping tests stay local. A green fast run is a pre-check; the live proof stays with the pipeline.
+  
+  

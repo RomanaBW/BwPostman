@@ -79,4 +79,21 @@ class ApiApplication
     {
         return self::$userState[$key] ?? $default;
     }
+
+    /**
+     * @var object|null  Component object returned by bootComponent() in tests
+     */
+    public $bootedComponent = null;
+
+    /**
+     * Seam for tests: returns the component object set via $bootedComponent.
+     *
+     * @param   string  $component  The component name
+     *
+     * @return  object|null
+     */
+    public function bootComponent($component)
+    {
+        return $this->bootedComponent;
+    }
 }

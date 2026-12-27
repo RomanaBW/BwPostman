@@ -75,4 +75,21 @@ class CMSApplication implements CMSApplicationInterface
         $config->set('tmp_path', sys_get_temp_dir());
         return $config;
     }
+
+    /**
+     * @var object|null  Component object returned by bootComponent() in tests
+     */
+    public $bootedComponent = null;
+
+    /**
+     * Seam for tests: returns the component object set via $bootedComponent.
+     *
+     * @param   string  $component  The component name
+     *
+     * @return  object|null
+     */
+    public function bootComponent($component)
+    {
+        return $this->bootedComponent;
+    }
 }

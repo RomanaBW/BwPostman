@@ -37,6 +37,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Installer\Administrator\Model\UpdatesitesModel;
+use BoldtWebservice\Component\BwPostman\Administrator\Helper\BwPostmanInstallHelper;
 
 /**
  * Class Pkg_BwPostmanInstallerScript
@@ -74,6 +75,8 @@ class Pkg_BwPostmanInstallerScript
 		$manifest = $parent->getManifest();
 		$this->release = (string)$manifest->version;
 
+		$this->runPostUpdateTableCheck();
+
 		// override existing message for update by installing manually
 		$this->showFinished(false);
   }
@@ -104,8 +107,53 @@ class Pkg_BwPostmanInstallerScript
         $parent->set('redirect_url', 'index.php?option=com_bwpostman&view=bwpostman');
         $app->setUserState('com_installer.redirect_url', 'index.php?option=com_bwpostman&view=bwpostman');
 
+		$this->runPostUpdateTableCheck();
+
         // override existing message for update by installing manually
 		$this->showFinished(true);
+	}
+
+	/**
+	 * Runs the check and repair tables routine for the api and cli clients,
+	 * which never reach the maintenance GUI post update flow. The web clients
+	 * (site, administrator) get their check via the existing post update flow
+	 * (redirect_url to the bwpostman view with the updateCheckSave layout), so
+	 * the hook is skipped for them (same client guard as showFinished()).
+	 *
+	 * The check itself is fully error isolated in the helper; this outer
+	 * guard is the second belt, the install or update must never abort
+	 * because of the check.
+	 *
+	 * @return  void
+	 *
+	 * @throws  Exception  If the application instance is not available (Factory::getApplication())
+	 *
+	 * @since   4.4.1
+	 */
+	private function runPostUpdateTableCheck(): void
+	{
+		$app = Factory::getApplication();
+
+		// instanceof instead of $app->isClient(), because the unit test mocks
+		// mirror the real application class names but do not implement isClient()
+		if ($app instanceof SiteApplication || $app instanceof AdministratorApplication)
+		{
+			return;
+		}
+
+		if (!class_exists(BwPostmanInstallHelper::class))
+		{
+			require_once __DIR__ . '/administrator/components/com_bwpostman/Helper/BwPostmanInstallHelper.php';
+		}
+
+		try
+		{
+			BwPostmanInstallHelper::checkAndRepairTables();
+		}
+		catch (\Throwable)
+		{
+			// The table check must never be able to break an install or update
+		}
 	}
 
 	/**

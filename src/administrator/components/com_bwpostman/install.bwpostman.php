@@ -464,6 +464,7 @@ class com_bwpostmanInstallerScript
 		$session = Factory::getApplication()->getSession();
 		$session->set('update', false);
 		$this->bwpostman_install();
+		$this->runPostUpdateTableCheck();
 		$this->showFinished(false);
 	}
 
@@ -482,8 +483,51 @@ class com_bwpostmanInstallerScript
 		$session = Factory::getApplication()->getSession();
 		$session->set('update', true);
 		$this->bwpostman_install();
+		$this->runPostUpdateTableCheck();
 
 		$this->showFinished(true);
+	}
+
+	/**
+	 * Runs the check and repair tables routine for the api and cli clients,
+	 * which never reach the maintenance GUI post update flow. The web clients
+	 * (site, administrator) get their check via the existing post update flow,
+	 * so the hook is skipped for them (same client guard as showFinished()).
+	 *
+	 * The check itself is fully error isolated in the helper; this outer
+	 * guard is the second belt, the install or update must never abort
+	 * because of the check.
+	 *
+	 * @return  void
+	 *
+	 * @throws  Exception  If the application instance is not available (Factory::getApplication())
+	 *
+	 * @since   4.4.1
+	 */
+	private function runPostUpdateTableCheck(): void
+	{
+		$app = Factory::getApplication();
+
+		// instanceof instead of $app->isClient(), because the unit test mocks
+		// mirror the real application class names but do not implement isClient()
+		if ($app instanceof SiteApplication || $app instanceof AdministratorApplication)
+		{
+			return;
+		}
+
+		if (!class_exists(BwPostmanInstallHelper::class))
+		{
+			require_once __DIR__ . '/Helper/BwPostmanInstallHelper.php';
+		}
+
+		try
+		{
+			BwPostmanInstallHelper::checkAndRepairTables();
+		}
+		catch (\Throwable)
+		{
+			// The table check must never be able to break an install or update
+		}
 	}
 
 

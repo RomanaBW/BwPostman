@@ -20,8 +20,8 @@
 
 		<targetplatform name="joomla" version="6.[0123456789]" min_dev_level="0" php_minimum="8.3" />
 
-		<sha256>d8fc94a2b39ecd500631c8ab7a1daaccc2c51ca2d92075867b16f4d6467a2abb</sha256>
-		<sha384>6f95eb790843b3a46c02131658ebf840924d9184c92c6bc5f78dabe8186f4da279a04c10bec458b25da398eafc5debad</sha384>
+		<sha256></sha256>
+		<sha384></sha384>
 		<sha512>28f285f4ec89ddc8cee1748fd062813fcd0100ab2f15b8d352d8f776ab13b23fed53620b0e4c3f4df8fa254669b857579d1bc15a2ff544b054a962179e739895</sha512>
 	</update>
 
@@ -70,9 +70,9 @@
 
 		<targetplatform name="joomla" version="6.[0123456789]" min_dev_level="0" php_minimum="8.3" />
 
-		<sha256></sha256>
-		<sha384></sha384>
-		<sha512></sha512>
+		<sha256>d8fc94a2b39ecd500631c8ab7a1daaccc2c51ca2d92075867b16f4d6467a2abb</sha256>
+		<sha384>6f95eb790843b3a46c02131658ebf840924d9184c92c6bc5f78dabe8186f4da279a04c10bec458b25da398eafc5debad</sha384>
+		<sha512>28f285f4ec89ddc8cee1748fd062813fcd0100ab2f15b8d352d8f776ab13b23fed53620b0e4c3f4df8fa254669b857579d1bc15a2ff544b054a962179e739895</sha512>
 	</update>
 
 	<update>

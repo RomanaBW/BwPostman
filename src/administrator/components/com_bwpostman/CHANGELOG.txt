@@ -11,9 +11,6 @@ Version 4.4.1 released (2026-12-30)----
 Security
 ! Front-end newsletter previews (HTML and raw) no longer disclose unpublished, unsent or access-restricted newsletters. Thanks to Tran Do Duy Quang (https://github.com/dquangpt) for responsible disclosure.
 
-Improvement
-~ The preflight check now enforces Joomla! 5.0.0 and PHP 8.1.0, the minimum requirements that apply since BwPostman 4.4.0
-
 Bugfix
 # Installation and update via the Joomla API or CLI clients ended with a fatal error and now complete regularly
 # The table check and repair documented in the manual now also runs after API and CLI updates

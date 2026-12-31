@@ -42,3 +42,53 @@
   container → acceptance tests (current Joomla) → finish acceptance →
   permissions. Referenced only for orientation in reports; YOU do not run
   stages manually that the pipeline owns.
+
+# Container Playgrounds (Agent Scope)
+
+## Exception from the root rules
+The root configuration in this repository forbids the agent to touch anything
+container-related. This file adds one scoped exception: the agent MAY operate
+the playground environments "playground-acceptance" and "playground-install"
+exactly as defined below. Everything else stays forbidden. Outside this scope
+the root file wins.
+
+## Allowed operations (playground-acceptance and playground-install only)
+- docker compose up / docker compose down / docker compose down -v on the
+  playground compose projects
+- docker compose exec and docker cp for inspection and test runs
+- the documented rsync delta sync from the IDE working copy into the
+  playground folders (see section "Sync protocol")
+- running the Codeception acceptance suite inside playground-acceptance via
+  the generated tester entry point
+- CLI commands and API calls inside playground-install (curl with
+  X-Joomla-Token)
+- reading Mailpit via its HTTP API (playground-acceptance)
+
+## Hard limits
+- Never touch the environments dev, fast, test, test4, push, or config: no
+  builds, no starts, no resets, no volume or network changes.
+- No image builds without an explicit order: no docker build, no playbook
+  runs that build or push images.
+- No exposure of any playground service beyond the host: no published ports
+  except the documented 127.0.0.1 bindings, no tunnels, no proxies, no change
+  of any binding to 0.0.0.0.
+- No changes to build/docker, build/playbooks, Jenkinsfile, or any pipeline
+  asset. The playgrounds are consumers, not editors.
+- Commits and pushes are made by the maintainer only.
+
+## Sync protocol (mandatory before every test run)
+- Sync source and tests from the IDE working copy into the playground folder
+  with the documented rsync command (see the playground README).
+- Keep the rsync -i output as the freshness proof in the run protocol.
+- A test run without a preceding sync is invalid.
+
+## Resets
+- Simple reset: docker compose down followed by docker compose up (state
+  preserved).
+- Extended reset: docker compose down -v followed by docker compose up
+  (fresh volumes, seeded from the images), then a full sync.
+
+## Run protocol
+Every playground action goes into the run protocol: date, command, rsync
+proof, result. The protocol lives under reports/<date>/ per the established
+convention.

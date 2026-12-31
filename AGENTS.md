@@ -551,6 +551,7 @@ every file or directory you create in the repository:
   recreation, no writes through `docker exec`, and especially NO `docker cp`
   into a running container. Mounts are the only delivery path; `docker cp`
   creates invisible drift that dies at the next rebuild.
+- Scoped exception: for the Docker playground environments "playground-acceptance" and "playground-install" see build/AGENTS.md.
 - The container web root (`/var/www/html`) and many paths under it are BIND
   MOUNTS of host/repo directories. Writes inside the container land on the
   host (e.g. as www-data, UID 33) and are not container-private. Never "fix"

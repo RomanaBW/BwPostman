@@ -21,8 +21,8 @@ services:
     restart: no
     environment:
         MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
-        MARIADB_DATABASE: joomlatest
-        MARIADB_USER: tester
+        MARIADB_DATABASE: {{ bwpm_default_database | default('joomlatest') }}
+        MARIADB_USER: {{ bwpm_default_db_user | default('tester') }}
         MARIADB_PASSWORD_FILE: /run/secrets/db_password
     healthcheck:
         test: ["CMD", "healthcheck.sh", "--datadir=/var/lib/mariadb", "--connect"]

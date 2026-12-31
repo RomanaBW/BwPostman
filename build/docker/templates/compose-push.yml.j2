@@ -19,8 +19,8 @@ services:
         - {{ bwpm_db_expose }}
     command: '--default-authentication-plugin=mysql_native_password'
     environment:
-        MARIADB_DATABASE: joomlatest
-        MARIADB_USER: tester
+        MARIADB_DATABASE: {{ bwpm_default_database | default('joomlatest') }}
+        MARIADB_USER: {{ bwpm_default_db_user | default('tester') }}
         MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
         MARIADB_PASSWORD_FILE: /run/secrets/db_password
         MARIADB_AUTO_UPGRADE:
@@ -68,8 +68,8 @@ services:
     environment:
         JOOMLA_DB_PASSWORD_FILE: /run/secrets/db_password
         JOOMLA_DB_HOST: {{ bwpm_db_name }}
-        JOOMLA_DB_USER: tester
-        JOOMLA_DB_NAME: joomlatest
+        JOOMLA_DB_USER: {{ bwpm_default_db_user | default('tester') }}
+        JOOMLA_DB_NAME: {{ bwpm_default_database | default('joomlatest') }}
         JOOMLA_DB_TYPE: mysqli
         JOOMLA_ADMIN_PASSWORD_FILE: /run/secrets/j_root_password
 

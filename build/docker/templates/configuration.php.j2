@@ -14,9 +14,9 @@ class JConfig {
 	public $debug_lang_const = true;
 	public $dbtype = 'mysqli';
 	public $host = '{{ bwpm_db_name }}';
-	public $user = 'tester';
-	public $password = 'barbamama';
-	public $db = 'joomlatest';
+	public $user = '{{ bwpm_default_db_user | default('tester') }}';
+	public $password = '{{ bwpm_default_db_password | default('barbamama') }}';
+	public $db = '{{ bwpm_default_database | default('joomlatest') }}';
 	public $dbprefix = 'jos_';
 	public $dbencryption = 0;
 	public $dbsslverifyservercert = false;
@@ -39,7 +39,7 @@ class JConfig {
 	public $smtpauth = false;
 	public $smtpuser = '';
 	public $smtppass = '';
-	public $smtphost = '192.168.2.100';
+	public $smtphost = '{{ bwpm_pg_mailpit_name | default('192.168.2.100') }}';
 	public $smtpsecure = 'none';
 	public $smtpport = 25;
 	public $caching = 0;
